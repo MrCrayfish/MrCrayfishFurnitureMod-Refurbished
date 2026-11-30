@@ -44,8 +44,8 @@ public class DoorMatBlockEntityRenderer implements BlockEntityRenderer<DoorMatBl
             return;
 
         stack.translate(0.5, 0, 0.5);
-        stack.mulPose(Axis.YN.rotation(Mth.HALF_PI * renderState.direction.get2DDataValue()));
-        stack.mulPose(Axis.YP.rotation(Mth.PI));
+        stack.rotate(Axis.YN.rotation(Mth.HALF_PI * renderState.direction.get2DDataValue()));
+        stack.rotate(Axis.YP.rotation(Mth.PI));
         stack.translate(-0.5, 0, -0.5);
         collector.submitCustomGeometry(stack, renderState.renderType, (pose, consumer) -> {
             consumer.addVertex(pose, 0.0625F, 0.063F, 0.1875F).setColor(255, 255, 255, 255).setUv(0, 0).setLight(renderState.lightCoords).setNormal(0, 1, 0);

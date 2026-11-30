@@ -6,11 +6,12 @@ import com.mrcrayfish.furniture.refurbished.core.ModItems;
 import com.mrcrayfish.furniture.refurbished.core.ModTags;
 import com.mrcrayfish.furniture.refurbished.crafting.*;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
@@ -22,19 +23,17 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-import java.util.concurrent.CompletableFuture;
-
 /**
  * Author: MrCrayfish
  */
 public class CommonRecipeProvider extends RecipeProvider
 {
-    private final HolderLookup.RegistryLookup<Item> items;
+    protected final HolderGetter<Item> items;
 
-    public CommonRecipeProvider(HolderLookup.Provider provider, RecipeOutput output)
+    public CommonRecipeProvider(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements)
     {
-        super(provider, output);
-        this.items = provider.lookupOrThrow(Registries.ITEM);
+        super(recipes, advancements);
+        this.items = recipes.lookup(Registries.ITEM);
     }
 
     @Override
@@ -1135,23 +1134,4 @@ public class CommonRecipeProvider extends RecipeProvider
         builder.save(this.output, key);
     }
 
-    public static final class Runner extends RecipeProvider.Runner
-    {
-        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> completableFuture)
-        {
-            super(output, completableFuture);
-        }
-
-        @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output)
-        {
-            return new CommonRecipeProvider(provider, output);
-        }
-
-        @Override
-        public String getName()
-        {
-            return "Refurbished Furniture Recipes";
-        }
-    }
 }

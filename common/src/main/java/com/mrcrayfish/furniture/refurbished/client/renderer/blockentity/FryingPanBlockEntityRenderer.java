@@ -63,10 +63,10 @@ public class FryingPanBlockEntityRenderer implements BlockEntityRenderer<FryingP
         poseStack.pushPose();
         poseStack.translate(0.5, 0.125 + 0.015625, 0.5);
         poseStack.translate(0, flipProgress * flipYOffset, 0);
-        poseStack.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-        poseStack.mulPose(Axis.ZP.rotation(Mth.HALF_PI * renderState.itemRotation));
-        poseStack.mulPose(Axis.XP.rotation(Mth.PI * -3 * renderState.animationTime));
-        poseStack.mulPose(Axis.XP.rotation(!renderState.animationPlaying && renderState.itemFlipped ? Mth.PI : 0));
+        poseStack.rotate(Axis.XP.rotation(Mth.HALF_PI));
+        poseStack.rotate(Axis.ZP.rotation(Mth.HALF_PI * renderState.itemRotation));
+        poseStack.rotate(Axis.XP.rotation(Mth.PI * -3 * renderState.animationTime));
+        poseStack.rotate(Axis.XP.rotation(!renderState.animationPlaying && renderState.itemFlipped ? Mth.PI : 0));
         poseStack.scale(0.4375F, 0.4375F, 0.4375F);
         renderState.item.submit(poseStack, collector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();

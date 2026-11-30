@@ -2,7 +2,6 @@ package com.mrcrayfish.furniture.refurbished.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.serialization.MapCodec;
 import com.mrcrayfish.furniture.refurbished.blockentity.RecycleBinBlockEntity;
 import com.mrcrayfish.furniture.refurbished.core.ModBlockEntities;
 import com.mrcrayfish.furniture.refurbished.data.DropWithName;
@@ -33,20 +32,12 @@ import java.util.stream.Collectors;
  */
 public class RecycleBinBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier, DropWithName
 {
-    private static final MapCodec<RecycleBinBlock> CODEC = simpleCodec(RecycleBinBlock::new);
 
     public RecycleBinBlock(Properties properties)
     {
         super(properties);
         this.registerDefaultState(this.getStateDefinition().any().setValue(DIRECTION, Direction.NORTH).setValue(OPEN, false));
     }
-
-    @Override
-    protected MapCodec<RecycleBinBlock> codec()
-    {
-        return CODEC;
-    }
-
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

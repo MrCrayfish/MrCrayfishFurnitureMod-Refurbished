@@ -87,14 +87,14 @@ public class StorageJarRenderer implements BlockEntityRenderer<StorageJarBlockEn
 
             // Draw item
             stack.pushPose();
-            stack.mulPose(renderState.direction.getRotation());
-            stack.mulPose(Axis.YP.rotation(Mth.PI));
+            stack.rotate(renderState.direction.getRotation());
+            stack.rotate(Axis.YP.rotation(Mth.PI));
             itemState.submit(stack, collector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             stack.popPose();
 
             // Translate and rotate for next item
             stack.translate(0, 0.0625F, 0);
-            stack.mulPose(Axis.YP.rotation(Mth.HALF_PI / 2.01F));
+            stack.rotate(Axis.YP.rotation(Mth.HALF_PI / 2.01F));
         }
         stack.popPose();
 

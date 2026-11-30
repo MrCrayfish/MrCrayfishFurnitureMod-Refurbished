@@ -1,7 +1,5 @@
 package com.mrcrayfish.furniture.refurbished.block;
 
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrcrayfish.furniture.refurbished.data.tag.BlockTagSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,11 +26,6 @@ import java.util.List;
  */
 public class HedgeBlock extends CrossCollisionBlock implements BlockTagSupplier
 {
-    private static final MapCodec<HedgeBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(LeafType.CODEC.fieldOf("leaf_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, HedgeBlock::new);
-    });
 
     private final LeafType type;
 
@@ -47,13 +40,6 @@ public class HedgeBlock extends CrossCollisionBlock implements BlockTagSupplier
     {
         return this.type;
     }
-
-    @Override
-    protected MapCodec<HedgeBlock> codec()
-    {
-        return CODEC;
-    }
-
     @Override
     protected BlockState updateShape(BlockState state, LevelReader reader, ScheduledTickAccess access, BlockPos pos, Direction direction, BlockPos p_60546_, BlockState p_60543_, RandomSource p_374120_)
     {

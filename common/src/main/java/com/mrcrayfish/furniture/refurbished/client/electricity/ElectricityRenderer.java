@@ -1,36 +1,39 @@
 package com.mrcrayfish.furniture.refurbished.client.electricity;
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.resource.ResourceHandle;
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.api.pipeline.IndexType;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mrcrayfish.furniture.refurbished.Config;
 import com.mrcrayfish.furniture.refurbished.Constants;
 import com.mrcrayfish.furniture.refurbished.client.electricity.state.*;
 import com.mrcrayfish.furniture.refurbished.core.ModRenderPipelines;
 import com.mrcrayfish.furniture.refurbished.electricity.Connection;
 import com.mrcrayfish.furniture.refurbished.electricity.IElectricityNode;
+import com.mrcrayfish.furniture.refurbished.mixin.LevelRendererAccessor;
 import com.mrcrayfish.furniture.refurbished.platform.ClientServices;
 import com.mrcrayfish.furniture.refurbished.platform.Services;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -101,7 +104,7 @@ public final class ElectricityRenderer
     {
         this.setupIrisSupport();
         Window window = Minecraft.getInstance().getWindow();
-        this.electricityTarget = new TextureTarget("Refurbished Furniture Electricity Overlay", window.getWidth(), window.getHeight(), true, GpuFormat.RGBA8_UNORM);
+        this.electricityTarget = new TextureTarget("Refurbished Furniture Electricity Overlay", window.getWidth(), window.getHeight(), GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
     }
 
     /**
@@ -230,6 +233,7 @@ public final class ElectricityRenderer
         if(this.electricityRenderState.linkingConnectionRenderState != null)
         {
             electricityCollector.refurbished_furniture$submitElectricity(poseStack, renderType, (pose, vertexConsumer) -> {
+                assert this.electricityRenderState.linkingConnectionRenderState != null;
                 this.renderLinkingConnection(pose, vertexConsumer, this.electricityRenderState.linkingConnectionRenderState);
             });
         }
@@ -297,10 +301,15 @@ public final class ElectricityRenderer
             {
                 try(RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit", mainTexture, Optional.empty()))
                 {
-                    pass.setPipeline(ModRenderPipelines.ELECTRICITY_BLIT);
+                    CompiledRenderPipeline compiled = RenderSystem.getCompiledPipeline(ModRenderPipelines.ELECTRICITY_BLIT);
+                    pass.setPipeline(compiled);
                     RenderSystem.bindDefaultUniforms(pass);
-                    pass.bindTexture("InSampler", electricityTexture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-                    pass.draw(3, 1, 0, 0); // TODO 26.2 test
+                    pass.setUniform(
+                            "InSampler",
+                            electricityTexture,
+                            RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                    );
+                    pass.draw(3, 1, 0, 0);
                 }
             }
         }
@@ -327,8 +336,8 @@ public final class ElectricityRenderer
         Vec3 delta = Vec3.atLowerCornerOf(state.b().subtract(state.a()));
         double yaw = Math.atan2(-delta.z, delta.x) + Math.PI;
         double pitch = Math.atan2(delta.horizontalDistance(), delta.y) + Mth.HALF_PI;
-        this.poseStack.mulPose(Axis.YP.rotation((float) yaw));
-        this.poseStack.mulPose(Axis.ZP.rotation((float) pitch));
+        this.poseStack.rotate(Axis.YP.rotation((float) yaw));
+        this.poseStack.rotate(Axis.ZP.rotation((float) pitch));
 
         float offset = (float) (Math.sin(Util.getMillis() / 500.0) + 1.0F) / 2.0F * 0.2F;
         AABB box = new AABB(0, -0.03125, -0.03125, delta.length(), 0.03125, 0.03125);
@@ -357,8 +366,8 @@ public final class ElectricityRenderer
         double yaw = Math.atan2(-delta.z, delta.x) + Math.PI;
         double pitch = Math.atan2(delta.horizontalDistance(), delta.y) + Mth.HALF_PI;
         this.poseStack.translate(state.start.x, state.start.y, state.start.z);
-        this.poseStack.mulPose(Axis.YP.rotation((float) yaw));
-        this.poseStack.mulPose(Axis.ZP.rotation((float) pitch));
+        this.poseStack.rotate(Axis.YP.rotation((float) yaw));
+        this.poseStack.rotate(Axis.ZP.rotation((float) pitch));
         drawColouredBox(this.poseStack.last(), vertexConsumer, new AABB(0, -0.03125, -0.03125, delta.length(), 0.03125, 0.03125), state.colour, 0.8F);
         drawColouredBox(this.poseStack.last(), vertexConsumer, new AABB(0, -0.03125, -0.03125, delta.length(), 0.03125, 0.03125).inflate(0.03125), state.colour, 0.6F);
 
@@ -411,7 +420,13 @@ public final class ElectricityRenderer
         }
 
         RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        RenderTarget weatherTarget = Minecraft.getInstance().levelRenderer.weatherTarget();
+        LevelTargetBundle targets =
+                ((LevelRendererAccessor) Minecraft.getInstance().levelRenderer)
+                        .refurbished_furniture$getTargets();
+
+        ResourceHandle<RenderTarget> weatherHandle = targets.weather;
+        RenderTarget weatherTarget =
+                weatherHandle != null ? weatherHandle.get() : null;
         GpuTextureView mainColor = mainTarget.getColorTextureView();
         GpuTextureView mainDepth = mainTarget.getDepthTextureView();
         if(weatherTarget != null)
@@ -426,11 +441,11 @@ public final class ElectricityRenderer
             AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(this.powerableAreaRenderState.invalid ? UNPOWERABLE_AREA : POWERABLE_AREA);
             try(RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Powerable Area", mainColor, Optional.empty(), mainDepth, OptionalDouble.empty()))
             {
-                pass.setPipeline(pipeline);
+                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", slice);
                 pass.setIndexBuffer(powerableIndexBuffer, indexType);
-                pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
+                pass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
                 pass.setVertexBuffer(0, powerableAreaBuffer.slice());
                 pass.drawIndexed(indexCount, 1, 0, 0, 0);
             }

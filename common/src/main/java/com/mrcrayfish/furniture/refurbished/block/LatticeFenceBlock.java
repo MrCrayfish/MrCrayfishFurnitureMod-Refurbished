@@ -1,7 +1,5 @@
 package com.mrcrayfish.furniture.refurbished.block;
 
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrcrayfish.furniture.refurbished.data.tag.BlockTagSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,11 +27,6 @@ import java.util.List;
  */
 public class LatticeFenceBlock extends CrossCollisionBlock implements BlockTagSupplier
 {
-    private static final MapCodec<LatticeFenceBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(WoodType.CODEC.fieldOf("wood_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, LatticeFenceBlock::new);
-    });
 
     private final WoodType type;
 
@@ -48,14 +41,6 @@ public class LatticeFenceBlock extends CrossCollisionBlock implements BlockTagSu
     {
         return this.type;
     }
-
-    @Override
-    protected MapCodec<LatticeFenceBlock> codec()
-    {
-        return CODEC;
-    }
-
-
     @Override
     protected BlockState updateShape(BlockState state, LevelReader reader, ScheduledTickAccess access, BlockPos pos, Direction direction, BlockPos p_60546_, BlockState p_60543_, RandomSource p_374120_)
     {

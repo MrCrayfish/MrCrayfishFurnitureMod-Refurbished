@@ -32,12 +32,6 @@ public class FabricPlatformHelper implements IPlatformHelper
     }
 
     @Override
-    public int getBurnTime(@Nullable RecipeType<?> type, FuelValues values, ItemStack stack)
-    {
-        return values.burnDuration(stack);
-    }
-
-    @Override
     public void displayItemsAcceptor(CreativeModeTab.Builder builder, Consumer<Consumer<ItemLike>> consumer)
     {
         builder.displayItems((_, output) -> consumer.accept(output::accept));

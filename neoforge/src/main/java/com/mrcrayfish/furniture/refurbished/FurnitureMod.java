@@ -31,6 +31,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
@@ -47,6 +48,7 @@ public class FurnitureMod
         NeoForgeMod.enableMilkFluid();
         bus.addListener(this::onCommonSetup);
         bus.addListener(this::onGatherData);
+        bus.addListener(this::onGatherDataRegistryEntries);
         bus.addListener(this::onRegisterCapabilities);
         NeoForge.EVENT_BUS.addListener(this::onDatapackSync);
     }
@@ -76,7 +78,11 @@ public class FurnitureMod
         event.addProvider(new DatapackBuiltinEntriesProvider(output, lookupProvider, RegistriesProvider.BUILDER, Set.of(Constants.MOD_ID)));
         event.addProvider(new FrameworkModelProvider(output, CommonBlockStatesGenerator::new, CommonItemModelsGenerator::new));
         event.createProvider(CommonLootTableProvider::new);
-        event.createProvider(CommonRecipeProvider.Runner::new);
+    }
+
+    private void onGatherDataRegistryEntries(GatherDataRegistryEntriesEvent event)
+    {
+        event.recipe(CommonRecipeProvider::new);
     }
 
     private void onRegisterCapabilities(RegisterCapabilitiesEvent event)

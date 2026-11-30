@@ -17,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -43,6 +45,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -266,7 +272,18 @@ public class GrillBlockEntity extends BlockEntity implements WorldlyContainer
                 ItemStack fuel = grill.fuel.get(i);
                 if(!fuel.isEmpty())
                 {
-                    grill.remainingFuel = level.fuelValues().burnDuration(fuel);
+                    CookingFuel cookingFuel = fuel.get(DataComponents.COOKING_FUEL);
+
+                    if(cookingFuel == null)
+                        continue;
+
+                    int burnTime = cookingFuel.burnTime().get(
+                            grill.getFuelLootContext((ServerLevel) level),
+                            0
+                    );
+
+                    if(burnTime <= 0)
+                        continue;
                     grill.fuel.set(i, ItemStack.EMPTY);
                     grill.setChanged();
 
@@ -1061,6 +1078,18 @@ public class GrillBlockEntity extends BlockEntity implements WorldlyContainer
         {
             return other == this;
         }
+    }
+
+    private LootContext getFuelLootContext(ServerLevel level)
+    {
+        LootParams params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.CONTAINER, this)
+                .withParameter(LootContextParams.BLOCK_ENTITY, this)
+                .withParameter(LootContextParams.BLOCK_STATE, this.getBlockState())
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(this.worldPosition))
+                .create(LootContextParamSets.CONTAINER_PROCESS);
+
+        return new LootContext.Builder(params).create(Optional.empty());
     }
 
 }
