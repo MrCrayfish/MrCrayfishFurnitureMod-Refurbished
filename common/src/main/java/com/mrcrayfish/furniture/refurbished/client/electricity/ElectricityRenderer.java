@@ -420,20 +420,8 @@ public final class ElectricityRenderer
         }
 
         RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        LevelTargetBundle targets =
-                ((LevelRendererAccessor) Minecraft.getInstance().levelRenderer)
-                        .refurbished_furniture$getTargets();
-
-        ResourceHandle<RenderTarget> weatherHandle = targets.weather;
-        RenderTarget weatherTarget =
-                weatherHandle != null ? weatherHandle.get() : null;
         GpuTextureView mainColor = mainTarget.getColorTextureView();
         GpuTextureView mainDepth = mainTarget.getDepthTextureView();
-        if(weatherTarget != null)
-        {
-            mainColor = weatherTarget.getColorTextureView();
-            mainDepth = weatherTarget.getDepthTextureView();
-        }
 
         if(mainColor != null && mainDepth != null)
         {

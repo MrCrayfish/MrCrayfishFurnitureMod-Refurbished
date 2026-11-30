@@ -12,7 +12,7 @@ import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -144,14 +144,14 @@ public class WorkbenchContructingRecipe implements Recipe<SingleRecipeInput>
         return this.result;
     }
 
-    public static Builder builder(HolderLookup.RegistryLookup<Item> items, ItemStackTemplate result, int count, Function<ItemLike, Criterion<?>> hasItem, Function<TagKey<Item>, Criterion<?>> hasTag)
+    public static Builder builder(HolderGetter<Item> items, ItemStackTemplate result, int count, Function<ItemLike, Criterion<?>> hasItem, Function<TagKey<Item>, Criterion<?>> hasTag)
     {
         return new Builder(items, result, count, hasItem, hasTag);
     }
 
     public static class Builder implements RecipeBuilder
     {
-        private final HolderLookup.RegistryLookup<Item> items;
+        private final HolderGetter<Item> items;
         private final ItemStackTemplate result;
         private final int count;
         private final Function<ItemLike, Criterion<?>> hasItem;
@@ -161,7 +161,7 @@ public class WorkbenchContructingRecipe implements Recipe<SingleRecipeInput>
         private RecipeCategory category = RecipeCategory.MISC;
         private boolean showNotification;
 
-        private Builder(HolderLookup.RegistryLookup<Item> items, ItemStackTemplate result, int count, Function<ItemLike, Criterion<?>> hasItem, Function<TagKey<Item>, Criterion<?>> hasTag)
+        private Builder(HolderGetter<Item> items, ItemStackTemplate result, int count, Function<ItemLike, Criterion<?>> hasItem, Function<TagKey<Item>, Criterion<?>> hasTag)
         {
             this.items = items;
             this.result = result;
@@ -212,7 +212,7 @@ public class WorkbenchContructingRecipe implements Recipe<SingleRecipeInput>
         {
             this.validate(id);
             Advancement.Builder builder = output.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(output.lookup(net.minecraft.core.registries.Registries.RECIPE).getOrThrow(id)))
                 .rewards(AdvancementRewards.Builder.recipe(id))
                 .requirements(AdvancementRequirements.Strategy.OR);
             this.criteria.forEach(builder::addCriterion);

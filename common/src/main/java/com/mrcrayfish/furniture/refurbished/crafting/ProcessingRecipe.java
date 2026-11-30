@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrcrayfish.furniture.refurbished.util.reflection.ReflectedMethod;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.triggers.Criterion;
@@ -173,11 +174,23 @@ public abstract class ProcessingRecipe implements Recipe<SingleRecipeInput>
         public void save(RecipeOutput output, ResourceKey<Recipe<?>> id)
         {
             Advancement.Builder builder = output.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
-                .rewards(AdvancementRewards.Builder.recipe(id))
-                .requirements(AdvancementRequirements.Strategy.OR);
+                    .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(output.lookup(net.minecraft.core.registries.Registries.RECIPE).getOrThrow(id)))
+                    .rewards(AdvancementRewards.Builder.recipe(id))
+                    .requirements(AdvancementRequirements.Strategy.OR);
+
             this.criteria.forEach(builder::addCriterion);
-            output.accept(id, this.factory.create(this.category, this.input, this.output, this.processTime), builder.build(id.identifier().withPrefix("recipes/" + this.category.getSerializedName() + "/")));
+
+            AdvancementHolder advancement = builder.build(
+                    id.identifier().withPrefix(
+                            "recipes/" + this.category.getSerializedName() + "/"
+                    )
+            );
+
+            output.accept(
+                    id,
+                    this.factory.create(this.category, this.input, this.output, this.processTime),
+                    advancement
+            );
         }
     }
 
@@ -195,9 +208,10 @@ public abstract class ProcessingRecipe implements Recipe<SingleRecipeInput>
             return new ProcessingRecipe.Item(recipe.getType(), Category.FOOD, recipe.input(), RESULT_METHOD.invoke(recipe), recipe.cookingTime())
             {
                 @Override
+                @SuppressWarnings("unchecked")
                 public RecipeSerializer<? extends Recipe<SingleRecipeInput>> getSerializer()
                 {
-                    return recipe.getSerializer();
+                    return (RecipeSerializer<? extends Recipe<SingleRecipeInput>>) (RecipeSerializer<?>) recipe.getSerializer();
                 }
 
                 @Override

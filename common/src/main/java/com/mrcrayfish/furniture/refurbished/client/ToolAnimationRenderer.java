@@ -1,7 +1,10 @@
 package com.mrcrayfish.furniture.refurbished.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mrcrayfish.furniture.refurbished.core.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -17,6 +20,9 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
+import java.util.OptionalDouble;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -71,7 +77,18 @@ public class ToolAnimationRenderer
             int light = LightCoordsUtil.getLightCoords(level, animation.pos);
             animation.submit(poseStack, storage, light, partialTick);
         });
-        renderDispatcher.renderAllFeatures(storage);
+
+        Minecraft mc = Minecraft.getInstance();
+        GpuTextureView color = mc.gameRenderer.mainRenderTarget().getColorTextureView();
+        GpuTextureView depth = mc.gameRenderer.mainRenderTarget().getDepthTextureView();
+        if(color == null || depth == null)
+            return;
+
+        try(FeatureRenderDispatcher.PreparedFrame frame = renderDispatcher.prepareFrame(storage);
+            RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Refurbished Furniture Tool Animations", color, Optional.empty(), depth, OptionalDouble.empty()))
+        {
+            FeatureRenderDispatcher.renderAllFeatures(pass, frame);
+        }
     }
 
     /**
