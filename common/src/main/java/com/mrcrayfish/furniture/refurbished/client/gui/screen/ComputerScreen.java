@@ -18,7 +18,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
+import org.lwjgl.sdl.SDLScancode;
 
 import java.util.List;
 
@@ -161,7 +162,7 @@ public class ComputerScreen extends ElectricityContainerScreen<ComputerMenu>
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY)
     {
-        return this.getFocused() != null && this.isDragging() && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && this.getFocused().mouseDragged(event, dragX, dragY);
+        return this.getFocused() != null && this.isDragging() && event.button() == SDLMouse.SDL_BUTTON_LEFT && this.getFocused().mouseDragged(event, dragX, dragY);
     }
 
     @Override
@@ -177,7 +178,7 @@ public class ComputerScreen extends ElectricityContainerScreen<ComputerMenu>
     {
         if(this.window != null && this.window.getDisplayable().blocksNavigation())
         {
-            if(event.key() == GLFW.GLFW_KEY_UP || event.key() == GLFW.GLFW_KEY_DOWN || event.key() == GLFW.GLFW_KEY_LEFT || event.key() == GLFW.GLFW_KEY_RIGHT)
+            if(event.key() == SDLScancode.SDL_SCANCODE_UP || event.key() == SDLScancode.SDL_SCANCODE_DOWN || event.key() == SDLScancode.SDL_SCANCODE_LEFT || event.key() == SDLScancode.SDL_SCANCODE_RIGHT)
             {
                 return true;
             }

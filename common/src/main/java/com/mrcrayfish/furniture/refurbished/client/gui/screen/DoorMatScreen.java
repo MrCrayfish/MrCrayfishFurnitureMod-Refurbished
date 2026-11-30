@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -129,7 +129,7 @@ public class DoorMatScreen extends AbstractContainerScreen<DoorMatMenu>
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
     {
-        if(event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT)
+        if(event.button() == SDLMouse.SDL_BUTTON_LEFT)
         {
             if(this.activateTool(event.x(), event.y(), false))
             {
@@ -142,7 +142,7 @@ public class DoorMatScreen extends AbstractContainerScreen<DoorMatMenu>
     @Override
     public boolean mouseReleased(MouseButtonEvent event)
     {
-        if(this.activeTool != null && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT)
+        if(this.activeTool != null && event.button() == SDLMouse.SDL_BUTTON_LEFT)
         {
             this.activeTool = null;
         }
