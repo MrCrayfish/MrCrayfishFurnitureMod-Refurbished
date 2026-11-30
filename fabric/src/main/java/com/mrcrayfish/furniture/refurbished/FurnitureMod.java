@@ -10,19 +10,13 @@ import com.mrcrayfish.furniture.refurbished.core.ModBlockEntities;
 import com.mrcrayfish.furniture.refurbished.core.ModItems;
 import com.mrcrayfish.furniture.refurbished.core.ModRecipeTypes;
 import com.mrcrayfish.furniture.refurbished.crafting.WorkbenchContructingRecipe;
-import com.mrcrayfish.furniture.refurbished.data.CommonBlockStatesGenerator;
-import com.mrcrayfish.furniture.refurbished.data.CommonBlockTagsProvider;
-import com.mrcrayfish.furniture.refurbished.data.CommonItemModelsGenerator;
-import com.mrcrayfish.furniture.refurbished.data.CommonItemTagsProvider;
-import com.mrcrayfish.furniture.refurbished.data.CommonLootTableProvider;
-import com.mrcrayfish.furniture.refurbished.data.CommonRecipeProvider;
+import com.mrcrayfish.furniture.refurbished.data.*;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.world.item.crafting.Recipe;
-import com.mrcrayfish.furniture.refurbished.data.FurnitureRegistryProvider;
 import com.mrcrayfish.furniture.refurbished.network.Network;
 import com.mrcrayfish.furniture.refurbished.network.message.MessageWorkbench;
 import com.mrcrayfish.furniture.refurbished.platform.FabricFluidHelper;
@@ -250,7 +244,7 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
                 CommonItemTagsProvider.addTags(this::tag);
             }
         });
-        pack.addProvider(CommonLootTableProvider::new);
+        pack.addProvider(FabricLootTableProvider::new);
         pack.addProvider((output, registries) -> new FabricRecipeProvider(output, registries) {
             @Override
             protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
