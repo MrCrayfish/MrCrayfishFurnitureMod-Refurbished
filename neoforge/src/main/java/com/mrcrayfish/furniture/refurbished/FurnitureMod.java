@@ -58,27 +58,7 @@ public class FurnitureMod
         event.enqueueWork(Bootstrap::init);
     }
 
-    private void onGatherData(GatherDataEvent.Client event)
-    {
-        DataGenerator generator = event.getGenerator();
-        PackOutput output = generator.getPackOutput();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
-        event.addProvider(new TagsProvider<Block>(output, Registries.BLOCK, lookupProvider) {
-            @Override
-            protected void addTags(HolderLookup.Provider provider) {
-                CommonBlockTagsProvider.addTags(this::tag);
-            }
-        });
-        event.addProvider(new TagsProvider<Item>(output, Registries.ITEM, lookupProvider) {
-            @Override
-            protected void addTags(HolderLookup.Provider provider) {
-                CommonItemTagsProvider.addTags(this::tag);
-            }
-        });
-        event.addProvider(new DatapackBuiltinEntriesProvider(output, lookupProvider, RegistriesProvider.BUILDER, Set.of(Constants.MOD_ID)));
-        event.addProvider(new FrameworkModelProvider(output, CommonBlockStatesGenerator::new, CommonItemModelsGenerator::new));
-        event.createProvider(CommonLootTableProvider::new);
-    }
+
 
     private void onGatherDataRegistryEntries(GatherDataRegistryEntriesEvent event)
     {
@@ -104,7 +84,28 @@ public class FurnitureMod
         this.registerFluidHandler(event, ModBlockEntities.BASIN.get());
         this.registerFluidHandler(event, ModBlockEntities.TOILET.get());
     }
-
+    private void onGatherData(GatherDataEvent.Client event)
+    {
+        DataGenerator generator = event.getGenerator();
+        PackOutput output = generator.getPackOutput();
+        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getWorldLookupProvider();
+        event.addProvider(new TagsProvider<Block>(output, Registries.BLOCK, lookupProvider) {
+            @Override
+            protected void addTags(HolderLookup.Provider provider)
+            {
+                CommonBlockTagsProvider.addTags(this::tag);
+            }
+        });
+        event.addProvider(new TagsProvider<Item>(output, Registries.ITEM, lookupProvider) {
+            @Override
+            protected void addTags(HolderLookup.Provider provider)
+            {
+                CommonItemTagsProvider.addTags(this::tag);
+            }
+        });
+        event.addProvider(DatapackBuiltinEntriesProvider.forWorldLayer(output, "", lookupProvider, RegistriesProvider.BUILDER, Set.of(Constants.MOD_ID)));
+        event.addProvider(new FrameworkModelProvider(output, CommonBlockStatesGenerator::new, CommonItemModelsGenerator::new));
+    }
     private <T extends BlockEntity & IFluidContainerBlock> void registerFluidHandler(RegisterCapabilitiesEvent event, BlockEntityType<T> type)
     {
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, type, (entity, direction) -> {

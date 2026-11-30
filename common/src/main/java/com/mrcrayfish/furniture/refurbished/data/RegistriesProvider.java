@@ -9,5 +9,7 @@ import net.minecraft.core.registries.Registries;
  */
 public class RegistriesProvider
 {
-    public static final RegistrySetBuilder BUILDER = new RegistrySetBuilder().add(Registries.DAMAGE_TYPE, ModDamageTypes::bootstrap);
+    public static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
+            .add(Registries.DAMAGE_TYPE, ModDamageTypes::bootstrap)
+            .add(Registries.LOOT_TABLE, new CommonLootTableProvider());
 }
