@@ -277,10 +277,15 @@ public final class ElectricityRenderer
         pass.executes(() -> {
             GpuTexture colorTexture = this.electricityTarget.getColorTexture();
             GpuTexture depthTexture = this.electricityTarget.getDepthTexture();
-            if(colorTexture == null || depthTexture == null)
+            GpuTextureView colorTextureView = this.electricityTarget.getColorTextureView();
+            GpuTextureView depthTextureView = this.electricityTarget.getDepthTextureView();
+            if(colorTexture == null || depthTexture == null || colorTextureView == null || depthTextureView == null)
                 return;
             RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(colorTexture, CLEAR_COLOR, depthTexture, 0);
-            ((ElectricityPhaseExecutor) preparedFrame).refurbished_furniture$executeElectricity();
+            try(RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> PASS_NAME, colorTextureView, Optional.empty(), depthTextureView, OptionalDouble.empty()))
+            {
+                ((ElectricityPhaseExecutor) preparedFrame).refurbished_furniture$executeElectricity(renderPass);
+            }
         });
     }
 

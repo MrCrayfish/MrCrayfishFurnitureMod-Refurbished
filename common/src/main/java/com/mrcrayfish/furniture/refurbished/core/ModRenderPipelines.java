@@ -30,8 +30,7 @@ public class ModRenderPipelines
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .build();
 
-    public static final RenderPipeline POWERABLE_AREA = RenderPipeline.builder(ClientServices.PLATFORM.getGlobalSnippet())
-            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+    public static final RenderPipeline POWERABLE_AREA = RenderPipeline.builder(ClientServices.PLATFORM.getMatricesProjectionSnippet())
             .withLocation(Utils.id("pipeline/powerable_area"))
             .withVertexShader(Utils.id("core/powerable_area"))
             .withFragmentShader(Utils.id("core/powerable_area"))
