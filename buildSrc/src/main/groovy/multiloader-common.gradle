@@ -33,14 +33,21 @@ repositories {
     maven {
         name = "MrCrayfish (GitHub)"
         url = "https://maven.pkg.github.com/MrCrayfish/Maven"
+
         credentials {
-            username = findProperty("gpr.user") ?: System.getenv("GPR_USER")
-            password = findProperty("gpr.key") ?: System.getenv("GPR_KEY")
+            username = providers.gradleProperty('gpr.user').orNull
+                    ?: System.getenv("GPR_USER")
+
+            password = providers.gradleProperty('gpr.key').orNull
+                    ?: System.getenv("GPR_KEY")
         }
     }
     maven {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
+    }
+    maven {
+        url = "https://maven.blamejared.com"
     }
 }
 
@@ -161,6 +168,7 @@ publishing {
                 }
             }
         }
+
     }
 }
 

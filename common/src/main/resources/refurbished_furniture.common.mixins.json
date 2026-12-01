@@ -1,41 +1,42 @@
 {
-    "required": true,
-    "minVersion": "0.8",
-    "mixinextras": {
-        "minVersion": "0.5.0"
-    },
-    "package": "com.mrcrayfish.furniture.refurbished.mixin",
-    "refmap": "${mod_id}.refmap.json",
-    "compatibilityLevel": "JAVA_21",
-    "mixins": [
-        "BlockEntityMixin",
-        "EntityAccessor",
-        "EntityMixin",
-        "LevelChunkMixin",
-        "LevelMixin",
-        "LivingEntityMixin",
-        "RecipeManagerMixin",
-        "ServerLevelMixin"
-    ],
-    "client": [
-        "client.AbstractSelectionListMixin",
-        "client.AtlasManagerMixin",
-        "client.ClientLevelMixin",
-        "client.ClientPacketListenerMixin",
-        "client.ClientRecipeBookMixin",
-        "client.CreativeModeInventoryScreenMixin",
-        "client.GameRendererMixin",
-        "client.LevelExtractorMixin",
-        "client.LevelRendererMixin",
-        "client.OrderedSubmitNodeCollectorMixin",
-        "client.PreparedFrameMixin",
-        "client.ScreenAccessor",
-        "client.SubmitNodeCollectionMixin",
-        "client.SubmitNodeStorageMixin"
-    ],
-    "injectors": {
-        "defaultRequire": 1,
-        "maxShiftBy": 2
+  "required": true,
+  "minVersion": "0.8",
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  },
+  "package": "com.mrcrayfish.furniture.refurbished.mixin",
+  "refmap": "${mod_id}.refmap.json",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BlockEntityMixin",
+    "EntityAccessor",
+    "EntityMixin",
+    "LevelChunkMixin",
+    "LevelMixin",
+    "LivingEntityMixin",
+    "RecipeManagerMixin",
+    "ServerLevelMixin"
+  ],
+  "client": [
+    "LevelRendererAccessor",
+    "client.AbstractSelectionListMixin",
+    "client.AtlasManagerMixin",
+    "client.ClientLevelMixin",
+    "client.ClientPacketListenerMixin",
+    "client.ClientRecipeBookMixin",
+    "client.CreativeModeInventoryScreenMixin",
+    "client.GameRendererMixin",
+    "client.LevelExtractorMixin",
+    "client.LevelRendererMixin",
+    "client.OrderedSubmitNodeCollectorMixin",
+    "client.PreparedFrameMixin",
+    "client.ScreenAccessor",
+    "client.SubmitNodeCollectionMixin",
+    "client.SubmitNodeStorageMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1,
+    "maxShiftBy": 2
   }
 }
   

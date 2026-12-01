@@ -49,6 +49,9 @@ pluginManagement {
                 includeGroupAndSubgroups('net.minecraftforge')
             }
         }
+        maven {
+            url = "https://maven.blamejared.com"
+        }
     }
 }
 

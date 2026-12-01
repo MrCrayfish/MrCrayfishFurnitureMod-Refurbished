@@ -1,7 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.platform;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mrcrayfish.furniture.refurbished.client.FluidSprites;
 import com.mrcrayfish.furniture.refurbished.client.NeoForgeRenderType;
 import com.mrcrayfish.furniture.refurbished.client.gui.screen.FreezerScreen;
@@ -40,13 +40,13 @@ public class NeoForgeClientHelper implements IClientHelper
     @Override
     public int getGuiLeft(AbstractContainerScreen<?> screen)
     {
-        return screen.getGuiLeft();
+        return screen.getLeftPos();
     }
 
     @Override
     public int getGuiTop(AbstractContainerScreen<?> screen)
     {
-        return screen.getGuiTop();
+        return screen.getTopPos();
     }
 
     @Override

@@ -12,7 +12,9 @@ import com.mrcrayfish.furniture.refurbished.inventory.ElectricityGeneratorMenu;
 import com.mrcrayfish.furniture.refurbished.platform.Services;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -21,12 +23,14 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -223,37 +227,51 @@ public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockE
     public int retrieveEnergy(boolean simulate)
     {
         ItemStack stack = this.getItem(0);
-        if(!stack.isEmpty())
+
+        if(!stack.isEmpty() && this.level instanceof ServerLevel serverLevel)
         {
-            int energy = Services.PLATFORM.getBurnTime(null, this.level.fuelValues(), stack)* Config.SERVER.electricity.fuelToPowerRatio.get();
-            if(energy > 0)
+            CookingFuel fuel = stack.get(DataComponents.COOKING_FUEL);
+
+            if(fuel != null)
             {
-                if(!simulate)
+                LootContext context = this.getLootContext(serverLevel);
+
+                int burnTime = fuel.burnTime().get(context, 0);
+                int energy = burnTime * Config.SERVER.electricity.fuelToPowerRatio.get();
+
+                if(energy > 0)
                 {
-                    ItemStackTemplate remainder = stack.getItem().getCraftingRemainder();
-                    stack.shrink(1);
-                    if(remainder != null)
+                    if(!simulate)
                     {
-                        if(stack.isEmpty())
+                        ItemStackTemplate remainder = stack.getItem().getCraftingRemainder();
+
+                        stack.shrink(1);
+
+                        if(remainder != null)
                         {
-                            this.setItem(0, remainder.create());
+                            if(stack.isEmpty())
+                            {
+                                this.setItem(0, remainder.create());
+                            }
+                            else
+                            {
+                                Vec3 pos = Vec3.atCenterOf(this.getBlockPos()).add(0, 0.5, 0);
+                                Containers.dropItemStack(serverLevel, pos.x, pos.y, pos.z, remainder.create());
+                            }
                         }
-                        else
+
+                        if(this.totalEnergy != energy)
                         {
-                            // Fallback and drop the item into the world
-                            Vec3 pos = Vec3.atCenterOf(this.getBlockPos()).add(0, 0.5, 0);
-                            Containers.dropItemStack(this.level, pos.x, pos.y, pos.z, remainder.create());
+                            this.totalEnergy = energy;
+                            this.setChanged();
                         }
                     }
-                    if(this.totalEnergy != energy)
-                    {
-                        this.totalEnergy = energy;
-                        this.setChanged();
-                    }
+
+                    return energy;
                 }
-                return energy;
             }
         }
+
         return 0;
     }
 

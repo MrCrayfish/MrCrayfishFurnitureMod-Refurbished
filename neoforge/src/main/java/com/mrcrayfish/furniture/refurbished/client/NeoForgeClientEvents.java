@@ -64,7 +64,7 @@ public class NeoForgeClientEvents
     @SubscribeEvent
     private static void afterEntities(RenderLevelStageEvent.AfterWeather event)
     {
-        ElectricityRenderer.get().renderPowerableArea(event.getLevelRenderState().cameraRenderState.pos);
+        ElectricityRenderer.get().renderPowerableArea(event.getLevelRenderState().cameraRenderState.pos,event.getRenderPass());
     }
 
     @SubscribeEvent

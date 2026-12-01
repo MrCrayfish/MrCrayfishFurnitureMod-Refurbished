@@ -2,8 +2,6 @@ package com.mrcrayfish.furniture.refurbished.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrcrayfish.furniture.refurbished.blockentity.MailboxBlockEntity;
 import com.mrcrayfish.furniture.refurbished.data.tag.BlockTagSupplier;
 import com.mrcrayfish.furniture.refurbished.mail.DeliveryService;
@@ -43,11 +41,6 @@ import java.util.stream.Collectors;
  */
 public class MailboxBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<MailboxBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(WoodType.CODEC.fieldOf("wood_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, MailboxBlock::new);
-    });
 
     private final WoodType type;
 
@@ -62,13 +55,6 @@ public class MailboxBlock extends FurnitureHorizontalEntityBlock implements Bloc
     {
         return this.type;
     }
-
-    @Override
-    protected MapCodec<MailboxBlock> codec()
-    {
-        return CODEC;
-    }
-
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

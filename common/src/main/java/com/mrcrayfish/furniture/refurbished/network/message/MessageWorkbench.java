@@ -10,6 +10,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -73,17 +74,32 @@ public final class MessageWorkbench
     public record SyncRecipes(List<RecipeHolder<WorkbenchContructingRecipe>> recipes)
     {
         @SuppressWarnings("unchecked")
-        public static final StreamCodec<RegistryFriendlyByteBuf, SyncRecipes> STREAM_CODEC = StreamCodec.of((buf, message) -> {
-            buf.writeCollection(message.recipes, (buf1, holder) -> RecipeHolder.STREAM_CODEC.encode(buf, holder));
-        }, buf -> {
-            return new SyncRecipes(buf.readList(buf1 -> {
-                return (RecipeHolder<WorkbenchContructingRecipe>) RecipeHolder.STREAM_CODEC.decode(buf);
-            }));
-        });
+        public static final StreamCodec<RegistryFriendlyByteBuf, SyncRecipes> STREAM_CODEC =
+                StreamCodec.of((buf, message) -> {
+                    buf.writeVarInt(message.recipes.size());
+
+                    for (RecipeHolder<WorkbenchContructingRecipe> holder : message.recipes) {
+                        RecipeHolder.STREAM_CODEC.encode(buf, holder);
+                    }
+                }, buf -> {
+                    int size = buf.readVarInt();
+                    List<RecipeHolder<WorkbenchContructingRecipe>> recipes = new ArrayList<>(size);
+
+                    for (int i = 0; i < size; i++) {
+                        recipes.add((RecipeHolder<WorkbenchContructingRecipe>)
+                                RecipeHolder.STREAM_CODEC.decode(buf));
+                    }
+
+                    return new SyncRecipes(recipes);
+                });
 
         public static void handle(SyncRecipes message, PlayMessageContext context)
         {
-            context.execute(() -> ServerPlayHandler.handleMessageWorkbenchSyncRecipes(message, context.getPlayer().orElse(null)));
+            context.execute(() ->
+                    ServerPlayHandler.handleMessageWorkbenchSyncRecipes(
+                            message, context.getPlayer().orElse(null)
+                    )
+            );
             context.setHandled(true);
         }
     }

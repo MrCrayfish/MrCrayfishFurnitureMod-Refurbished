@@ -28,6 +28,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -151,7 +152,7 @@ public class Bootstrap
                         } else if (player.addItem(copy)) {
                             player.inventoryMenu.sendAllDataToRemote();
                         } else {
-                            player.drop(copy, false);
+                            player.drop(copy, false, Prediction.SERVER_ONLY);
                         }
                         LayeredCauldronBlock.lowerFillLevel(state, level, pos);
                     }

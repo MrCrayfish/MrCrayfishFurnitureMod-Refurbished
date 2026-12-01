@@ -63,8 +63,8 @@ public class CeilingFanBlockEntityRenderer implements BlockEntityRenderer<Ceilin
     {
         poseStack.pushPose();
         poseStack.translate(0.5, 0.5, 0.5);
-        poseStack.mulPose(renderState.direction.getRotation());
-        poseStack.mulPose(Axis.YP.rotationDegrees(renderState.rotation));
+        poseStack.rotate(renderState.direction.getRotation());
+        poseStack.rotate(Axis.YP.rotationDegrees(renderState.rotation));
         poseStack.translate(-0.5, -0.5, -0.5);
         BlockStateModelPart model = this.getCeilingFanBladeModel(BLOCK_STATE_FIELD.get(renderState));
         StandaloneModelRenderer.submitDraw(collector, model, poseStack, 1, 1, 1, renderState.lightCoords, OverlayTexture.NO_OVERLAY);

@@ -38,7 +38,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
 
 import java.util.*;
 import java.util.function.Supplier;
@@ -250,13 +250,13 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
             Map<Integer, Integer> counted = new HashMap<>();
             holder.value().getMaterials().forEach(material -> components.add(new ClientWorkbenchRecipeIngredientTooltip(this.menu, material, counted)));
         }
-        extractor.tooltip(this.font, components, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, null);
+        extractor.tooltip(this.font, components, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, null, true);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
     {
-        if(event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT)
+        if(event.button() == SDLMouse.SDL_BUTTON_LEFT)
         {
             if(this.menu.isPowered() && this.hoveredIndex != -1)
             {
@@ -280,7 +280,7 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
     @Override
     public boolean mouseReleased(MouseButtonEvent event)
     {
-        if(event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && this.clickedY != -1)
+        if(event.button() == SDLMouse.SDL_BUTTON_LEFT && this.clickedY != -1)
         {
             this.scroll = this.getScrollAmount((int) event.y());
             this.clickedY = -1;

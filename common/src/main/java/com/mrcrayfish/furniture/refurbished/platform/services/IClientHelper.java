@@ -1,6 +1,6 @@
 package com.mrcrayfish.furniture.refurbished.platform.services;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mrcrayfish.furniture.refurbished.client.FluidSprites;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;

@@ -1,13 +1,22 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:dynamictransforms.glsl>
-#moj_import <minecraft:projection.glsl>
+layout(std140) uniform DynamicTransforms {
+    mat4 ModelViewMat;
+    mat4 TextureMat;
+    vec4 ColorModulator;
+    vec3 ModelOffset;
+};
 
-in vec3 Position;
-in vec2 UV0;
+layout(std140) uniform Projection {
+    mat4 ProjMat;
+};
 
-out vec2 textureUV;
-out vec3 vertexPos;
+layout(location = 0) in vec3 Position;
+layout(location = 1) in vec2 UV0;
+
+layout(location = 0) out vec2 textureUV;
+layout(location = 1) out vec3 vertexPos;
 
 void main() {
     vec3 pos = Position + ModelOffset;

@@ -4,6 +4,7 @@ import com.mrcrayfish.furniture.refurbished.blockentity.ElectricityGeneratorBloc
 import com.mrcrayfish.furniture.refurbished.blockentity.IPowerSwitch;
 import com.mrcrayfish.furniture.refurbished.core.ModMenuTypes;
 import com.mrcrayfish.furniture.refurbished.inventory.slot.FuelSlot;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -35,7 +36,7 @@ public class ElectricityGeneratorMenu extends SimpleContainerMenu implements IPo
         container.startOpen(playerInventory.player);
         this.data = data;
         this.level = playerInventory.player.level();
-        this.addSlot(new FuelSlot(container, this.level, 0, 26, 42));
+        this.addSlot(new FuelSlot(container, 0, 26, 42));
         this.addPlayerInventorySlots(8, 84, playerInventory);
         this.addDataSlots(data);
     }
@@ -89,7 +90,7 @@ public class ElectricityGeneratorMenu extends SimpleContainerMenu implements IPo
 
     private boolean isFuel(ItemStack stack)
     {
-        return this.level.fuelValues().isFuel(stack);
+        return stack.has(DataComponents.COOKING_FUEL);
     }
 
     public int getEnergy()

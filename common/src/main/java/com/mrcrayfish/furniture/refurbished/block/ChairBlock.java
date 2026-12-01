@@ -2,8 +2,6 @@ package com.mrcrayfish.furniture.refurbished.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrcrayfish.furniture.refurbished.core.ModSounds;
 import com.mrcrayfish.furniture.refurbished.core.ModTags;
 import com.mrcrayfish.furniture.refurbished.data.tag.BlockTagSupplier;
@@ -37,11 +35,6 @@ import java.util.Map;
  */
 public class ChairBlock extends FurnitureHorizontalBlock implements BlockTagSupplier
 {
-    private static final MapCodec<ChairBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(WoodType.CODEC.fieldOf("wood_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, ChairBlock::new);
-    });
 
     public static final BooleanProperty TUCKED = BooleanProperty.create("tucked");
 
@@ -58,13 +51,6 @@ public class ChairBlock extends FurnitureHorizontalBlock implements BlockTagSupp
     {
         return this.type;
     }
-
-    @Override
-    protected MapCodec<ChairBlock> codec()
-    {
-        return CODEC;
-    }
-
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

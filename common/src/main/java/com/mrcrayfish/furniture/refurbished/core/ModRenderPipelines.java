@@ -1,12 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.core;
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.pipeline.*;
 import com.mrcrayfish.framework.api.registry.RegistryContainer;
 import com.mrcrayfish.furniture.refurbished.platform.ClientServices;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
@@ -35,8 +30,7 @@ public class ModRenderPipelines
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .build();
 
-    public static final RenderPipeline POWERABLE_AREA = RenderPipeline.builder(ClientServices.PLATFORM.getGlobalSnippet())
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+    public static final RenderPipeline POWERABLE_AREA = RenderPipeline.builder(ClientServices.PLATFORM.getMatricesProjectionSnippet())
             .withLocation(Utils.id("pipeline/powerable_area"))
             .withVertexShader(Utils.id("core/powerable_area"))
             .withFragmentShader(Utils.id("core/powerable_area"))

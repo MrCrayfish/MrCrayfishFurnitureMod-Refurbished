@@ -1,7 +1,10 @@
 package com.mrcrayfish.furniture.refurbished.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mrcrayfish.furniture.refurbished.core.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -17,6 +20,9 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
+import java.util.OptionalDouble;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -71,7 +77,18 @@ public class ToolAnimationRenderer
             int light = LightCoordsUtil.getLightCoords(level, animation.pos);
             animation.submit(poseStack, storage, light, partialTick);
         });
-        renderDispatcher.renderAllFeatures(storage);
+
+        Minecraft mc = Minecraft.getInstance();
+        GpuTextureView color = mc.gameRenderer.mainRenderTarget().getColorTextureView();
+        GpuTextureView depth = mc.gameRenderer.mainRenderTarget().getDepthTextureView();
+        if(color == null || depth == null)
+            return;
+
+        try(FeatureRenderDispatcher.PreparedFrame frame = renderDispatcher.prepareFrame(storage);
+            RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Refurbished Furniture Tool Animations", color, Optional.empty(), depth, OptionalDouble.empty()))
+        {
+            FeatureRenderDispatcher.renderAllFeatures(pass, frame);
+        }
     }
 
     /**
@@ -145,7 +162,7 @@ public class ToolAnimationRenderer
         {
             poseStack.pushPose();
             poseStack.translate(this.pos.getX() + 0.5, this.pos.getY(), this.pos.getZ() + 0.5);
-            poseStack.mulPose(Axis.YP.rotation(-Mth.HALF_PI * this.direction.get2DDataValue()));
+            poseStack.rotate(Axis.YP.rotation(-Mth.HALF_PI * this.direction.get2DDataValue()));
             this.tool.transform.accept(poseStack, this.time + partialTick);
             this.state.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
@@ -157,23 +174,23 @@ public class ToolAnimationRenderer
         SPATULA(() -> new ItemStack(ModItems.SPATULA.get()), 6, (poseStack, time) -> {
             poseStack.translate(0, 0.375, 0);
             poseStack.translate(-0.5, 0, -0.5);
-            poseStack.mulPose(Axis.XP.rotation(Mth.HALF_PI / 2));
-            if(time >= 2) poseStack.mulPose(Axis.XN.rotation((Mth.HALF_PI / 2) * ((time - 2) / 2.0F)));
+            poseStack.rotate(Axis.XP.rotation(Mth.HALF_PI / 2));
+            if(time >= 2) poseStack.rotate(Axis.XN.rotation((Mth.HALF_PI / 2) * ((time - 2) / 2.0F)));
             poseStack.translate(0.5, 0, 0.5);
             poseStack.translate(0, 0, -0.5 + Mth.sin(time / 6F) * 0.375);
-            poseStack.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-            poseStack.mulPose(Axis.ZP.rotation(Mth.HALF_PI / 2));
+            poseStack.rotate(Axis.XP.rotation(Mth.HALF_PI));
+            poseStack.rotate(Axis.ZP.rotation(Mth.HALF_PI / 2));
             poseStack.scale(0.75F, 0.75F, 0.75F);
         }),
         KNIFE(() -> new ItemStack(ModItems.KNIFE.get()), 4, (poseStack, time) -> {
             poseStack.translate(0, 0.375, 0);
             poseStack.translate(-0.5, 0, -0.5);
-            if(time >= 2) poseStack.mulPose(Axis.XP.rotation((Mth.HALF_PI / 2) * ((time - 2) / 2.0F)));
+            if(time >= 2) poseStack.rotate(Axis.XP.rotation((Mth.HALF_PI / 2) * ((time - 2) / 2.0F)));
             poseStack.translate(0.5, 0, 0.5);
             poseStack.translate(0, 0, -0.5 + time / 4F * 0.375);
-            poseStack.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-            poseStack.mulPose(Axis.YN.rotation(Mth.HALF_PI));
-            poseStack.mulPose(Axis.ZP.rotation(Mth.HALF_PI / 2));
+            poseStack.rotate(Axis.XP.rotation(Mth.HALF_PI));
+            poseStack.rotate(Axis.YN.rotation(Mth.HALF_PI));
+            poseStack.rotate(Axis.ZP.rotation(Mth.HALF_PI / 2));
             poseStack.scale(0.75F, 0.75F, 0.75F);
         });
 
