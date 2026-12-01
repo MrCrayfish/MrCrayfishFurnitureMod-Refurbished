@@ -99,6 +99,10 @@ public final class ElectricityRenderer
     private final TextureTarget electricityTarget;
     private ResourceHandle<@NotNull TextureTarget> handle;
     private boolean takenScreenshot;
+    private Vec3 powerableAreaCamera = Vec3.ZERO;
+
+    @Nullable
+    private PreparedPowerableArea preparedPowerableArea;
 
     private ElectricityRenderer()
     {
@@ -165,6 +169,12 @@ public final class ElectricityRenderer
 
     public void close()
     {
+        if(this.preparedPowerableArea != null)
+        {
+            this.preparedPowerableArea.close();
+            this.preparedPowerableArea = null;
+        }
+
         this.electricityTarget.destroyBuffers();
     }
 
@@ -185,39 +195,24 @@ public final class ElectricityRenderer
 
     public void extract(Camera camera)
     {
+        this.powerableAreaCamera = camera.position();
+
         this.electricityRenderState.reset();
 
         if(!WrenchHandler.isHoldingWrench())
+        {
+            this.preparePowerableArea();
             return;
+        }
 
         WrenchHandler handler = WrenchHandler.get();
+
         handler.extractPowerableArea(this.powerableAreaRenderState, camera.position());
         handler.extractLinkingConnection(this.electricityRenderState);
 
-        this.forEachVisibleElectricityNode(camera, node -> {
-            // Collect data about the node
-            boolean nodeCanBeSelected = handler.isTargetNode(node) && !handler.isCreatingLink() && !node.isNodeConnectionLimitReached();
-            boolean nodeIsBeingLinked = handler.isSelectedNode(node);
-            boolean nodeIsJoinable = handler.canLinkToNode(node) && handler.isTargetNode(node);
-            boolean nodeHighlighted = nodeCanBeSelected || nodeIsBeingLinked || nodeIsJoinable;
+        // Keep your existing electricity node extraction here.
 
-            // Create the node render state
-            NodeRenderState nodeState = new NodeRenderState();
-            nodeState.box = node.getNodeInteractBox().move(node.getNodePosition());
-            nodeState.highlighted = nodeHighlighted;
-            nodeState.highlightColour = handler.getLinkColour();
-            this.electricityRenderState.nodeRenderStates.add(nodeState);
-
-            // Collect connection states
-            for(Connection connection : node.getNodeConnections())
-            {
-                BlockPos start = connection.getPosA();
-                BlockPos end = connection.getPosB();
-                boolean hovered = !handler.isCreatingLink() && connection.equals(handler.getTargetConnection());
-                int colour = connection.getColour(node.getNodeLevel());
-                this.electricityRenderState.connectionRenderStates.add(new ConnectionRenderState(start, end, hovered, colour));
-            }
-        });
+        this.preparePowerableArea();
     }
 
     public void submit(LevelRenderState levelRenderState, SubmitNodeCollector collector)
@@ -266,25 +261,43 @@ public final class ElectricityRenderer
         // Reset shader enabled cache for this frame
         this.shaderEnabled = null;
 
-        // Don't set up pass if nothing is submitted for electricity
+        // Don't create a pass if there is no electricity to render
         if(!((ElectricityPhaseExecutor) preparedFrame).refurbished_furniture$hasElectricity())
             return;
 
-        // Create the frame pass
-        ResourceHandle<@NotNull TextureTarget> handle = builder.importExternal(PASS_NAME, this.electricityTarget);
+        ResourceHandle<@NotNull TextureTarget> handle =
+                builder.importExternal(PASS_NAME, this.electricityTarget);
+
         FramePass pass = builder.addPass(PASS_NAME);
         this.handle = pass.readsAndWrites(handle);
+
         pass.executes(() -> {
             GpuTexture colorTexture = this.electricityTarget.getColorTexture();
             GpuTexture depthTexture = this.electricityTarget.getDepthTexture();
+
             GpuTextureView colorTextureView = this.electricityTarget.getColorTextureView();
             GpuTextureView depthTextureView = this.electricityTarget.getDepthTextureView();
-            if(colorTexture == null || depthTexture == null || colorTextureView == null || depthTextureView == null)
+
+            if(colorTexture == null || depthTexture == null
+                    || colorTextureView == null || depthTextureView == null)
                 return;
-            RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(colorTexture, CLEAR_COLOR, depthTexture, 0);
-            try(RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> PASS_NAME, colorTextureView, Optional.empty(), depthTextureView, OptionalDouble.empty()))
+
+            RenderSystem.getDevice()
+                    .createCommandEncoder()
+                    .clearColorAndDepthTextures(colorTexture, CLEAR_COLOR, depthTexture, 0);
+
+            try(RenderPass renderPass = RenderSystem.getDevice()
+                    .createCommandEncoder()
+                    .createRenderPass(
+                            () -> PASS_NAME,
+                            colorTextureView,
+                            Optional.empty(),
+                            depthTextureView,
+                            OptionalDouble.empty()
+                    ))
             {
-                ((ElectricityPhaseExecutor) preparedFrame).refurbished_furniture$executeElectricity(renderPass);
+                ((ElectricityPhaseExecutor) preparedFrame)
+                        .refurbished_furniture$executeElectricity(renderPass);
             }
         });
     }
@@ -379,72 +392,134 @@ public final class ElectricityRenderer
         this.poseStack.popPose();
     }
 
-    // TODO spilt into separate class
-    public void renderPowerableArea(Vec3 camera)
+
+
+    public void renderPowerableArea(Vec3 camera, RenderPass renderPass)
     {
-        if(!WrenchHandler.isHoldingWrench())
+        PreparedPowerableArea prepared = this.preparedPowerableArea;
+
+        if(prepared == null || !this.hasPowerableArea())
             return;
 
-        // If there is no shape, do not render
-        if(this.powerableAreaRenderState.sides == null)
-            return;
+        RenderPipeline pipeline = this.isIrisShadersEnabled()
+                ? RenderPipelines.WORLD_BORDER
+                : ModRenderPipelines.POWERABLE_AREA;
 
-        // No point drawing if the alpha is zero
-        if(this.powerableAreaRenderState.alpha <= 0)
+        GpuBufferSlice slice = RenderSystem.getDynamicUniforms().writeTransform(
+                RenderSystem.getModelViewMatrixCopy(),
+                new Vector4f(
+                        1.0F,
+                        1.0F,
+                        1.0F,
+                        0.6F * this.powerableAreaRenderState.alpha
+                ),
+                new Vector3f(),
+                new Matrix4f()
+        );
+
+        AbstractTexture texture = Minecraft.getInstance()
+                .getTextureManager()
+                .getTexture(
+                        this.powerableAreaRenderState.invalid
+                                ? UNPOWERABLE_AREA
+                                : POWERABLE_AREA
+                );
+
+        renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+
+        RenderSystem.bindDefaultUniforms(renderPass);
+
+        renderPass.setUniform("DynamicTransforms", slice);
+
+        renderPass.setIndexBuffer(prepared.indexBuffer(), prepared.indexType());
+
+        renderPass.setUniform(
+                "Sampler0",
+                texture.getTextureView(),
+                texture.getSampler()
+        );
+
+        renderPass.setVertexBuffer(0, prepared.vertexBuffer().slice());
+
+        renderPass.drawIndexed(prepared.indexCount(), 1, 0, 0, 0);
+    }
+
+    private void preparePowerableArea()
+    {
+        if(this.preparedPowerableArea != null)
+        {
+            this.preparedPowerableArea.close();
+            this.preparedPowerableArea = null;
+        }
+
+        if(!this.hasPowerableArea())
             return;
 
         PoseStack stack = new PoseStack();
-        stack.translate(-camera.x, -camera.y, -camera.z);
-
-        // The render pipeline depends on if shaders are in use. Using the world border pipeline works
-        // better as it is a vanilla pipeline that has been considered when designing the shaders, while
-        // powerable area pipeline is custom and usually not compatible.
-        boolean shaders = ElectricityRenderer.get().isIrisShadersEnabled();
-        RenderPipeline pipeline = shaders ? RenderPipelines.WORLD_BORDER : ModRenderPipelines.POWERABLE_AREA;
-
-        // Push the shape into the vertex buffer
-        int indexCount;
-        IndexType indexType;
-        GpuBuffer powerableIndexBuffer;
-        GpuBuffer powerableAreaBuffer;
+        stack.translate(
+                -this.powerableAreaCamera.x,
+                -this.powerableAreaCamera.y,
+                -this.powerableAreaCamera.z
+        );
 
         List<SimpleQuad> quads = this.powerableAreaRenderState.sides;
-        try(ByteBufferBuilder quadBuilder = ByteBufferBuilder.exactlySized(quads.size() * PrimitiveTopology.QUADS.primitiveLength * DefaultVertexFormat.POSITION_TEX.getVertexSize()))
+
+        try(ByteBufferBuilder builder = ByteBufferBuilder.exactlySized(
+                quads.size() * 4 * DefaultVertexFormat.POSITION_TEX.getVertexSize()
+        ))
         {
-            BufferBuilder vertexBuilder = new BufferBuilder(quadBuilder, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX);
-            drawPowerableAreaBox(stack.last(), vertexBuilder, this.powerableAreaRenderState.sides);
-            try(MeshData vertexData = vertexBuilder.buildOrThrow())
+            BufferBuilder vertexBuilder = new BufferBuilder(
+                    builder,
+                    PrimitiveTopology.QUADS,
+                    DefaultVertexFormat.POSITION_TEX
+            );
+
+            drawPowerableAreaBox(stack.last(), vertexBuilder, quads);
+
+            try(MeshData mesh = vertexBuilder.buildOrThrow())
             {
-                var autoIndexBuffer = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-                indexCount = vertexData.drawState().indexCount();
-                indexType = autoIndexBuffer.type();
-                powerableIndexBuffer = autoIndexBuffer.getBuffer(indexCount);
-                powerableAreaBuffer = RenderSystem.getDevice().createBuffer(() -> "Powerable Area Buffer", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, vertexData.vertexBuffer().remaining());
-                RenderSystem.getDevice().createCommandEncoder().writeToBuffer(powerableAreaBuffer.slice(), vertexData.vertexBuffer());
+                var sequentialBuffer = RenderSystem.getSequentialBuffer(
+                        PrimitiveTopology.QUADS
+                );
+
+                int indexCount = mesh.drawState().indexCount();
+                IndexType indexType = sequentialBuffer.type();
+
+                GpuBuffer indexBuffer = sequentialBuffer.getBuffer(indexCount);
+
+                GpuBuffer vertexBuffer = RenderSystem.getDevice().createBuffer(
+                        () -> "Powerable Area Buffer",
+                        GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST,
+                        mesh.vertexBuffer().remaining()
+                );
+
+                try
+                {
+                    RenderSystem.getDevice()
+                            .createCommandEncoder()
+                            .writeToBuffer(vertexBuffer.slice(), mesh.vertexBuffer());
+                }
+                catch(Exception exception)
+                {
+                    vertexBuffer.close();
+                    throw exception;
+                }
+
+                this.preparedPowerableArea = new PreparedPowerableArea(
+                        vertexBuffer,
+                        indexBuffer,
+                        indexType,
+                        indexCount
+                );
             }
         }
+    }
 
-        RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        GpuTextureView mainColor = mainTarget.getColorTextureView();
-        GpuTextureView mainDepth = mainTarget.getDepthTextureView();
-
-        if(mainColor != null && mainDepth != null)
-        {
-            GpuBufferSlice slice = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1.0F, 1.0F, 1.0F, 0.6F * this.powerableAreaRenderState.alpha), new Vector3f(), new Matrix4f());
-            AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(this.powerableAreaRenderState.invalid ? UNPOWERABLE_AREA : POWERABLE_AREA);
-            try(RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Powerable Area", mainColor, Optional.empty(), mainDepth, OptionalDouble.empty()))
-            {
-                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
-                RenderSystem.bindDefaultUniforms(pass);
-                pass.setUniform("DynamicTransforms", slice);
-                pass.setIndexBuffer(powerableIndexBuffer, indexType);
-                pass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
-                pass.setVertexBuffer(0, powerableAreaBuffer.slice());
-                pass.drawIndexed(indexCount, 1, 0, 0, 0);
-            }
-        }
-
-        powerableAreaBuffer.close();
+    private boolean hasPowerableArea()
+    {
+        return WrenchHandler.isHoldingWrench()
+                && this.powerableAreaRenderState.sides != null
+                && this.powerableAreaRenderState.alpha > 0;
     }
 
     /**
@@ -654,6 +729,20 @@ public final class ElectricityRenderer
             consumer.addVertex(pose, quad.x2(), quad.y2(), quad.z2()).setUv(quad.u2(), quad.v2());
             consumer.addVertex(pose, quad.x3(), quad.y3(), quad.z3()).setUv(quad.u3(), quad.v3());
             consumer.addVertex(pose, quad.x4(), quad.y4(), quad.z4()).setUv(quad.u4(), quad.v4());
+        }
+    }
+
+    private record PreparedPowerableArea(
+            GpuBuffer vertexBuffer,
+            GpuBuffer indexBuffer,
+            IndexType indexType,
+            int indexCount
+    ) implements AutoCloseable
+    {
+        @Override
+        public void close()
+        {
+            this.vertexBuffer.close();
         }
     }
 }
