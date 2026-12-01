@@ -210,7 +210,30 @@ public final class ElectricityRenderer
         handler.extractPowerableArea(this.powerableAreaRenderState, camera.position());
         handler.extractLinkingConnection(this.electricityRenderState);
 
-        // Keep your existing electricity node extraction here.
+        this.forEachVisibleElectricityNode(camera, node -> {
+            // Collect data about the node
+            boolean nodeCanBeSelected = handler.isTargetNode(node) && !handler.isCreatingLink() && !node.isNodeConnectionLimitReached();
+            boolean nodeIsBeingLinked = handler.isSelectedNode(node);
+            boolean nodeIsJoinable = handler.canLinkToNode(node) && handler.isTargetNode(node);
+            boolean nodeHighlighted = nodeCanBeSelected || nodeIsBeingLinked || nodeIsJoinable;
+
+            // Create the node render state
+            NodeRenderState nodeState = new NodeRenderState();
+            nodeState.box = node.getNodeInteractBox().move(node.getNodePosition());
+            nodeState.highlighted = nodeHighlighted;
+            nodeState.highlightColour = handler.getLinkColour();
+            this.electricityRenderState.nodeRenderStates.add(nodeState);
+
+            // Collect connection states
+            for(Connection connection : node.getNodeConnections())
+            {
+                BlockPos start = connection.getPosA();
+                BlockPos end = connection.getPosB();
+                boolean hovered = !handler.isCreatingLink() && connection.equals(handler.getTargetConnection());
+                int colour = connection.getColour(node.getNodeLevel());
+                this.electricityRenderState.connectionRenderStates.add(new ConnectionRenderState(start, end, hovered, colour));
+            }
+        });
 
         this.preparePowerableArea();
     }
@@ -417,13 +440,7 @@ public final class ElectricityRenderer
                 new Matrix4f()
         );
 
-        AbstractTexture texture = Minecraft.getInstance()
-                .getTextureManager()
-                .getTexture(
-                        this.powerableAreaRenderState.invalid
-                                ? UNPOWERABLE_AREA
-                                : POWERABLE_AREA
-                );
+        AbstractTexture texture = prepared.texture();
 
         renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
 
@@ -454,6 +471,15 @@ public final class ElectricityRenderer
 
         if(!this.hasPowerableArea())
             return;
+
+        // Resolve the texture during extraction, as loading a texture during a render pass is not allowed
+        AbstractTexture texture = Minecraft.getInstance()
+                .getTextureManager()
+                .getTexture(
+                        this.powerableAreaRenderState.invalid
+                                ? UNPOWERABLE_AREA
+                                : POWERABLE_AREA
+                );
 
         PoseStack stack = new PoseStack();
         stack.translate(
@@ -509,7 +535,8 @@ public final class ElectricityRenderer
                         vertexBuffer,
                         indexBuffer,
                         indexType,
-                        indexCount
+                        indexCount,
+                        texture
                 );
             }
         }
@@ -736,7 +763,8 @@ public final class ElectricityRenderer
             GpuBuffer vertexBuffer,
             GpuBuffer indexBuffer,
             IndexType indexType,
-            int indexCount
+            int indexCount,
+            AbstractTexture texture
     ) implements AutoCloseable
     {
         @Override
