@@ -39,6 +39,7 @@ import java.util.function.Supplier;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class CreativeFilters
 {
     private static final Identifier SELECTED_FILTER_TAB = Utils.id("filter_tab_selected");

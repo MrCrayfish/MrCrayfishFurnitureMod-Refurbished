@@ -25,6 +25,7 @@ import java.util.List;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class CeilingFanBlockEntity extends ElectricityModuleBlockEntity implements ILevelAudio
 {
     public static final float MAX_SPEED = 50F;

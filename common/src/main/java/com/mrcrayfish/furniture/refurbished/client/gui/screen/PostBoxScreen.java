@@ -36,6 +36,7 @@ import java.util.*;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
 {
     private static final Component MAILBOXES_LABEL = Utils.translation("gui", "mailboxes");

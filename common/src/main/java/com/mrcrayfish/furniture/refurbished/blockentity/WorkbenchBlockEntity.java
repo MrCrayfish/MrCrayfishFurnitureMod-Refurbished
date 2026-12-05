@@ -44,6 +44,7 @@ import java.util.*;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class WorkbenchBlockEntity extends ElectricityModuleLootBlockEntity implements IWorkbench
 {
     public static final int DATA_POWERED = 0;
@@ -241,14 +242,14 @@ public class WorkbenchBlockEntity extends ElectricityModuleLootBlockEntity imple
         {
             final MutableInt remaining = new MutableInt(material.count());
             material.ingredient().items()
-                .takeWhile(holder -> remaining.getValue() > 0)
+                .takeWhile(holder -> remaining.intValue() > 0)
                 .forEach(holder -> {
                     Item item = holder.value();
                     int count = counts.getOrDefault(item, 0);
                     count -= materials.getOrDefault(item, 0);
                     if(count > 0) {
-                        if(count >= remaining.getValue()) {
-                            materials.merge(item, remaining.getValue(), Integer::sum);
+                        if(count >= remaining.intValue()) {
+                            materials.merge(item, remaining.intValue(), Integer::sum);
                             remaining.setValue(0);
                             return;
                         }
@@ -256,7 +257,7 @@ public class WorkbenchBlockEntity extends ElectricityModuleLootBlockEntity imple
                         remaining.decrement();
                     }
                 });
-            if(remaining.getValue() > 0)
+            if(remaining.intValue() > 0)
             {
                 return null;
             }

@@ -17,6 +17,7 @@ import java.util.function.Consumer;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class FridgeItem extends BlockItem
 {
     private final FridgeBlock fridge;

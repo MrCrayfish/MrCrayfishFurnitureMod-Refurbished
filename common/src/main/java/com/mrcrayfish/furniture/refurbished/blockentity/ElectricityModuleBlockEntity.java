@@ -22,6 +22,7 @@ import java.util.Set;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public abstract class ElectricityModuleBlockEntity extends BlockEntity implements IModuleNode
 {
     protected final Set<Connection> connections = new HashSet<>();

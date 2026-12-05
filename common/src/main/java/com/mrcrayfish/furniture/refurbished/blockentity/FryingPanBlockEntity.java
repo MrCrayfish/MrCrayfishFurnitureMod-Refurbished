@@ -51,6 +51,7 @@ import java.util.Optional;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class FryingPanBlockEntity extends BasicLootBlockEntity implements ICookingBlock, ILevelAudio
 {
     public static final int OIL_COLOUR = 0xE1A803;

@@ -13,6 +13,7 @@ import java.util.function.Supplier;
  * Author: MrCrayfish
  */
 @RegistryContainer
+@SuppressWarnings("deprecation")
 public class ModSounds
 {
     public static final RegistryEntry<SoundEvent> BLOCK_CHAIR_SLIDE = RegistryEntry.soundEvent(Utils.id("block.chair.slide"), id -> () -> SoundEvent.createVariableRangeEvent(id));

@@ -16,6 +16,7 @@ import java.util.function.Function;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class CommonBlockTagsProvider
 {
     public static void addTags(Function<TagKey<Block>, TagAppender<Block>> tag)

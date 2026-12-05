@@ -10,6 +10,7 @@ import net.minecraft.network.codec.StreamCodec;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public record MessageToolAnimation(Tool tool, BlockPos pos, Direction direction)
 {
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageToolAnimation> STREAM_CODEC = StreamCodec.of((buf, message) -> {

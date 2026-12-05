@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockEntity implements IProcessingBlock, IPowerSwitch, ILevelAudio
 {
     public static final int DATA_ENERGY = 0;

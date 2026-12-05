@@ -37,6 +37,7 @@ import java.util.*;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class WorkbenchMenu extends SimpleContainerMenu implements IElectricityMenu
 {
     private final IWorkbench workbench;
@@ -278,14 +279,14 @@ public class WorkbenchMenu extends SimpleContainerMenu implements IElectricityMe
     {
         final MutableInt remaining = new MutableInt(material.count());
         material.ingredient().items()
-            .takeWhile(holder -> remaining.getValue() > 0)
+            .takeWhile(holder -> remaining.intValue() > 0)
             .forEach(holder -> {
                 int itemId = Item.getId(holder.value());
                 int count = this.counts.getOrDefault(itemId, 0);
                 count -= counted.getOrDefault(itemId, 0); // Remove already counted items
                 if(count > 0) {
-                    if(count >= remaining.getValue()) {
-                        counted.merge(itemId, remaining.getValue(), Integer::sum);
+                    if(count >= remaining.intValue()) {
+                        counted.merge(itemId, remaining.intValue(), Integer::sum);
                         remaining.setValue(0);
                         return;
                     }
@@ -293,7 +294,7 @@ public class WorkbenchMenu extends SimpleContainerMenu implements IElectricityMe
                     remaining.decrement();
                 }
             });
-        return remaining.getValue() <= 0;
+        return remaining.intValue() <= 0;
     }
 
     public void setUpdateCallback(Runnable callback)

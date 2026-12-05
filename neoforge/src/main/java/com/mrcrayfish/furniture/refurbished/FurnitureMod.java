@@ -40,6 +40,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 @Mod(Constants.MOD_ID)
+@SuppressWarnings("deprecation")
 public class FurnitureMod
 {
     public FurnitureMod(IEventBus bus)
