@@ -39,11 +39,6 @@ import java.util.stream.Collectors;
  */
 public class LightswitchBlock extends FurnitureAttachedFaceBlock implements EntityBlock, BlockTagSupplier, DropWithName
 {
-    private static final MapCodec<LightswitchBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(MetalType.CODEC.fieldOf("metal_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, LightswitchBlock::new);
-    });
 
     public static final BooleanProperty ENABLED = BlockStateProperties.ENABLED;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -62,12 +57,7 @@ public class LightswitchBlock extends FurnitureAttachedFaceBlock implements Enti
         return this.type;
     }
 
-    @Override
-    protected MapCodec<LightswitchBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

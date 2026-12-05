@@ -1,5 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.client.renderer.blockentity;
 
+import com.mojang.math.Transformation;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mrcrayfish.furniture.refurbished.block.CuttingBoardBlock;
@@ -67,8 +69,8 @@ public class CuttingBoardBlockEntityRenderer implements BlockEntityRenderer<Cutt
     {
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0625 + 0.015625, 0.5);
-        poseStack.mulPose(renderState.direction.getRotation());
-        poseStack.mulPose(Axis.YP.rotation(Mth.PI));
+        poseStack.mulPose(new Transformation(null, renderState.direction.getRotation(), null, null));
+        poseStack.mulPose(new Transformation(null, Axis.YP.rotation(Mth.PI), null, null));
         poseStack.scale(0.5F, 0.5F, 0.5F);
         for(int i = 0; i < renderState.items.size(); i++)
         {
@@ -77,13 +79,13 @@ public class CuttingBoardBlockEntityRenderer implements BlockEntityRenderer<Cutt
             poseStack.pushPose();
             if(state.isDisplayAsBlock())
             {
-                poseStack.mulPose(Axis.XP.rotation(Mth.HALF_PI));
+                poseStack.mulPose(new Transformation(null, Axis.XP.rotation(Mth.HALF_PI), null, null));
                 poseStack.scale(0.5F, 0.5F, 0.5F);
                 poseStack.translate(0, 0.5 - 0.0625, 0);
             }
             else
             {
-                poseStack.mulPose(Axis.ZP.rotation((float) this.random.nextGaussian() * Mth.PI * 0.025F));
+                poseStack.mulPose(new Transformation(null, Axis.ZP.rotation((float) this.random.nextGaussian() * Mth.PI * 0.025F), null, null));
             }
             state.submit(poseStack, collector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();

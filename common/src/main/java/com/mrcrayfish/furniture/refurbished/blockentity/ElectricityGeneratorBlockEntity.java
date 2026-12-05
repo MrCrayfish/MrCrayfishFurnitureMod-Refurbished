@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockEntity implements IProcessingBlock, IPowerSwitch, ILevelAudio
 {
     public static final int DATA_ENERGY = 0;
@@ -225,7 +226,8 @@ public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockE
         ItemStack stack = this.getItem(0);
         if(!stack.isEmpty())
         {
-            int energy = Services.PLATFORM.getBurnTime(null, this.level.fuelValues(), stack)* Config.SERVER.electricity.fuelToPowerRatio.get();
+            int burnTime = this.level instanceof net.minecraft.server.level.ServerLevel serverLevel ? Services.PLATFORM.getBurnTime(null, stack, this.getLootContext(serverLevel)) : 0;
+            int energy = burnTime * Config.SERVER.electricity.fuelToPowerRatio.get();
             if(energy > 0)
             {
                 if(!simulate)

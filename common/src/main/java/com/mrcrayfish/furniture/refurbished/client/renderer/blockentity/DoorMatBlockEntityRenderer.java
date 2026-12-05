@@ -1,5 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.client.renderer.blockentity;
 
+import com.mojang.math.Transformation;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mrcrayfish.furniture.refurbished.block.DoorMatBlock;
@@ -44,8 +46,8 @@ public class DoorMatBlockEntityRenderer implements BlockEntityRenderer<DoorMatBl
             return;
 
         stack.translate(0.5, 0, 0.5);
-        stack.mulPose(Axis.YN.rotation(Mth.HALF_PI * renderState.direction.get2DDataValue()));
-        stack.mulPose(Axis.YP.rotation(Mth.PI));
+        stack.mulPose(new Transformation(null, Axis.YN.rotation(Mth.HALF_PI * renderState.direction.get2DDataValue()), null, null));
+        stack.mulPose(new Transformation(null, Axis.YP.rotation(Mth.PI), null, null));
         stack.translate(-0.5, 0, -0.5);
         collector.submitCustomGeometry(stack, renderState.renderType, (pose, consumer) -> {
             consumer.addVertex(pose, 0.0625F, 0.063F, 0.1875F).setColor(255, 255, 255, 255).setUv(0, 0).setLight(renderState.lightCoords).setNormal(0, 1, 0);

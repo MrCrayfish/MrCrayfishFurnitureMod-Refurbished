@@ -266,7 +266,14 @@ public class GrillBlockEntity extends BlockEntity implements WorldlyContainer
                 ItemStack fuel = grill.fuel.get(i);
                 if(!fuel.isEmpty())
                 {
-                    grill.remainingFuel = level.fuelValues().burnDuration(fuel);
+                    grill.remainingFuel = level instanceof ServerLevel serverLevel
+                        ? net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt.getFromItem(fuel, net.minecraft.core.component.DataComponents.COOKING_FUEL, net.minecraft.world.item.component.CookingFuel::burnTime,
+                            new net.minecraft.world.level.storage.loot.LootContext.Builder(new net.minecraft.world.level.storage.loot.LootParams.Builder(serverLevel)
+                                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_STATE, state)
+                                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY, grill)
+                                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(pos))
+                                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CONTAINER_PROCESS)).create(java.util.Optional.empty()), 0)
+                        : 0;
                     grill.fuel.set(i, ItemStack.EMPTY);
                     grill.setChanged();
 

@@ -4,7 +4,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.entity.FuelValues;
+import net.minecraft.world.level.storage.loot.LootContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
@@ -52,7 +52,7 @@ public interface IPlatformHelper
      * @param stack  the stack that is going to be burnt
      * @return the amount of time in ticks that the stack can burn for
      */
-    int getBurnTime(@Nullable RecipeType<?> type, FuelValues values, ItemStack stack);
+    int getBurnTime(@Nullable RecipeType<?> type, ItemStack stack, LootContext context);
 
     void displayItemsAcceptor(CreativeModeTab.Builder builder, Consumer<Consumer<ItemLike>> consumer);
 

@@ -43,11 +43,6 @@ import java.util.stream.Collectors;
  */
 public class MailboxBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<MailboxBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(WoodType.CODEC.fieldOf("wood_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, MailboxBlock::new);
-    });
 
     private final WoodType type;
 
@@ -63,12 +58,7 @@ public class MailboxBlock extends FurnitureHorizontalEntityBlock implements Bloc
         return this.type;
     }
 
-    @Override
-    protected MapCodec<MailboxBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

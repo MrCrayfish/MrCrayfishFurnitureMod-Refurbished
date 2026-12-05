@@ -24,11 +24,6 @@ import java.util.stream.Collectors;
  */
 public class WoodenStorageCabinetBlock extends StorageCabinetBlock implements BlockTagSupplier
 {
-    private static final MapCodec<WoodenStorageCabinetBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(WoodType.CODEC.fieldOf("wood_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, WoodenStorageCabinetBlock::new);
-    });
 
     private final WoodType type;
 
@@ -43,12 +38,7 @@ public class WoodenStorageCabinetBlock extends StorageCabinetBlock implements Bl
         return this.type;
     }
 
-    @Override
-    protected MapCodec<WoodenStorageCabinetBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

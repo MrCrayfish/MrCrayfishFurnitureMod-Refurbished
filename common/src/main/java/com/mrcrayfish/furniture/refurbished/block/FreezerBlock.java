@@ -30,13 +30,6 @@ import java.util.function.Supplier;
  */
 public class FreezerBlock extends FridgeBlock
 {
-    private static final MapCodec<FridgeBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(MetalType.CODEC.fieldOf("metal_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec(), BuiltInRegistries.BLOCK.byNameCodec().xmap(block -> (Supplier<Block>) () -> block, Supplier::get).fieldOf("fridge").forGetter(block -> {
-            return ((FreezerBlock) block).fridge;
-        })).apply(builder, FreezerBlock::new);
-    });
 
     private final Supplier<Block> fridge;
 
@@ -57,12 +50,7 @@ public class FreezerBlock extends FridgeBlock
         return this.fridge;
     }
 
-    @Override
-    protected MapCodec<FridgeBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult result)
     {

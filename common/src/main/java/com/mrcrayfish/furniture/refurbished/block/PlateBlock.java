@@ -41,7 +41,6 @@ import java.util.stream.Collectors;
  */
 public class PlateBlock extends FallingBlock implements EntityBlock, BlockTagSupplier
 {
-    private static final MapCodec<PlateBlock> CODEC = simpleCodec(PlateBlock::new);
 
     protected final Map<BlockState, VoxelShape> shapes;
 
@@ -57,12 +56,7 @@ public class PlateBlock extends FallingBlock implements EntityBlock, BlockTagSup
         return ImmutableMap.copyOf(states.stream().collect(Collectors.toMap(state -> state, state -> baseShape)));
     }
 
-    @Override
-    protected MapCodec<PlateBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context)
     {

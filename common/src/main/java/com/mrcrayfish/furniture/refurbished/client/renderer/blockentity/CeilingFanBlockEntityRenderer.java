@@ -1,5 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.client.renderer.blockentity;
 
+import com.mojang.math.Transformation;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mrcrayfish.framework.api.client.model.renderer.StandaloneModelRenderer;
@@ -63,8 +65,8 @@ public class CeilingFanBlockEntityRenderer implements BlockEntityRenderer<Ceilin
     {
         poseStack.pushPose();
         poseStack.translate(0.5, 0.5, 0.5);
-        poseStack.mulPose(renderState.direction.getRotation());
-        poseStack.mulPose(Axis.YP.rotationDegrees(renderState.rotation));
+        poseStack.mulPose(new Transformation(null, renderState.direction.getRotation(), null, null));
+        poseStack.mulPose(new Transformation(null, Axis.YP.rotationDegrees(renderState.rotation), null, null));
         poseStack.translate(-0.5, -0.5, -0.5);
         BlockStateModelPart model = this.getCeilingFanBladeModel(BLOCK_STATE_FIELD.get(renderState));
         StandaloneModelRenderer.submitDraw(collector, model, poseStack, 1, 1, 1, renderState.lightCoords, OverlayTexture.NO_OVERLAY);

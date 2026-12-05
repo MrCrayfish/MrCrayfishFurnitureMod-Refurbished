@@ -42,7 +42,6 @@ import java.util.stream.Collectors;
  */
 public class DoorbellBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<DoorbellBlock> CODEC = simpleCodec(DoorbellBlock::new);
 
     public DoorbellBlock(Properties properties)
     {
@@ -50,12 +49,7 @@ public class DoorbellBlock extends FurnitureHorizontalEntityBlock implements Blo
         this.registerDefaultState(this.getStateDefinition().any().setValue(DIRECTION, Direction.NORTH).setValue(ENABLED, false));
     }
 
-    @Override
-    protected MapCodec<DoorbellBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

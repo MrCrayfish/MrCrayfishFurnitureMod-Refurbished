@@ -103,15 +103,16 @@ public class PostBoxMenu extends SimpleContainerMenu
 
     public record CustomData(Collection<ClientMailbox> mailboxes) implements IMenuData<PostBoxMenu.CustomData>
     {
-        public static final StreamCodec<RegistryFriendlyByteBuf, CustomData> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.collection(ArrayList::new, ClientMailbox.STREAM_CODEC), CustomData::mailboxes,
-            CustomData::new
-        );
-
         @Override
         public StreamCodec<RegistryFriendlyByteBuf, CustomData> codec()
         {
             return STREAM_CODEC;
         }
-    }
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, CustomData> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.collection(ArrayList::new, ClientMailbox.STREAM_CODEC), CustomData::mailboxes,
+            CustomData::new
+        );
+
+            }
 }

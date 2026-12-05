@@ -38,11 +38,6 @@ import java.util.stream.Collectors;
  */
 public class ElectricityGeneratorBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<ElectricityGeneratorBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(MetalType.CODEC.fieldOf("metal_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, ElectricityGeneratorBlock::new);
-    });
 
     private final MetalType type;
 
@@ -58,12 +53,7 @@ public class ElectricityGeneratorBlock extends FurnitureHorizontalEntityBlock im
         return this.type;
     }
 
-    @Override
-    protected MapCodec<ElectricityGeneratorBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

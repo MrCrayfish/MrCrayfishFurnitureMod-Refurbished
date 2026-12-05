@@ -37,11 +37,6 @@ import java.util.Map;
  */
 public class FridgeBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier, DropWithName
 {
-    private static final MapCodec<FridgeBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(MetalType.CODEC.fieldOf("metal_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, FridgeBlock::new);
-    });
 
     protected final MetalType type;
 
@@ -62,12 +57,7 @@ public class FridgeBlock extends FurnitureHorizontalEntityBlock implements Block
         return this.type;
     }
 
-    @Override
-    protected MapCodec<FridgeBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

@@ -9,11 +9,6 @@ import net.minecraft.world.item.DyeColor;
  */
 public class ColouredBathBlock extends BathBlock
 {
-    private static final MapCodec<ColouredBathBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(DyeColor.CODEC.fieldOf("color").forGetter(block -> {
-            return block.color;
-        }), propertiesCodec()).apply(builder, ColouredBathBlock::new);
-    });
 
     private final DyeColor color;
 
@@ -28,9 +23,4 @@ public class ColouredBathBlock extends BathBlock
         return this.color;
     }
 
-    @Override
-    protected MapCodec<ColouredBathBlock> codec()
-    {
-        return CODEC;
     }
-}

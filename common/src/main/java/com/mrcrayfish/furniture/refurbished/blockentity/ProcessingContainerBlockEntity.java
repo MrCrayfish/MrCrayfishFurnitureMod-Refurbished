@@ -24,6 +24,7 @@ import java.util.function.Supplier;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public abstract class ProcessingContainerBlockEntity extends BasicLootBlockEntity implements IProcessingBlock
 {
     protected static final int[] NO_SLOTS = new int[]{};

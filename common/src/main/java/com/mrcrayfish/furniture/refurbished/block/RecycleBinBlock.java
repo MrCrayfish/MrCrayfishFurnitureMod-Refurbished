@@ -33,7 +33,6 @@ import java.util.stream.Collectors;
  */
 public class RecycleBinBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier, DropWithName
 {
-    private static final MapCodec<RecycleBinBlock> CODEC = simpleCodec(RecycleBinBlock::new);
 
     public RecycleBinBlock(Properties properties)
     {
@@ -41,12 +40,7 @@ public class RecycleBinBlock extends FurnitureHorizontalEntityBlock implements B
         this.registerDefaultState(this.getStateDefinition().any().setValue(DIRECTION, Direction.NORTH).setValue(OPEN, false));
     }
 
-    @Override
-    protected MapCodec<RecycleBinBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

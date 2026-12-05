@@ -15,11 +15,6 @@ import java.util.List;
  */
 public class WoodenKitchenDrawerBlock extends KitchenDrawerBlock implements BlockTagSupplier
 {
-    private static final MapCodec<WoodenKitchenDrawerBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(WoodType.CODEC.fieldOf("wood_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, WoodenKitchenDrawerBlock::new);
-    });
 
     private final WoodType type;
 
@@ -34,12 +29,7 @@ public class WoodenKitchenDrawerBlock extends KitchenDrawerBlock implements Bloc
         return this.type;
     }
 
-    @Override
-    protected MapCodec<WoodenKitchenDrawerBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     public List<TagKey<Block>> getTags()
     {

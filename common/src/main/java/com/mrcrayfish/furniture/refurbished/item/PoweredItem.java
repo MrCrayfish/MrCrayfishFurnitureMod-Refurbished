@@ -17,6 +17,7 @@ import java.util.function.Consumer;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class PoweredItem extends BlockItem
 {
     public static final Component POWER_TOOLTIP = Component.empty()

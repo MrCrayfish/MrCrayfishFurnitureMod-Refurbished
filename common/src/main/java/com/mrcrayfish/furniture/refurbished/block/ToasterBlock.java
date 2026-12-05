@@ -40,11 +40,6 @@ import java.util.stream.Collectors;
  */
 public class ToasterBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<ToasterBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(MetalType.CODEC.fieldOf("metal_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, ToasterBlock::new);
-    });
 
     private final MetalType type;
 
@@ -60,12 +55,7 @@ public class ToasterBlock extends FurnitureHorizontalEntityBlock implements Bloc
         return this.type;
     }
 
-    @Override
-    protected MapCodec<ToasterBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

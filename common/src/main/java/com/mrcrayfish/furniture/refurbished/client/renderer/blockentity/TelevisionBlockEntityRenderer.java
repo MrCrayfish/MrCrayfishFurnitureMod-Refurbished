@@ -1,5 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.client.renderer.blockentity;
 
+import com.mojang.math.Transformation;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mrcrayfish.furniture.refurbished.block.TelevisionBlock;
@@ -56,7 +58,7 @@ public class TelevisionBlockEntityRenderer implements BlockEntityRenderer<Televi
         {
             stack.pushPose();
             stack.translate(0.5, 0, 0.5);
-            stack.mulPose(Axis.YN.rotation(Mth.HALF_PI * renderState.direction.get2DDataValue()));
+            stack.mulPose(new Transformation(null, Axis.YN.rotation(Mth.HALF_PI * renderState.direction.get2DDataValue()), null, null));
             stack.translate(-0.5, 0, -0.345);
             SpriteId spriteId = CustomSheets.getTelevisionChannelMaterial(renderState.currentChannel);
             RenderType renderType = spriteId.renderType(ClientServices.PLATFORM::getTelevisionScreenRenderType);

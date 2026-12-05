@@ -45,7 +45,6 @@ import java.util.stream.Collectors;
  */
 public class FryingPanBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<FryingPanBlock> CODEC = simpleCodec(FryingPanBlock::new);
 
     public FryingPanBlock(Properties properties)
     {
@@ -53,12 +52,7 @@ public class FryingPanBlock extends FurnitureHorizontalEntityBlock implements Bl
         this.registerDefaultState(this.getStateDefinition().any().setValue(DIRECTION, Direction.NORTH).setValue(LIT, false));
     }
 
-    @Override
-    protected MapCodec<FryingPanBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

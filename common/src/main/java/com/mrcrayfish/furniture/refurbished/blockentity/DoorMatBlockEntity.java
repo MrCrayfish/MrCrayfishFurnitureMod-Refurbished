@@ -30,6 +30,7 @@ import java.util.BitSet;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class DoorMatBlockEntity extends BlockEntity implements MenuProvider, IPaintable
 {
     public static final int IMAGE_WIDTH = 14;

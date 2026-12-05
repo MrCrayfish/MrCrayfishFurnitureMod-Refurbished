@@ -1,5 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.client.renderer.blockentity;
 
+import com.mojang.math.Transformation;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mrcrayfish.furniture.refurbished.block.ToasterBlock;
@@ -74,8 +76,8 @@ public class ToasterBlockEntityRenderer implements BlockEntityRenderer<ToasterBl
             Vec3i normal = renderState.direction.getUnitVec3i();
             poseStack.pushPose();
             poseStack.translate(0.095 * normal.getX() * offset, 0, 0.095 * normal.getZ() * offset);
-            poseStack.mulPose(renderState.direction.getRotation());
-            poseStack.mulPose(Axis.XN.rotation(Mth.HALF_PI));
+            poseStack.mulPose(new Transformation(null, renderState.direction.getRotation(), null, null));
+            poseStack.mulPose(new Transformation(null, Axis.XN.rotation(Mth.HALF_PI), null, null));
             poseStack.scale(0.5F, 0.5F, 0.5F);
             itemState.submit(poseStack, collector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
