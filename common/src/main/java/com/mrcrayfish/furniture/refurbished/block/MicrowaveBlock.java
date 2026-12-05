@@ -35,11 +35,6 @@ import java.util.stream.Collectors;
  */
 public class MicrowaveBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier, DropWithName
 {
-    private static final MapCodec<MicrowaveBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(MetalType.CODEC.fieldOf("metal_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, MicrowaveBlock::new);
-    });
 
     private final MetalType type;
 
@@ -55,12 +50,7 @@ public class MicrowaveBlock extends FurnitureHorizontalEntityBlock implements Bl
         return this.type;
     }
 
-    @Override
-    protected MapCodec<MicrowaveBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

@@ -21,6 +21,6 @@ public class FuelSlot extends Slot
     @Override
     public boolean mayPlace(ItemStack stack)
     {
-        return this.level.fuelValues().isFuel(stack);
+        return stack.has(net.minecraft.core.component.DataComponents.COOKING_FUEL);
     }
 }

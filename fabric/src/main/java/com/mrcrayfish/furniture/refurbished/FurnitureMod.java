@@ -244,8 +244,6 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
                 CommonItemTagsProvider.addTags(this::tag);
             }
         });
-        pack.addProvider(CommonLootTableProvider::new);
-        pack.addProvider(CommonRecipeProvider.Runner::new);
         pack.addProvider(FurnitureRegistryProvider::new);
         pack.addProvider((FabricDataGenerator.Pack.Factory<FrameworkModelProvider>) output ->
             new FrameworkModelProvider(output, CommonBlockStatesGenerator::new, CommonItemModelsGenerator::new));

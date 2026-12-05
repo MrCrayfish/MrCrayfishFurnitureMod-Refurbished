@@ -341,6 +341,12 @@ public class WorkbenchMenu extends SimpleContainerMenu implements IElectricityMe
 
     public record CustomData(int selectedRecipe, int searchNeighbours, int powered) implements IMenuData<CustomData>
     {
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, CustomData> codec()
+        {
+            return STREAM_CODEC;
+        }
+
         public static final StreamCodec<RegistryFriendlyByteBuf, CustomData> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT,
             CustomData::selectedRecipe,
@@ -351,10 +357,5 @@ public class WorkbenchMenu extends SimpleContainerMenu implements IElectricityMe
             CustomData::new
         );
 
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, CustomData> codec()
-        {
-            return STREAM_CODEC;
-        }
-    }
+            }
 }

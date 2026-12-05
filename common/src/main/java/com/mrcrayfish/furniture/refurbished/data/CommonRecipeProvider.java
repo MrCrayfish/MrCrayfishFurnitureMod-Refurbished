@@ -6,7 +6,12 @@ import com.mrcrayfish.furniture.refurbished.core.ModItems;
 import com.mrcrayfish.furniture.refurbished.core.ModTags;
 import com.mrcrayfish.furniture.refurbished.crafting.*;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.core.registries.MultiRegistryBootstrap;
+import net.minecraft.core.Registry;
+import java.util.Set;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -29,12 +34,12 @@ import java.util.concurrent.CompletableFuture;
  */
 public class CommonRecipeProvider extends RecipeProvider
 {
-    private final HolderLookup.RegistryLookup<Item> items;
+    private final HolderGetter<Item> items;
 
-    public CommonRecipeProvider(HolderLookup.Provider provider, RecipeOutput output)
+    public CommonRecipeProvider(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput)
     {
-        super(provider, output);
-        this.items = provider.lookupOrThrow(Registries.ITEM);
+        super(recipeOutput, advancementOutput);
+        this.items = recipeOutput.lookup(Registries.ITEM);
     }
 
     @Override
@@ -1135,23 +1140,21 @@ public class CommonRecipeProvider extends RecipeProvider
         builder.save(this.output, key);
     }
 
-    public static final class Runner extends RecipeProvider.Runner
+
+    public static MultiRegistryBootstrap create()
     {
-        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> completableFuture)
-        {
-            super(output, completableFuture);
-        }
+        return new MultiRegistryBootstrap() {
+            @Override
+            public Set<ResourceKey<? extends Registry<?>>> requestedRegistries()
+            {
+                return Set.of(Registries.RECIPE, Registries.ADVANCEMENT);
+            }
 
-        @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output)
-        {
-            return new CommonRecipeProvider(provider, output);
-        }
-
-        @Override
-        public String getName()
-        {
-            return "Refurbished Furniture Recipes";
-        }
+            @Override
+            public void run(MultiRegistryBootstrap.BootstrapGetter registries)
+            {
+                new CommonRecipeProvider(registries.get(Registries.RECIPE), registries.get(Registries.ADVANCEMENT)).buildRecipes();
+            }
+        };
     }
 }

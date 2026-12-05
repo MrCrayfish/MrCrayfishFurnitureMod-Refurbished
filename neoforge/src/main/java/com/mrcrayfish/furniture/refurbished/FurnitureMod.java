@@ -60,7 +60,7 @@ public class FurnitureMod
     {
         DataGenerator generator = event.getGenerator();
         PackOutput output = generator.getPackOutput();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getWorldLookupProvider();
         event.addProvider(new TagsProvider<Block>(output, Registries.BLOCK, lookupProvider) {
             @Override
             protected void addTags(HolderLookup.Provider provider) {
@@ -73,10 +73,9 @@ public class FurnitureMod
                 CommonItemTagsProvider.addTags(this::tag);
             }
         });
-        event.addProvider(new DatapackBuiltinEntriesProvider(output, lookupProvider, RegistriesProvider.BUILDER, Set.of(Constants.MOD_ID)));
+        event.addProvider(DatapackBuiltinEntriesProvider.forWorldLayer(output, Constants.MOD_ID + "_world_registries", lookupProvider, RegistriesProvider.WORLD_BUILDER, Set.of(Constants.MOD_ID)));
+        event.addProvider(DatapackBuiltinEntriesProvider.forReloadableLayer(output, Constants.MOD_ID + "_registries", lookupProvider, event.getReloadableLookupProvider(), RegistriesProvider.RELOADABLE_BUILDER, Set.of(Constants.MOD_ID)));
         event.addProvider(new FrameworkModelProvider(output, CommonBlockStatesGenerator::new, CommonItemModelsGenerator::new));
-        event.createProvider(CommonLootTableProvider::new);
-        event.createProvider(CommonRecipeProvider.Runner::new);
     }
 
     private void onRegisterCapabilities(RegisterCapabilitiesEvent event)

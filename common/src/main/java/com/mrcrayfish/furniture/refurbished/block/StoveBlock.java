@@ -44,11 +44,6 @@ import java.util.stream.Collectors;
  */
 public class StoveBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier, WorldlyContainerHolder, DropWithName
 {
-    private static final MapCodec<StoveBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(MetalType.CODEC.fieldOf("metal_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, StoveBlock::new);
-    });
 
     private final MetalType type;
 
@@ -64,12 +59,7 @@ public class StoveBlock extends FurnitureHorizontalEntityBlock implements BlockT
         return this.type;
     }
 
-    @Override
-    protected MapCodec<StoveBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

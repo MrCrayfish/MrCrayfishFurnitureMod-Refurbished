@@ -29,7 +29,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.*;
 
@@ -257,7 +257,7 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
     {
-        if(event.button() == GLFW.GLFW_MOUSE_BUTTON_1)
+        if(event.button() == InputConstants.MOUSE_BUTTON_LEFT)
         {
             this.setFocused(null);
             if(this.isHovering(CONTAINER_LEFT, CONTAINER_TOP, CONTAINER_WIDTH, CONTAINER_HEIGHT, event.x(), event.y()))
@@ -286,7 +286,7 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
     @Override
     public boolean mouseReleased(MouseButtonEvent event)
     {
-        if(event.button() == GLFW.GLFW_MOUSE_BUTTON_1)
+        if(event.button() == InputConstants.MOUSE_BUTTON_LEFT)
         {
             if(this.clickedY >= 0)
             {

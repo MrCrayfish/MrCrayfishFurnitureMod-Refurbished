@@ -32,11 +32,6 @@ import java.util.stream.Collectors;
  */
 public class StorageJarBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<StorageJarBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(WoodType.CODEC.fieldOf("wood_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, StorageJarBlock::new);
-    });
 
     private final WoodType type;
 
@@ -52,12 +47,7 @@ public class StorageJarBlock extends FurnitureHorizontalEntityBlock implements B
         return this.type;
     }
 
-    @Override
-    protected MapCodec<StorageJarBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

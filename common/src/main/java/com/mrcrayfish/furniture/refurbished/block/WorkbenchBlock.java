@@ -35,7 +35,6 @@ import java.util.stream.Collectors;
  */
 public class WorkbenchBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<WorkbenchBlock> CODEC = simpleCodec(WorkbenchBlock::new);
 
     public WorkbenchBlock(Properties properties)
     {
@@ -43,12 +42,7 @@ public class WorkbenchBlock extends FurnitureHorizontalEntityBlock implements Bl
         this.registerDefaultState(this.getStateDefinition().any().setValue(DIRECTION, Direction.NORTH).setValue(POWERED, false));
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

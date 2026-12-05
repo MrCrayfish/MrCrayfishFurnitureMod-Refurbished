@@ -37,11 +37,6 @@ import java.util.Map;
  */
 public class ChairBlock extends FurnitureHorizontalBlock implements BlockTagSupplier
 {
-    private static final MapCodec<ChairBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(WoodType.CODEC.fieldOf("wood_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, ChairBlock::new);
-    });
 
     public static final BooleanProperty TUCKED = BooleanProperty.create("tucked");
 
@@ -59,12 +54,7 @@ public class ChairBlock extends FurnitureHorizontalBlock implements BlockTagSupp
         return this.type;
     }
 
-    @Override
-    protected MapCodec<ChairBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

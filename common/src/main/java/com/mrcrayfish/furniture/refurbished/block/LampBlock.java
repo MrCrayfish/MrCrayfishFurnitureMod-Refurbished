@@ -29,11 +29,6 @@ import java.util.stream.Collectors;
  */
 public class LampBlock extends FurnitureEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<LampBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(DyeColor.CODEC.fieldOf("color").forGetter(block -> {
-            return block.color;
-        }), propertiesCodec()).apply(builder, LampBlock::new);
-    });
 
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
@@ -51,12 +46,7 @@ public class LampBlock extends FurnitureEntityBlock implements BlockTagSupplier
         return this.color;
     }
 
-    @Override
-    protected MapCodec<LampBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

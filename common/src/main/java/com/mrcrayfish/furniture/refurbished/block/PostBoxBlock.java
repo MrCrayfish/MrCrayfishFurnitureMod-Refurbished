@@ -36,7 +36,6 @@ import java.util.stream.Collectors;
  */
 public class PostBoxBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<PostBoxBlock> CODEC = simpleCodec(PostBoxBlock::new);
 
     public PostBoxBlock(Properties properties)
     {
@@ -44,12 +43,7 @@ public class PostBoxBlock extends FurnitureHorizontalEntityBlock implements Bloc
         this.registerDefaultState(this.getStateDefinition().any().setValue(DIRECTION, Direction.NORTH));
     }
 
-    @Override
-    protected MapCodec<PostBoxBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

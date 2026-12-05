@@ -33,11 +33,6 @@ import java.util.stream.Collectors;
  */
 public class CrateBlock extends FurnitureEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<CrateBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(WoodType.CODEC.fieldOf("wood_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, CrateBlock::new);
-    });
 
     private final WoodType type;
 
@@ -53,12 +48,7 @@ public class CrateBlock extends FurnitureEntityBlock implements BlockTagSupplier
         return this.type;
     }
 
-    @Override
-    protected MapCodec<CrateBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

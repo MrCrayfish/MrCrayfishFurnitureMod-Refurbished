@@ -9,5 +9,10 @@ import net.minecraft.core.registries.Registries;
  */
 public class RegistriesProvider
 {
-    public static final RegistrySetBuilder BUILDER = new RegistrySetBuilder().add(Registries.DAMAGE_TYPE, ModDamageTypes::bootstrap);
+    public static final RegistrySetBuilder WORLD_BUILDER = new RegistrySetBuilder()
+            .add(Registries.DAMAGE_TYPE, ModDamageTypes::bootstrap);
+
+    public static final RegistrySetBuilder RELOADABLE_BUILDER = new RegistrySetBuilder()
+            .add(Registries.LOOT_TABLE, new CommonLootTableProvider())
+            .add(CommonRecipeProvider.create());
 }

@@ -45,11 +45,6 @@ import java.util.stream.Collectors;
  */
 public class TrampolineBlock extends FurnitureBlock implements BlockTagSupplier
 {
-    private static final MapCodec<TrampolineBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(DyeColor.CODEC.fieldOf("color").forGetter(block -> {
-            return block.color;
-        }), propertiesCodec()).apply(builder, TrampolineBlock::new);
-    });
 
     public static final EnumProperty<Shape> SHAPE = EnumProperty.create("shape", Shape.class);
 
@@ -66,12 +61,7 @@ public class TrampolineBlock extends FurnitureBlock implements BlockTagSupplier
         return this.color;
     }
 
-    @Override
-    protected MapCodec<TrampolineBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

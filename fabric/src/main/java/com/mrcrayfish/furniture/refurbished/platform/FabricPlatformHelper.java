@@ -6,7 +6,10 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.entity.FuelValues;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
@@ -32,9 +35,9 @@ public class FabricPlatformHelper implements IPlatformHelper
     }
 
     @Override
-    public int getBurnTime(@Nullable RecipeType<?> type, FuelValues values, ItemStack stack)
+    public int getBurnTime(@Nullable RecipeType<?> type, ItemStack stack, LootContext context)
     {
-        return values.burnDuration(stack);
+        return ResolvableInt.getFromItem(stack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, context, 0);
     }
 
     @Override
