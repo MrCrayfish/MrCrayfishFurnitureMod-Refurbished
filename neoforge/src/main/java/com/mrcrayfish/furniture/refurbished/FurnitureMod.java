@@ -56,6 +56,7 @@ public class FurnitureMod
         event.enqueueWork(Bootstrap::init);
     }
 
+    @SuppressWarnings("unchecked")
     private void onGatherData(GatherDataEvent.Client event)
     {
         DataGenerator generator = event.getGenerator();
