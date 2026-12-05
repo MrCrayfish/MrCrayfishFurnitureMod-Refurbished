@@ -278,7 +278,11 @@ public final class ElectricityRenderer
             if(colorTexture == null || depthTexture == null)
                 return;
             RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(colorTexture, CLEAR_COLOR, depthTexture, 0);
-            ((ElectricityPhaseExecutor) preparedFrame).refurbished_furniture$executeElectricity();
+            try(RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Electricity", this.electricityTarget.getColorTextureView(), java.util.Optional.empty(), this.electricityTarget.getDepthTextureView(), java.util.OptionalDouble.empty()))
+            {
+                RenderSystem.bindDefaultUniforms(renderPass);
+                ((ElectricityPhaseExecutor) preparedFrame).refurbished_furniture$executeElectricity(renderPass);
+            }
         });
     }
 

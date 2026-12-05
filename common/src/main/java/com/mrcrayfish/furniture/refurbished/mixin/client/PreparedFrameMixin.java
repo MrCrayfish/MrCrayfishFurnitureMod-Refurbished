@@ -11,6 +11,8 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.gen.Invoker;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import org.spongepowered.asm.mixin.Unique;
 
 import java.util.List;
@@ -26,8 +28,8 @@ public abstract class PreparedFrameMixin implements ElectricityPhaseExecutor
     @Shadow
     private @Nullable SubmitNodeStorage submitNodeStorage;
 
-    @Shadow
-    protected abstract void executePhase(FeatureRenderPhase<?> phase, FeatureFrameContext context);
+    @Invoker("executePhase")
+    protected abstract void refurbished_furniture$invokeExecutePhase(FeatureRenderPhase<?> phase, FeatureFrameContext context, RenderPass renderPass);
 
     @Shadow
     @Final
@@ -50,14 +52,14 @@ public abstract class PreparedFrameMixin implements ElectricityPhaseExecutor
 
     @Unique
     @Override
-    public void refurbished_furniture$executeElectricity()
+    public void refurbished_furniture$executeElectricity(RenderPass renderPass)
     {
         FeatureFrameContext context = Objects.requireNonNull(this.context);
         SubmitNodeStorage storage = Objects.requireNonNull(this.submitNodeStorage);
         for(SubmitNodeCollection collection : storage.getSubmitsPerOrder().values())
         {
             var electricityPhase = ((ElectricityPhaseGetter) collection).refurbished_furniture$getElectricityPhase();
-            this.executePhase(electricityPhase, context);
+            this.refurbished_furniture$invokeExecutePhase(electricityPhase, context, renderPass);
         }
     }
 }
