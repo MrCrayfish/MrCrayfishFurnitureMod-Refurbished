@@ -21,11 +21,6 @@ import java.util.stream.Collectors;
  */
 public class SteppingStoneBlock extends FurnitureHorizontalBlock implements BlockTagSupplier
 {
-    private static final MapCodec<SteppingStoneBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(StoneType.CODEC.fieldOf("stone_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, SteppingStoneBlock::new);
-    });
 
     private final StoneType type;
 
@@ -41,12 +36,7 @@ public class SteppingStoneBlock extends FurnitureHorizontalBlock implements Bloc
         return this.type;
     }
 
-    @Override
-    protected MapCodec<SteppingStoneBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

@@ -1,5 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.client.renderer.blockentity;
 
+import com.mojang.math.Transformation;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mrcrayfish.furniture.refurbished.blockentity.FlipAnimation;
@@ -119,10 +121,10 @@ public class GrillBlockEntityRenderer implements BlockEntityRenderer<GrillBlockE
             stack.pushPose();
             stack.translate(0, flipProgress * flipHeight, 0);
             stack.translate(0.3 + 0.4 * (quadrant % 2), 1.0, 0.3 + 0.4 * (quadrant / 2));
-            stack.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-            stack.mulPose(Axis.ZP.rotation(Mth.HALF_PI * itemState.itemRotation));
-            stack.mulPose(Axis.XP.rotation(Mth.PI * -3 * time));
-            stack.mulPose(Axis.XP.rotation(!itemState.animationPlaying && itemState.itemFlipped ? Mth.PI : 0));
+            stack.mulPose(new Transformation(null, Axis.XP.rotation(Mth.HALF_PI), null, null));
+            stack.mulPose(new Transformation(null, Axis.ZP.rotation(Mth.HALF_PI * itemState.itemRotation), null, null));
+            stack.mulPose(new Transformation(null, Axis.XP.rotation(Mth.PI * -3 * time), null, null));
+            stack.mulPose(new Transformation(null, Axis.XP.rotation(!itemState.animationPlaying && itemState.itemFlipped ? Mth.PI : 0), null, null));
             stack.scale(0.375F, 0.375F, 0.375F);
             itemState.item.submit(stack, collector, light, OverlayTexture.NO_OVERLAY, 0);
             stack.popPose();
@@ -133,10 +135,10 @@ public class GrillBlockEntityRenderer implements BlockEntityRenderer<GrillBlockE
     {
         stack.pushPose();
         stack.translate(0.3 + 0.2 * (index % 3), 0.85, 0.3 + 0.2 * (index / 3));
-        stack.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-        stack.mulPose(Axis.YP.rotationDegrees(10F));
-        stack.mulPose(Axis.ZP.rotationDegrees(10F));
-        stack.mulPose(Axis.XP.rotationDegrees(5F));
+        stack.mulPose(new Transformation(null, Axis.XP.rotation(Mth.HALF_PI), null, null));
+        stack.mulPose(new Transformation(null, Axis.YP.rotationDegrees(10F), null, null));
+        stack.mulPose(new Transformation(null, Axis.ZP.rotationDegrees(10F), null, null));
+        stack.mulPose(new Transformation(null, Axis.XP.rotationDegrees(5F), null, null));
         stack.scale(0.375F, 0.375F, 0.375F);
         itemState.submit(stack, collector, light, OverlayTexture.NO_OVERLAY, 0);
         stack.popPose();

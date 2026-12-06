@@ -31,7 +31,6 @@ import java.util.stream.Collectors;
  */
 public class TelevisionBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<TelevisionBlock> CODEC = simpleCodec(TelevisionBlock::new);
 
     public TelevisionBlock(Properties properties)
     {
@@ -39,12 +38,7 @@ public class TelevisionBlock extends FurnitureHorizontalEntityBlock implements B
         this.registerDefaultState(this.getStateDefinition().any().setValue(DIRECTION, Direction.NORTH).setValue(POWERED, false));
     }
 
-    @Override
-    protected MapCodec<TelevisionBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

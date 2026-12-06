@@ -107,12 +107,13 @@ public class ComputerMenu extends SimpleContainerMenu implements IElectricityMen
 
     public record CustomData(BlockPos pos) implements IMenuData<CustomData>
     {
-        public static final StreamCodec<RegistryFriendlyByteBuf, CustomData> STREAM_CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, CustomData::pos, CustomData::new);
-
         @Override
         public StreamCodec<RegistryFriendlyByteBuf, CustomData> codec()
         {
             return STREAM_CODEC;
         }
-    }
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, CustomData> STREAM_CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, CustomData::pos, CustomData::new);
+
+            }
 }

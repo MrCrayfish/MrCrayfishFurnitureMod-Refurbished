@@ -151,7 +151,7 @@ public class Bootstrap
                         } else if (player.addItem(copy)) {
                             player.inventoryMenu.sendAllDataToRemote();
                         } else {
-                            player.drop(copy, false);
+                            player.drop(copy, false, net.minecraft.util.Prediction.PREDICTED);
                         }
                         LayeredCauldronBlock.lowerFillLevel(state, level, pos);
                     }

@@ -1,14 +1,15 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:globals.glsl>
-#moj_import <minecraft:dynamictransforms.glsl>
+#include <minecraft:globals.glsl>
+#include <minecraft:dynamictransforms.glsl>
 
 uniform sampler2D Sampler0;
 
-in vec2 textureUV;
-in vec3 vertexPos;
+layout(location = 0) in vec2 textureUV;
+layout(location = 1) in vec3 vertexPos;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 const float SMALL_AREA_FAR = 20.0;
 const float SMALL_AREA_INTENSITY = 5.0;

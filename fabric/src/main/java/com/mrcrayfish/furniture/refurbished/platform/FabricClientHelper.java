@@ -1,7 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.platform;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mrcrayfish.furniture.refurbished.client.FabricRenderType;
 import com.mrcrayfish.furniture.refurbished.client.FluidSprites;
 import com.mrcrayfish.furniture.refurbished.client.screen.FabricFreezerScreen;

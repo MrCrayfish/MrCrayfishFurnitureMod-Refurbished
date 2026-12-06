@@ -89,7 +89,7 @@ public class ElectricityGeneratorMenu extends SimpleContainerMenu implements IPo
 
     private boolean isFuel(ItemStack stack)
     {
-        return this.level.fuelValues().isFuel(stack);
+        return stack.has(net.minecraft.core.component.DataComponents.COOKING_FUEL);
     }
 
     public int getEnergy()

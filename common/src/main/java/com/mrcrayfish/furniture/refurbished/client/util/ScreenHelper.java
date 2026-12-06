@@ -48,7 +48,7 @@ public class ScreenHelper
     /**
      * Splits the given string into separate lines, which is determined by the maximum width. Unlike
      * vanilla utilities, this method returns a list of components. This can be used to add additional
-     * lines using {@link net.minecraft.world.item.Item#appendHoverText(ItemStack, Level, List, TooltipFlag)}
+     * lines using {@link net.minecraft.world.item.Item#appendHoverText}
      *
      * @param text     the text to split
      * @param maxWidth the maximum width of a line

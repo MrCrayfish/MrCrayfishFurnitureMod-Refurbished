@@ -1,5 +1,6 @@
 package com.mrcrayfish.furniture.refurbished.data;
 
+import net.minecraft.core.HolderGetter;
 import com.mrcrayfish.furniture.refurbished.crafting.StackedIngredient;
 import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.core.HolderLookup;
@@ -27,7 +28,7 @@ public abstract sealed class Material<T>
         this.count = count;
     }
 
-    public abstract StackedIngredient asStackedIngredient(HolderLookup.RegistryLookup<Item> items);
+    public abstract StackedIngredient asStackedIngredient(HolderGetter<Item> items);
 
     public abstract Criterion<?> createTrigger(Function<ItemLike, Criterion<?>> hasItem, Function<TagKey<Item>, Criterion<?>> hasTag);
 
@@ -74,7 +75,7 @@ public abstract sealed class Material<T>
         }
 
         @Override
-        public StackedIngredient asStackedIngredient(HolderLookup.RegistryLookup<Item> items)
+        public StackedIngredient asStackedIngredient(HolderGetter<Item> items)
         {
             return new StackedIngredient(Ingredient.of(this.t), this.count);
         }
@@ -94,7 +95,7 @@ public abstract sealed class Material<T>
         }
 
         @Override
-        public StackedIngredient asStackedIngredient(HolderLookup.RegistryLookup<Item> items)
+        public StackedIngredient asStackedIngredient(HolderGetter<Item> items)
         {
             HolderSet<Item> tagItems = items.get(this.t).orElseThrow(() -> new IllegalStateException("Missing tag " + this.t));
             return new StackedIngredient(Ingredient.of(tagItems), this.count);

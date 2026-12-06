@@ -15,11 +15,6 @@ import java.util.List;
  */
 public class ColouredKitchenSinkBlock extends KitchenSinkBlock implements BlockTagSupplier
 {
-    private static final MapCodec<ColouredKitchenSinkBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(DyeColor.CODEC.fieldOf("color").forGetter(block -> {
-            return block.color;
-        }), propertiesCodec()).apply(builder, ColouredKitchenSinkBlock::new);
-    });
 
     private final DyeColor color;
 
@@ -34,12 +29,7 @@ public class ColouredKitchenSinkBlock extends KitchenSinkBlock implements BlockT
         return this.color;
     }
 
-    @Override
-    protected MapCodec<ColouredKitchenSinkBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     public List<TagKey<Block>> getTags()
     {

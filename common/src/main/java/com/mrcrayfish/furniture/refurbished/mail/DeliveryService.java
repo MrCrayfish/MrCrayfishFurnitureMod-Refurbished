@@ -29,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class DeliveryService extends SavedData
 {
     private static final Codec<DeliveryService> CODEC = RecordCodecBuilder.create((instance) -> instance.group(

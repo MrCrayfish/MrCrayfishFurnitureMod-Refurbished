@@ -20,6 +20,7 @@ import java.util.Map;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class ClientWorkbenchRecipeIngredientTooltip implements ClientTooltipComponent
 {
     private final WorkbenchMenu menu;

@@ -46,6 +46,7 @@ import java.util.stream.IntStream;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class CuttingBoardBlockEntity extends BasicLootBlockEntity
 {
     private final RecipeManager.CachedCheck<SingleRecipeInput, ? extends SingleItemRecipe> slicingRecipeCache;

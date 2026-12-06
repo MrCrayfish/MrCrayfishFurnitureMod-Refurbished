@@ -31,11 +31,6 @@ import java.util.stream.Collectors;
  */
 public class CeilingLightBlock extends FurnitureAttachedFaceBlock implements EntityBlock, BlockTagSupplier
 {
-    private static final MapCodec<CeilingLightBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(MetalType.CODEC.fieldOf("metal_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, CeilingLightBlock::new);
-    });
 
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
@@ -53,12 +48,7 @@ public class CeilingLightBlock extends FurnitureAttachedFaceBlock implements Ent
         return this.type;
     }
 
-    @Override
-    protected MapCodec<CeilingLightBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

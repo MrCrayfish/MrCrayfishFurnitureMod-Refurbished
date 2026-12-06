@@ -1,5 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.client.renderer.blockentity;
 
+import com.mojang.math.Transformation;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mrcrayfish.furniture.refurbished.block.StorageJarBlock;
@@ -87,14 +89,14 @@ public class StorageJarRenderer implements BlockEntityRenderer<StorageJarBlockEn
 
             // Draw item
             stack.pushPose();
-            stack.mulPose(renderState.direction.getRotation());
-            stack.mulPose(Axis.YP.rotation(Mth.PI));
+            stack.mulPose(new Transformation(null, renderState.direction.getRotation(), null, null));
+            stack.mulPose(new Transformation(null, Axis.YP.rotation(Mth.PI), null, null));
             itemState.submit(stack, collector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             stack.popPose();
 
             // Translate and rotate for next item
             stack.translate(0, 0.0625F, 0);
-            stack.mulPose(Axis.YP.rotation(Mth.HALF_PI / 2.01F));
+            stack.mulPose(new Transformation(null, Axis.YP.rotation(Mth.HALF_PI / 2.01F), null, null));
         }
         stack.popPose();
 

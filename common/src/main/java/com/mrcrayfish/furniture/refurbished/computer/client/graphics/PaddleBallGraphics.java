@@ -19,7 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Author: MrCrayfish
@@ -377,8 +377,8 @@ public class PaddleBallGraphics extends DisplayableProgram<PaddleBall>
         private void sendInputToServer()
         {
             // TODO controllable support
-            boolean up = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_UP);
-            boolean down = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_DOWN);
+            boolean up = InputConstants.isKeyDown(InputConstants.KEY_UP);
+            boolean down = InputConstants.isKeyDown(InputConstants.KEY_DOWN);
             byte input = (byte) (up && down ? 0 : up ? 1 : down ? 2 : 0);
             Network.getPlay().sendToServer(new MessagePaddleBall.Action(PaddleBall.Action.INPUT, input));
         }

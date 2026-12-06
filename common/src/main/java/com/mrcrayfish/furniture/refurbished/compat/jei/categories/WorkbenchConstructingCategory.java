@@ -22,6 +22,7 @@ import java.util.function.Supplier;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class WorkbenchConstructingCategory extends FurnitureRecipeCategory<WorkbenchContructingRecipe>
 {
     public static final Supplier<IRecipeHolderType<WorkbenchContructingRecipe>> TYPE = IRecipeHolderType.createDeferred(ModRecipeTypes.WORKBENCH_CONSTRUCTING::get);

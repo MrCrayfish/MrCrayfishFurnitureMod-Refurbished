@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class ClientWorkbenchRecipeTooltip implements ClientTooltipComponent
 {
     private final WorkbenchMenu menu;

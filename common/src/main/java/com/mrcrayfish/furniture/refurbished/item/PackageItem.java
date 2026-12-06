@@ -32,6 +32,7 @@ import java.util.function.Consumer;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class PackageItem extends Item
 {
     public PackageItem(Properties properties)

@@ -8,7 +8,7 @@ plugins {
 neoForge {
     enable {
         version = neoforge_version
-        disableRecompilation = System.getenv("CI") == "true"
+        disableRecompilation = true
     }
 
     def at = file('src/main/resources/META-INF/accesstransformer.cfg')

@@ -38,11 +38,6 @@ import java.util.stream.Collectors;
  */
 public class SofaBlock extends FurnitureHorizontalBlock implements BlockTagSupplier
 {
-    private static final MapCodec<SofaBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(DyeColor.CODEC.fieldOf("color").forGetter(block -> {
-            return block.color;
-        }), propertiesCodec()).apply(builder, SofaBlock::new);
-    });
 
     public static final EnumProperty<Shape> SHAPE = EnumProperty.create("shape", Shape.class);
 
@@ -59,12 +54,7 @@ public class SofaBlock extends FurnitureHorizontalBlock implements BlockTagSuppl
         return this.color;
     }
 
-    @Override
-    protected MapCodec<SofaBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

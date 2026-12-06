@@ -74,11 +74,17 @@ public final class MessageWorkbench
     {
         @SuppressWarnings("unchecked")
         public static final StreamCodec<RegistryFriendlyByteBuf, SyncRecipes> STREAM_CODEC = StreamCodec.of((buf, message) -> {
-            buf.writeCollection(message.recipes, (buf1, holder) -> RecipeHolder.STREAM_CODEC.encode(buf, holder));
+            buf.writeVarInt(message.recipes.size());
+            for(RecipeHolder<WorkbenchContructingRecipe> holder : message.recipes) {
+                RecipeHolder.STREAM_CODEC.encode(buf, holder);
+            }
         }, buf -> {
-            return new SyncRecipes(buf.readList(buf1 -> {
-                return (RecipeHolder<WorkbenchContructingRecipe>) RecipeHolder.STREAM_CODEC.decode(buf);
-            }));
+            int size = buf.readVarInt();
+            List<RecipeHolder<WorkbenchContructingRecipe>> recipes = new java.util.ArrayList<>(size);
+            for(int i = 0; i < size; i++) {
+                recipes.add((RecipeHolder<WorkbenchContructingRecipe>) RecipeHolder.STREAM_CODEC.decode(buf));
+            }
+            return new SyncRecipes(recipes);
         });
 
         public static void handle(SyncRecipes message, PlayMessageContext context)

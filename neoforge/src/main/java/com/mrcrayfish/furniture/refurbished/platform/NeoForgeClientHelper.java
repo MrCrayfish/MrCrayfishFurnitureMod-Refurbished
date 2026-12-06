@@ -1,7 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.platform;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mrcrayfish.furniture.refurbished.client.FluidSprites;
 import com.mrcrayfish.furniture.refurbished.client.NeoForgeRenderType;
 import com.mrcrayfish.furniture.refurbished.client.gui.screen.FreezerScreen;
@@ -37,16 +37,19 @@ import java.util.function.Function;
  */
 public class NeoForgeClientHelper implements IClientHelper
 {
+    private static final com.mrcrayfish.furniture.refurbished.util.reflection.ReflectedField<net.minecraft.client.gui.screens.inventory.AbstractContainerScreen, Integer> GUI_LEFT = new com.mrcrayfish.furniture.refurbished.util.reflection.ReflectedField<>(net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class, "leftPos");
+    private static final com.mrcrayfish.furniture.refurbished.util.reflection.ReflectedField<net.minecraft.client.gui.screens.inventory.AbstractContainerScreen, Integer> GUI_TOP = new com.mrcrayfish.furniture.refurbished.util.reflection.ReflectedField<>(net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class, "topPos");
+
     @Override
     public int getGuiLeft(AbstractContainerScreen<?> screen)
     {
-        return screen.getGuiLeft();
+        return GUI_LEFT.get(screen);
     }
 
     @Override
     public int getGuiTop(AbstractContainerScreen<?> screen)
     {
-        return screen.getGuiTop();
+        return GUI_TOP.get(screen);
     }
 
     @Override

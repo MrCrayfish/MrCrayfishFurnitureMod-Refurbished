@@ -54,7 +54,7 @@ import java.util.stream.IntStream;
 /**
  * Author: MrCrayfish
  */
-@SuppressWarnings("UnstableApiUsage")
+@SuppressWarnings({"UnstableApiUsage", "deprecation"})
 public class StoveBlockEntity extends ElectricityModuleLootBlockEntity implements IProcessingBlock, IHeatingSource, IPowerSwitch, IHomeControlDevice, Nameable, StackedContentsCompatible
 {
     public static final int[] INPUT_SLOTS = new int[]{0, 1, 2};

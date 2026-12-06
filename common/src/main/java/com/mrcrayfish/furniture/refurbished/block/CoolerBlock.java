@@ -34,11 +34,6 @@ import java.util.stream.Collectors;
  */
 public class CoolerBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<CoolerBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(DyeColor.CODEC.fieldOf("color").forGetter(block -> {
-            return block.color;
-        }), propertiesCodec()).apply(builder, CoolerBlock::new);
-    });
 
     private final DyeColor color;
 
@@ -54,12 +49,7 @@ public class CoolerBlock extends FurnitureHorizontalEntityBlock implements Block
         return this.color;
     }
 
-    @Override
-    protected MapCodec<CoolerBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

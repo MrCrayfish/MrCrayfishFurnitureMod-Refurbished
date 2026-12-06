@@ -15,11 +15,6 @@ import java.util.List;
  */
 public class ColouredBasinBlock extends BasinBlock implements BlockTagSupplier
 {
-    private static final MapCodec<ColouredBasinBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(DyeColor.CODEC.fieldOf("color").forGetter(block -> {
-            return block.color;
-        }), propertiesCodec()).apply(builder, ColouredBasinBlock::new);
-    });
 
     private final DyeColor color;
 
@@ -34,12 +29,7 @@ public class ColouredBasinBlock extends BasinBlock implements BlockTagSupplier
         return this.color;
     }
 
-    @Override
-    protected MapCodec<ColouredBasinBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     public List<TagKey<Block>> getTags()
     {

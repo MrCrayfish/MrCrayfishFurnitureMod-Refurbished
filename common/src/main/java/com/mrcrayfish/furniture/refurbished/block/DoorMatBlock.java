@@ -31,7 +31,6 @@ import java.util.stream.Collectors;
  */
 public class DoorMatBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<DoorMatBlock> CODEC = simpleCodec(DoorMatBlock::new);
 
     public DoorMatBlock(Properties properties)
     {
@@ -39,12 +38,7 @@ public class DoorMatBlock extends FurnitureHorizontalEntityBlock implements Bloc
         this.registerDefaultState(this.getStateDefinition().any().setValue(DIRECTION, Direction.NORTH));
     }
 
-    @Override
-    protected MapCodec<DoorMatBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

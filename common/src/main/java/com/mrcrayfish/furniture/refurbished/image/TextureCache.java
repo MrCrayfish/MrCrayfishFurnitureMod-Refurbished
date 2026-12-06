@@ -88,8 +88,8 @@ public class TextureCache
 
     /**
      * Gets the RenderType used for drawing the provided paintable to a buffer. The render
-     * type automatically has the texture applied, just simply call {@link net.minecraft.client.renderer.MultiBufferSource#getBuffer(RenderType)}
-     * to get the vertex consumer. This method will also register the paintable
+     * type automatically has the texture applied; use it to obtain a vertex consumer when
+     * drawing. This method will also register the paintable
      * if it doesn't exist in the texture cache. If the paintable doesn't have an
      * image, this method will simply return null.
      *

@@ -1,5 +1,6 @@
 package com.mrcrayfish.furniture.refurbished.crafting;
 
+import net.minecraft.core.registries.Registries;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -173,7 +174,7 @@ public abstract class ProcessingRecipe implements Recipe<SingleRecipeInput>
         public void save(RecipeOutput output, ResourceKey<Recipe<?>> id)
         {
             Advancement.Builder builder = output.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(output.lookup(Registries.RECIPE).getOrThrow(id)))
                 .rewards(AdvancementRewards.Builder.recipe(id))
                 .requirements(AdvancementRequirements.Strategy.OR);
             this.criteria.forEach(builder::addCriterion);

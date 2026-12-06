@@ -26,11 +26,6 @@ import java.util.stream.Collectors;
  */
 public class RangeHoodBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<RangeHoodBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(MetalType.CODEC.fieldOf("metal_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, RangeHoodBlock::new);
-    });
 
     private final MetalType type;
 
@@ -46,12 +41,7 @@ public class RangeHoodBlock extends FurnitureHorizontalEntityBlock implements Bl
         return this.type;
     }
 
-    @Override
-    protected MapCodec<RangeHoodBlock> codec()
-    {
-        return CODEC;
-    }
-
+    
     @Override
     protected Map<BlockState, VoxelShape> generateShapes(ImmutableList<BlockState> states)
     {

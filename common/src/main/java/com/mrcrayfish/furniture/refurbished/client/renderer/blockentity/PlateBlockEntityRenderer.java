@@ -1,5 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.client.renderer.blockentity;
 
+import com.mojang.math.Transformation;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mrcrayfish.furniture.refurbished.blockentity.PlateBlockEntity;
 import com.mrcrayfish.furniture.refurbished.client.renderer.blockentity.state.PlateRenderState;
@@ -56,7 +58,7 @@ public class PlateBlockEntityRenderer implements BlockEntityRenderer<PlateBlockE
         {
             poseStack.pushPose();
             poseStack.translate(0.5, 0.03125 + 0.015625, 0.5);
-            poseStack.mulPose(renderState.direction.getRotation());
+            poseStack.mulPose(new Transformation(null, renderState.direction.getRotation(), null, null));
             poseStack.scale(0.499F, 0.499F, 0.499F);
             renderState.item.submit(poseStack, collector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();

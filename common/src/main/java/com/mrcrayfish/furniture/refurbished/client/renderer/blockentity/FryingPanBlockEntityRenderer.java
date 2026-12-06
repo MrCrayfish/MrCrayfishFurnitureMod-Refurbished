@@ -1,5 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.client.renderer.blockentity;
 
+import com.mojang.math.Transformation;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mrcrayfish.furniture.refurbished.blockentity.FlipAnimation;
@@ -63,10 +65,10 @@ public class FryingPanBlockEntityRenderer implements BlockEntityRenderer<FryingP
         poseStack.pushPose();
         poseStack.translate(0.5, 0.125 + 0.015625, 0.5);
         poseStack.translate(0, flipProgress * flipYOffset, 0);
-        poseStack.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-        poseStack.mulPose(Axis.ZP.rotation(Mth.HALF_PI * renderState.itemRotation));
-        poseStack.mulPose(Axis.XP.rotation(Mth.PI * -3 * renderState.animationTime));
-        poseStack.mulPose(Axis.XP.rotation(!renderState.animationPlaying && renderState.itemFlipped ? Mth.PI : 0));
+        poseStack.mulPose(new Transformation(null, Axis.XP.rotation(Mth.HALF_PI), null, null));
+        poseStack.mulPose(new Transformation(null, Axis.ZP.rotation(Mth.HALF_PI * renderState.itemRotation), null, null));
+        poseStack.mulPose(new Transformation(null, Axis.XP.rotation(Mth.PI * -3 * renderState.animationTime), null, null));
+        poseStack.mulPose(new Transformation(null, Axis.XP.rotation(!renderState.animationPlaying && renderState.itemFlipped ? Mth.PI : 0), null, null));
         poseStack.scale(0.4375F, 0.4375F, 0.4375F);
         renderState.item.submit(poseStack, collector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();

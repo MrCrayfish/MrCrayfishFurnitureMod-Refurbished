@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Author: MrCrayfish
@@ -206,7 +206,7 @@ public class ComputerSelectionList<E extends ObjectSelectionList.Entry<E>> exten
     @Override
     public boolean updateScrolling(MouseButtonEvent event)
     {
-        this.scrolling = event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT
+        this.scrolling = event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && ScreenHelper.isMouseWithinBounds(event.x(), event.y(), this.scrollBarX(), this.getScrollAreaTop(), 6, this.getScrollAreaHeight());
         return super.updateScrolling(event);
     }
@@ -214,7 +214,7 @@ public class ComputerSelectionList<E extends ObjectSelectionList.Entry<E>> exten
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY)
     {
-        if(event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT)
+        if(event.button() == InputConstants.MOUSE_BUTTON_LEFT)
         {
             if(this.getFocused() != null && this.isDragging() && this.getFocused().mouseDragged(event, dragX, dragY))
             {

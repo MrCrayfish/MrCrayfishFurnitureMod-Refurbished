@@ -1,5 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.client.particle;
 
+import com.mojang.math.Transformation;
+
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleRenderType;
@@ -46,7 +48,7 @@ public class ItemFlushParticle extends Particle
         Vec3 pos = new Vec3(this.x, this.y - 0.35 * progress - 0.1, this.z).subtract(camera.getPosition());
         poseStack.pushPose();
         poseStack.translate(pos.x, pos.y, pos.z);
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
+        poseStack.mulPose(new Transformation(null, Axis.YP.rotationDegrees(rotation), null, null));
         poseStack.translate(-pos.x, -pos.y, -pos.z);
         this.dispatcher.render(this.entity, pos.x, pos.y, pos.z, this.entity.getYRot(), poseStack, source, light);
         poseStack.popPose();

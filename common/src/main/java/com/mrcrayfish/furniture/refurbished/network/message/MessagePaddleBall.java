@@ -11,6 +11,7 @@ import net.minecraft.network.codec.StreamCodec;
 /**
  * Author: MrCrayfish
  */
+@SuppressWarnings("deprecation")
 public class MessagePaddleBall
 {
     public record PaddlePosition(float playerPos, float opponentPos)
