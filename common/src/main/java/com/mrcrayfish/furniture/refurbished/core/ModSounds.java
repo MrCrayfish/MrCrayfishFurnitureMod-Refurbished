@@ -4,13 +4,9 @@ import com.google.common.base.Suppliers;
 import com.mrcrayfish.framework.api.registry.RegistryContainer;
 import com.mrcrayfish.framework.api.registry.RegistryEntry;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
-import com.mrcrayfish.furniture.refurbished.util.reflection.ReflectedMethod;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.sounds.BlockSoundCollection;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -81,6 +77,11 @@ public class ModSounds
     public static final RegistryEntry<SoundEvent> UI_PADDLE_BALL_RETRO_WIN = RegistryEntry.soundEvent(Utils.id("ui.paddle_ball.retro_win"), id -> () -> SoundEvent.createVariableRangeEvent(id));
     public static final RegistryEntry<SoundEvent> UI_PADDLE_BALL_RETRO_LOSE = RegistryEntry.soundEvent(Utils.id("ui.paddle_ball.retro_lose"), id -> () -> SoundEvent.createVariableRangeEvent(id));
 
-    private static final ReflectedMethod<SoundEvents, BlockSoundCollection<@NotNull Optional<Holder<@NotNull SoundEvent>>>> REGISTER_SOUND_SET = new ReflectedMethod<>(SoundEvents.class, "registerForBlockSoundSet", ResourceKey.class);
-    public static final Supplier<BlockSoundCollection<Optional<Holder<SoundEvent>>>> FRYING_PAN_COLLECTION = Suppliers.memoize(() -> REGISTER_SOUND_SET.invoke(null, ModBlockSoundSets.FRYING_PAN));
+    public static final Supplier<BlockSoundCollection<Optional<Holder<SoundEvent>>>> FRYING_PAN_SET = Suppliers.memoize(() -> new BlockSoundCollection<>(
+        Optional.of(BLOCK_FRYING_PAN_BREAK.holder()),
+        Optional.of(BLOCK_FRYING_PAN_STEP.holder()),
+        Optional.of(BLOCK_FRYING_PAN_PLACE.holder()),
+        Optional.of(BLOCK_FRYING_PAN_HIT.holder()),
+        Optional.empty() // TODO 26.4 test fall sound, do I need to add it?
+    ));
 }

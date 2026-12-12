@@ -12,6 +12,6 @@ public class ModBlockSoundSets
 
     public static void bootstrap(BootstrapContext<BlockSoundSet> context)
     {
-        context.register(FRYING_PAN, new BlockSoundSet(ModSounds.FRYING_PAN_COLLECTION.get()));
+        context.register(FRYING_PAN, new BlockSoundSet(ModSounds.FRYING_PAN_SET.get()));
     }
 }
