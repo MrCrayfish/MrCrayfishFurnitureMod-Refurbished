@@ -56,7 +56,7 @@ public class TelevisionBlockEntityRenderer implements BlockEntityRenderer<Televi
         {
             stack.pushPose();
             stack.translate(0.5, 0, 0.5);
-            stack.mulPose(Axis.YN.rotation(Mth.HALF_PI * renderState.direction.get2DDataValue()));
+            stack.rotate(Axis.YN.rotation(Mth.HALF_PI * renderState.direction.get2DDataValue()));
             stack.translate(-0.5, 0, -0.345);
             SpriteId spriteId = CustomSheets.getTelevisionChannelMaterial(renderState.currentChannel);
             RenderType renderType = spriteId.renderType(ClientServices.PLATFORM::getTelevisionScreenRenderType);

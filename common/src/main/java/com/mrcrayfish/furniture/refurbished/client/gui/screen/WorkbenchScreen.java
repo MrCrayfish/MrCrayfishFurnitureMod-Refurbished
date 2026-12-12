@@ -2,6 +2,7 @@ package com.mrcrayfish.furniture.refurbished.client.gui.screen;
 
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableMap;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mrcrayfish.furniture.refurbished.Components;
 import com.mrcrayfish.furniture.refurbished.client.gui.ClientWorkbenchRecipeIngredientTooltip;
 import com.mrcrayfish.furniture.refurbished.client.gui.ClientWorkbenchRecipeTooltip;
@@ -14,6 +15,7 @@ import com.mrcrayfish.furniture.refurbished.network.message.MessageWorkbench;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
@@ -23,7 +25,6 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTextTooltip;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
@@ -38,7 +39,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.*;
 import java.util.function.Supplier;
@@ -140,7 +140,7 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
         super.init();
         this.craftableOnlyButton = this.addRenderableWidget(CycleButton.booleanBuilder(VANILLA_ONLY_CRAFTABLE, VANILLA_ALL_RECIPES, craftableOnly)
             .withTooltip(state -> state ? Tooltip.create(VANILLA_ONLY_CRAFTABLE) : Tooltip.create(VANILLA_ALL_RECIPES))
-            .withSprite((btn, state) -> FILTER_BUTTON_SPRITES.get(state, btn.isHoveredOrFocused()))
+            .withSprite((btn, state) -> FILTER_BUTTON_SPRITES.get(state, btn.isHighlighted()))
             .displayState(CycleButton.DisplayState.HIDE)
             .create(this.leftPos + 184, this.topPos + 44, 26, 16, CommonComponents.EMPTY, (btn, state) -> {
                 WorkbenchScreen.craftableOnly = state;
@@ -148,7 +148,7 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
             }));
         this.searchNeighboursButton = this.addRenderableWidget(CycleButton.booleanBuilder(SEARCH_NEIGHBOURS_ON, SEARCH_NEIGHBOURS_OFF, this.menu.shouldSearchNeighbours())
             .withTooltip(state -> state ? Tooltip.create(SEARCH_NEIGHBOURS_ON) : Tooltip.create(SEARCH_NEIGHBOURS_OFF))
-            .withSprite((btn, state) -> SEARCH_NEIGHBOURS_SPRITES.get(state, btn.isHoveredOrFocused()))
+            .withSprite((btn, state) -> SEARCH_NEIGHBOURS_SPRITES.get(state, btn.isHighlighted()))
             .displayState(CycleButton.DisplayState.HIDE)
             .create(this.leftPos + 184, this.topPos + 62, 26, 16, CommonComponents.EMPTY, (btn, state) -> {
                 Network.getPlay().sendToServer(new MessageWorkbench.SearchNeighbours());
@@ -162,51 +162,51 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)
+    public void extractRenderState(GuiGraphicsExtractor graphics)
     {
         if(this.searchNeighboursButton.getValue() != this.menu.shouldSearchNeighbours())
         {
             this.searchNeighboursButton.setValue(this.menu.shouldSearchNeighbours());
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        this.extractTooltip(graphics, mouseX, mouseY);
+        super.extractRenderState(graphics);
+        //this.extractTooltip(graphics); // TODO 26.4 check
         if(this.menu.isPowered() && this.hoveredIndex != -1)
         {
-            this.renderRecipeTooltip(graphics, mouseX, mouseY, this.hoveredIndex);
+            this.renderRecipeTooltip(graphics, this.hoveredIndex);
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void extractBackground(GuiGraphicsExtractor extractor)
     {
-        super.extractBackground(extractor, mouseX, mouseY, partialTick);
+        super.extractBackground(extractor);
 
-        extractor.blit(RenderPipelines.GUI_TEXTURED, WORKBENCH_TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
-        this.renderScrollbar(extractor, mouseY);
-        this.renderRecipes(extractor, partialTick, mouseX, mouseY);
+        extractor.blit(GuiPipeline.TEXTURED, WORKBENCH_TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        this.renderScrollbar(extractor);
+        this.renderRecipes(extractor);
         this.renderOverlay(extractor);
 
-        if(this.isHovering(199, 5, 10, 10, mouseX, mouseY))
+        if(this.isHovering(199, 5, 10, 10, extractor.mouseX(), extractor.mouseY()))
         {
-            extractor.setTooltipForNextFrame(ScreenHelper.createMultilineTooltip(List.of(Utils.translation("gui", "how_to").withStyle(ChatFormatting.GOLD), Utils.translation("gui", "workbench_info"))).toCharSequence(this.minecraft), mouseX, mouseY);
+            extractor.setTooltipForNextFrame(ScreenHelper.createMultilineTooltip(List.of(Utils.translation("gui", "how_to").withStyle(ChatFormatting.GOLD), Utils.translation("gui", "workbench_info"))).toCharSequence(this.minecraft), extractor.mouseX(), extractor.mouseY());
         }
     }
 
-    private void renderScrollbar(GuiGraphicsExtractor graphics, int mouseY)
+    private void renderScrollbar(GuiGraphicsExtractor graphics)
     {
         int textureU = this.getMaxScroll() > 0 ? 216 : 228;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WORKBENCH_TEXTURE, this.leftPos + 169, this.topPos + 18 + this.getScrollbarPosition(mouseY), textureU, 40, 12, SCROLLBAR_HEIGHT, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, WORKBENCH_TEXTURE, this.leftPos + 169, this.topPos + 18 + this.getScrollbarPosition(graphics.mouseY()), textureU, 40, 12, SCROLLBAR_HEIGHT, 256, 256);
     }
 
-    private void renderRecipes(GuiGraphicsExtractor extractor, float partialTick, int mouseX, int mouseY)
+    private void renderRecipes(GuiGraphicsExtractor extractor)
     {
         this.hoveredIndex = -1;
         extractor.enableScissor(this.leftPos + 46, this.topPos + 18, this.leftPos + 46 + WINDOW_WIDTH, this.topPos + 18 + WINDOW_HEIGHT);
         List<DisplayRecipe> recipes = this.displayRecipes;
-        double scroll = this.getScrollAmount(mouseY);
+        double scroll = this.getScrollAmount(extractor.mouseY());
         int startIndex = (int) (scroll / BUTTON_SIZE) * RECIPES_PER_ROW;
         int endIndex = startIndex + Mth.ceil(WINDOW_HEIGHT / (double) BUTTON_SIZE + 1) * RECIPES_PER_ROW;
-        boolean mouseInWindow = ScreenHelper.isMouseWithinBounds(mouseX, mouseY, this.leftPos + 46, this.topPos + 18, WINDOW_WIDTH, WINDOW_HEIGHT);
+        boolean mouseInWindow = ScreenHelper.isMouseWithinBounds(extractor.mouseX(), extractor.mouseY(), this.leftPos + 46, this.topPos + 18, WINDOW_WIDTH, WINDOW_HEIGHT);
         for(int i = startIndex; i < endIndex && i < recipes.size(); i++)
         {
             DisplayRecipe recipe = recipes.get(i);
@@ -217,9 +217,9 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
             int buttonY = this.topPos + 18 + (i / RECIPES_PER_ROW) * BUTTON_SIZE - (int) scroll;
             int textureU = 216 + (!canCraft ? BUTTON_SIZE : 0);
             int textureV = selected ? BUTTON_SIZE : 0;
-            extractor.blit(RenderPipelines.GUI_TEXTURED, WORKBENCH_TEXTURE, buttonX, buttonY, textureU, textureV, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
+            extractor.blit(GuiPipeline.TEXTURED, WORKBENCH_TEXTURE, buttonX, buttonY, textureU, textureV, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
             extractor.fakeItem(recipe.result().get(), buttonX + 2, buttonY + 2);
-            if(mouseInWindow && ScreenHelper.isMouseWithinBounds(mouseX, mouseY, buttonX, buttonY, BUTTON_SIZE, BUTTON_SIZE))
+            if(mouseInWindow && ScreenHelper.isMouseWithinBounds(extractor.mouseX(), extractor.mouseY(), buttonX, buttonY, BUTTON_SIZE, BUTTON_SIZE))
             {
                 this.hoveredIndex = recipeIndex;
             }
@@ -235,7 +235,7 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
         }
     }
 
-    private void renderRecipeTooltip(GuiGraphicsExtractor extractor, int mouseX, int mouseY, int recipeIndex)
+    private void renderRecipeTooltip(GuiGraphicsExtractor extractor, int recipeIndex)
     {
         RecipeHolder<WorkbenchContructingRecipe> holder = this.menu.getRecipes().get(recipeIndex);
         List<ClientTooltipComponent> components = new ArrayList<>();
@@ -250,20 +250,20 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
             Map<Integer, Integer> counted = new HashMap<>();
             holder.value().getMaterials().forEach(material -> components.add(new ClientWorkbenchRecipeIngredientTooltip(this.menu, material, counted)));
         }
-        extractor.tooltip(this.font, components, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, null);
+        extractor.tooltip(this.font, components, extractor.mouseX(), extractor.mouseY(), DefaultTooltipPositioner.INSTANCE, null, 0); // TODO 26.4 check
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
     {
-        if(event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT)
+        if(event.button() == InputConstants.MOUSE_BUTTON_LEFT)
         {
             if(this.menu.isPowered() && this.hoveredIndex != -1)
             {
                 if(this.minecraft != null && this.minecraft.gameMode != null)
                 {
                     Network.getPlay().sendToServer(new MessageWorkbench.SelectRecipe(this.hoveredIndex));
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
                     return true;
                 }
             }
@@ -280,7 +280,7 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
     @Override
     public boolean mouseReleased(MouseButtonEvent event)
     {
-        if(event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && this.clickedY != -1)
+        if(event.button() == InputConstants.MOUSE_BUTTON_LEFT && this.clickedY != -1)
         {
             this.scroll = this.getScrollAmount((int) event.y());
             this.clickedY = -1;
@@ -294,7 +294,7 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
     {
         if(this.clickedY == -1 && ScreenHelper.isMouseWithinBounds(mouseX, mouseY, this.leftPos + 46, this.topPos + 18, WINDOW_WIDTH + 15, WINDOW_HEIGHT))
         {
-            this.scroll = Mth.clamp(this.scroll - deltaY * SCROLL_SPEED, 0, this.getMaxScroll());
+            this.scroll = Math.clamp(this.scroll - deltaY * SCROLL_SPEED, 0, this.getMaxScroll());
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
@@ -302,12 +302,12 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
 
     private void updateScroll()
     {
-        this.scroll = Mth.clamp(this.scroll, 0, this.getMaxScroll());
+        this.scroll = Math.clamp(this.scroll, 0, this.getMaxScroll());
     }
 
     private double getScrollAmount(int mouseY)
     {
-        return Mth.clamp(this.scroll + this.getScrollbarDelta(mouseY), 0, this.getMaxScroll());
+        return Math.clamp(this.scroll + this.getScrollbarDelta(mouseY), 0, this.getMaxScroll());
     }
 
     private int getMaxScroll()
@@ -333,7 +333,7 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
         {
             int newScroll = (selectedIndex / RECIPES_PER_ROW) * BUTTON_SIZE;
             newScroll -= (WINDOW_HEIGHT - BUTTON_SIZE) / 2;
-            this.scroll = Mth.clamp(newScroll, 0, this.getMaxScroll());
+            this.scroll = Math.clamp(newScroll, 0, this.getMaxScroll());
         }
     }
 
@@ -425,11 +425,11 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+        protected void extractContents(GuiGraphicsExtractor extractor)
         {
             int textureV = this.isHovered ? 87 : this.category.enabled ? 71 : 55;
-            extractor.blit(RenderPipelines.GUI_TEXTURED, WORKBENCH_TEXTURE, this.getX(), this.getY(), 216, textureV, 20, 16, 256, 256);
-            extractor.blit(RenderPipelines.GUI_TEXTURED, WORKBENCH_TEXTURE, this.getX() + 3, this.getY() + 1, this.iconU, this.iconV, 14, 14, 256, 256);
+            extractor.blit(GuiPipeline.TEXTURED, WORKBENCH_TEXTURE, this.getX(), this.getY(), 216, textureV, 20, 16, 256, 256);
+            extractor.blit(GuiPipeline.TEXTURED, WORKBENCH_TEXTURE, this.getX() + 3, this.getY() + 1, this.iconU, this.iconV, 14, 14, 256, 256);
         }
     }
 

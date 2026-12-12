@@ -15,7 +15,6 @@ import com.mrcrayfish.furniture.refurbished.network.message.MessageDeleteLink;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -351,7 +350,7 @@ public class WrenchHandler
             double nearDistanceSqr = NEAR_DISTANCE * NEAR_DISTANCE;
             renderState.alpha = areaShape.closestPointTo(camera)
                 .map(vec -> vec.distanceToSqr(camera))
-                .map(val -> 1.0F - (float) Mth.clamp(val / nearDistanceSqr, 0, 1))
+                .map(val -> 1.0F - (float) Math.clamp(val / nearDistanceSqr, 0, 1))
                 .orElse(0F);
             renderState.alpha = 1.0F - (float) Math.pow(1.0F - renderState.alpha, 5);
         }

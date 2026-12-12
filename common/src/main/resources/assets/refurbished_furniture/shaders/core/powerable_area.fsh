@@ -1,14 +1,17 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:globals.glsl>
-#moj_import <minecraft:dynamictransforms.glsl>
+#include <minecraft:dynamictransforms.glsl>
+#include <minecraft:oit.glsl>
 
 uniform sampler2D Sampler0;
 
-in vec2 textureUV;
-in vec3 vertexPos;
+layout(location = 0) in vec2 textureUV;
+layout(location = 1) in vec3 vertexPos;
 
-out vec4 fragColor;
+#ifndef OIT_ALPHA_ONLY
+layout(location = 0) out vec4 fragColor;
+#endif
 
 const float SMALL_AREA_FAR = 20.0;
 const float SMALL_AREA_INTENSITY = 5.0;
@@ -21,6 +24,7 @@ void main() {
     if (color.a == 0.0) {
         discard;
     }
+
     vec4 areaColor = color;
     float largeAreaAlpha = 1.0 - smoothstep(0.0, LARGE_AREA_FAR, length(vertexPos));
     largeAreaAlpha *= LARGE_AREA_INTENSITY;
@@ -29,5 +33,14 @@ void main() {
     float areaAlpha = max(smallAreaAlpha, largeAreaAlpha);
     areaAlpha = clamp(areaAlpha, 0, 1);
     vec3 areaColorRgb = mix(WHITE, areaColor.rgb, areaAlpha);
-    fragColor = vec4(areaColorRgb, areaColor.a * areaAlpha);
+    areaColor = vec4(areaColorRgb, areaColor.a * areaAlpha);
+
+    #ifdef OIT_ALPHA_ONLY
+    executeAlphaOnlyPhase(gl_FragCoord.z, areaColor.a);
+    #else
+    #ifdef OIT_ACCUMULATE
+    areaColor = sampleColorForAccumulation(areaColor);
+    #endif
+    fragColor = areaColor;
+    #endif
 }

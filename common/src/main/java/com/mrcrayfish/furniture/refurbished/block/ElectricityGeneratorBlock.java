@@ -2,8 +2,6 @@ package com.mrcrayfish.furniture.refurbished.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrcrayfish.furniture.refurbished.blockentity.ElectricityGeneratorBlockEntity;
 import com.mrcrayfish.furniture.refurbished.core.ModBlockEntities;
 import com.mrcrayfish.furniture.refurbished.data.tag.BlockTagSupplier;
@@ -38,12 +36,6 @@ import java.util.stream.Collectors;
  */
 public class ElectricityGeneratorBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<ElectricityGeneratorBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(MetalType.CODEC.fieldOf("metal_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, ElectricityGeneratorBlock::new);
-    });
-
     private final MetalType type;
 
     public ElectricityGeneratorBlock(MetalType type, Properties properties)
@@ -56,12 +48,6 @@ public class ElectricityGeneratorBlock extends FurnitureHorizontalEntityBlock im
     public MetalType getMetalType()
     {
         return this.type;
-    }
-
-    @Override
-    protected MapCodec<ElectricityGeneratorBlock> codec()
-    {
-        return CODEC;
     }
 
     @Override

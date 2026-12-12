@@ -2,7 +2,6 @@ package com.mrcrayfish.furniture.refurbished.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.serialization.MapCodec;
 import com.mrcrayfish.furniture.refurbished.blockentity.DoorbellBlockEntity;
 import com.mrcrayfish.furniture.refurbished.client.FurnitureScreens;
 import com.mrcrayfish.furniture.refurbished.core.ModSounds;
@@ -42,18 +41,10 @@ import java.util.stream.Collectors;
  */
 public class DoorbellBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<DoorbellBlock> CODEC = simpleCodec(DoorbellBlock::new);
-
     public DoorbellBlock(Properties properties)
     {
         super(properties);
         this.registerDefaultState(this.getStateDefinition().any().setValue(DIRECTION, Direction.NORTH).setValue(ENABLED, false));
-    }
-
-    @Override
-    protected MapCodec<DoorbellBlock> codec()
-    {
-        return CODEC;
     }
 
     @Override

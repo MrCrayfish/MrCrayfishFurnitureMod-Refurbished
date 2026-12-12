@@ -10,9 +10,9 @@ import com.mrcrayfish.furniture.refurbished.computer.client.widget.ComputerSelec
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -52,12 +52,12 @@ public class MarketplaceGraphics extends DisplayableProgram<Marketplace>
         public void updateWidgets(int contentStart, int contentTop) {}
 
         @Override
-        public void render(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+        public void render(GuiGraphicsExtractor extractor)
         {
             Icon icon = Display.get().getIcon(this.program.getProgram().getId());
             if(icon != null)
             {
-                extractor.blit(RenderPipelines.GUI_TEXTURED, icon.texture(), (this.program.getWidth() - 16) / 2, 10, icon.u(), icon.v(), 16, 16, 128, 128);
+                extractor.blit(GuiPipeline.TEXTURED, icon.texture(), (this.program.getWidth() - 16) / 2, 10, icon.u(), icon.v(), 16, 16, 128, 128);
             }
             extractor.centeredText(Minecraft.getInstance().font, "Coming Soon!", MAX_CONTENT_WIDTH / 4, 35, 0xFFFFFFFF);
         }
@@ -87,10 +87,10 @@ public class MarketplaceGraphics extends DisplayableProgram<Marketplace>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+        public void render(GuiGraphicsExtractor extractor)
         {
             extractor.fill(0, 0, this.program.getWidth(), 16, 0xFF653938);
-            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, 5, 2, 0, 0, 12, 12, 12, 12);
+            extractor.blit(GuiPipeline.TEXTURED, TEXTURE, 5, 2, 0, 0, 12, 12, 12, 12);
             extractor.text(Minecraft.getInstance().font, Integer.toString(this.getEmeraldCount()), 50, 5, 0xFFFFFFFF);
         }
 
@@ -117,11 +117,11 @@ public class MarketplaceGraphics extends DisplayableProgram<Marketplace>
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
+            public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
             {
                 extractor.fill(this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + this.getHeight(), 0xFFFFFFFF);
                 this.buyButton.setPosition(this.getX() + this.getWidth() - this.buyButton.getWidth(), this.getY());
-                this.buyButton.extractRenderState(extractor, mouseX, mouseY, partialTick);
+                this.buyButton.extractRenderState(extractor);
             }
 
             @Override
@@ -147,7 +147,7 @@ public class MarketplaceGraphics extends DisplayableProgram<Marketplace>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+        public void render(GuiGraphicsExtractor extractor)
         {
 
         }
@@ -167,7 +167,7 @@ public class MarketplaceGraphics extends DisplayableProgram<Marketplace>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+        public void render(GuiGraphicsExtractor extractor)
         {
 
         }

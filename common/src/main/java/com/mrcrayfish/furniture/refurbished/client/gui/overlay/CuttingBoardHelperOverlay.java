@@ -1,7 +1,6 @@
 package com.mrcrayfish.furniture.refurbished.client.gui.overlay;
 
 import com.mrcrayfish.furniture.refurbished.blockentity.CuttingBoardBlockEntity;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.Item;
 
@@ -16,7 +15,7 @@ public class CuttingBoardHelperOverlay implements IHudOverlay
     private static final int TITLE_HEIGHT = 13;
 
     @Override
-    public void draw(GuiGraphicsExtractor extractor, DeltaTracker deltaTracker)
+    public void draw(GuiGraphicsExtractor extractor)
     {
         // TODO replace with overlay
 

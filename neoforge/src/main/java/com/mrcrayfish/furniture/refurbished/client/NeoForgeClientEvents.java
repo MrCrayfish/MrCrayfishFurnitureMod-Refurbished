@@ -62,9 +62,15 @@ public class NeoForgeClientEvents
     }
 
     @SubscribeEvent
-    private static void afterEntities(RenderLevelStageEvent.AfterWeather event)
+    private static void renderOit(RenderLevelStageEvent.OitTranslucent event)
     {
-        ElectricityRenderer.get().renderPowerableArea(event.getLevelRenderState().cameraRenderState.pos);
+        ElectricityRenderer.get().renderPowerableArea(event.getLevelRenderState().cameraRenderState.pos, event.getOitStage());
+    }
+
+    @SubscribeEvent
+    private static void afterWeather(RenderLevelStageEvent.AfterWeather event)
+    {
+        ElectricityRenderer.get().renderPowerableArea(event.getLevelRenderState().cameraRenderState.pos, null);
     }
 
     @SubscribeEvent

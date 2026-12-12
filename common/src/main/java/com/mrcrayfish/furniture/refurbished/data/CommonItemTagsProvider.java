@@ -4,16 +4,11 @@ import com.mrcrayfish.furniture.refurbished.ConventionalTags;
 import com.mrcrayfish.furniture.refurbished.core.ModBlocks;
 import com.mrcrayfish.furniture.refurbished.core.ModItems;
 import com.mrcrayfish.furniture.refurbished.core.ModTags;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.TagAppender;
-import net.minecraft.data.tags.VanillaItemTagsProvider;
 import net.minecraft.references.BlockItemIds;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
 
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
 /**

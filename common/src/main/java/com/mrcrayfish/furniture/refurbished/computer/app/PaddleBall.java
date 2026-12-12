@@ -8,7 +8,6 @@ import com.mrcrayfish.furniture.refurbished.network.Network;
 import com.mrcrayfish.furniture.refurbished.network.message.MessagePaddleBall;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
@@ -276,7 +275,7 @@ public class PaddleBall extends Program
             if(!this.game.freezePaddles)
             {
                 this.pos.y += this.inputUp && !this.inputDown ? -PADDLE_SPEED : !this.inputUp && this.inputDown ? PADDLE_SPEED : 0;
-                this.pos.y = Mth.clamp(this.pos.y, 3, BOARD_HEIGHT - PADDLE_HEIGHT - 3);
+                this.pos.y = Math.clamp(this.pos.y, 3, BOARD_HEIGHT - PADDLE_HEIGHT - 3);
                 this.updateBoundingBox();
             }
         }
@@ -356,7 +355,7 @@ public class PaddleBall extends Program
                 {
                     this.pos.y += Math.min(paddleSpeed, this.game.ball.pos.y - this.pos.y + (PADDLE_HEIGHT / 2F));
                 }
-                this.pos.y = Mth.clamp(this.pos.y, 3, BOARD_HEIGHT - PADDLE_HEIGHT - 3);
+                this.pos.y = Math.clamp(this.pos.y, 3, BOARD_HEIGHT - PADDLE_HEIGHT - 3);
                 this.updateBoundingBox(this.pos.x, this.pos.y);
             }
         }

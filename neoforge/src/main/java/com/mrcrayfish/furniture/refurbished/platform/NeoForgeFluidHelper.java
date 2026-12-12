@@ -16,14 +16,14 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.SoundActions;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
+
 import java.util.function.Consumer;
 
 /**
@@ -34,20 +34,20 @@ public class NeoForgeFluidHelper implements IFluidHelper
     @Override
     public long getBucketCapacity()
     {
-        return FluidType.BUCKET_VOLUME;
+        return FluidInstance.BUCKET_VOLUME;
     }
 
     @Override
     public long getBottleCapacity()
     {
         // Not ideal, but NeoForge's bucket capacity is not divisible by 3.
-        return FluidType.BUCKET_VOLUME;
+        return FluidInstance.BUCKET_VOLUME;
     }
 
     @Override
     public SoundEvent getBucketEmptySound(Fluid fluid)
     {
-        return fluid.getFluidType().getSound(SoundActions.BUCKET_EMPTY);
+        return fluid.getSound(SoundActions.BUCKET_EMPTY);
     }
 
     @Override

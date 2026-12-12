@@ -15,18 +15,17 @@ import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -99,14 +98,14 @@ public class CreativeFilters
         });
 
         /* Handles sending an event when the current creative mode tab is changed */
-        FrameworkScreenEvents.BEFORE_EXTRACT.register((screen, graphics, mouseX, mouseY, partialTick) -> {
+        FrameworkScreenEvents.BEFORE_EXTRACT.register((screen, graphics) -> {
             if(screen instanceof CreativeModeInventoryScreen creativeScreen) {
                 CreativeModeTab tab = ClientServices.PLATFORM.getSelectedCreativeModeTab();
                 if(this.lastTab != tab) {
                     this.onSwitchCreativeTab(tab, creativeScreen);
                     this.lastTab = tab;
                 }
-                this.drawFilterTabTooltips(graphics, mouseX, mouseY);
+                this.drawFilterTabTooltips(graphics);
             }
         });
 
@@ -139,7 +138,7 @@ public class CreativeFilters
                 }
                 this.updateItems(screen);
             });
-            tab.visible = false;
+            tab.setVisible(false);
             add.accept(tab);
         });
         add.accept(this.scrollUpButton = new IconButton(this.guiLeft - 22, this.guiTop - 12, 0, 0, btn -> {
@@ -205,8 +204,8 @@ public class CreativeFilters
     private void onSwitchCreativeTab(CreativeModeTab tab, CreativeModeInventoryScreen screen)
     {
         boolean isFurnitureTab = tab == ModCreativeTabs.MAIN.get();
-        this.scrollUpButton.visible = isFurnitureTab;
-        this.scrollDownButton.visible = isFurnitureTab;
+        this.scrollUpButton.setVisible(isFurnitureTab);
+        this.scrollDownButton.setVisible(isFurnitureTab);
         if(isFurnitureTab)
         {
             this.updateWidgets();
@@ -236,7 +235,7 @@ public class CreativeFilters
         {
             int oldScroll = this.scroll;
             this.scroll += scroll > 0 ? -1 : 1;
-            this.scroll = Mth.clamp(this.scroll, 0, this.categories.size() - 4);
+            this.scroll = Math.clamp(this.scroll, 0, this.categories.size() - 4);
             if(this.scroll != oldScroll)
             {
                 this.updateWidgets();
@@ -246,15 +245,15 @@ public class CreativeFilters
         return false;
     }
 
-    private void drawFilterTabTooltips(GuiGraphicsExtractor extractor, int mouseX, int mouseY)
+    private void drawFilterTabTooltips(GuiGraphicsExtractor extractor)
     {
         for(FilterCategory category : this.categories)
         {
             FilterTab tab = category.filterTab;
-            if(tab != null && tab.visible && tab.isHovered())
+            if(tab != null && tab.isVisible() && tab.isHovered())
             {
                 Minecraft mc = Minecraft.getInstance();
-                extractor.setTooltipForNextFrame(tab.cachedTooltip.toCharSequence(mc), mouseX, mouseY);
+                extractor.setTooltipForNextFrame(tab.cachedTooltip.toCharSequence(mc), extractor.mouseX(), extractor.mouseY());
                 return;
             }
         }
@@ -337,7 +336,7 @@ public class CreativeFilters
         {
             if(this.filterTab != null)
             {
-                this.filterTab.visible = visible;
+                this.filterTab.setVisible(visible);
             }
         }
 
@@ -396,9 +395,9 @@ public class CreativeFilters
         }
 
         @Override
-        public void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks)
+        public void extractContents(GuiGraphicsExtractor extractor)
         {
-            extractor.blitSprite(RenderPipelines.GUI_TEXTURED, this.category.isEnabled() ? SELECTED_FILTER_TAB : UNSELECTED_FILTER_TAB, this.getX(), this.getY(), 32, 26);
+            extractor.blitSprite(GuiPipeline.TEXTURED, this.category.isEnabled() ? SELECTED_FILTER_TAB : UNSELECTED_FILTER_TAB, this.getX(), this.getY(), 32, 26);
             extractor.fakeItem(this.category.getIcon(), this.getX() + 8, this.getY() + 5);
         }
     }

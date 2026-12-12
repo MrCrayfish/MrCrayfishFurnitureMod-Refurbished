@@ -2,8 +2,6 @@ package com.mrcrayfish.furniture.refurbished.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrcrayfish.furniture.refurbished.blockentity.GrillBlockEntity;
 import com.mrcrayfish.furniture.refurbished.core.ModBlockEntities;
 import com.mrcrayfish.furniture.refurbished.core.ModItems;
@@ -39,12 +37,6 @@ import java.util.stream.Collectors;
  */
 public class GrillBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<GrillBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(DyeColor.CODEC.fieldOf("color").forGetter(block -> {
-            return block.color;
-        }), propertiesCodec()).apply(builder, GrillBlock::new);
-    });
-
     private final DyeColor color;
 
     public GrillBlock(DyeColor color, Properties properties)
@@ -57,12 +49,6 @@ public class GrillBlock extends FurnitureHorizontalEntityBlock implements BlockT
     public DyeColor getDyeColor()
     {
         return this.color;
-    }
-
-    @Override
-    protected MapCodec<GrillBlock> codec()
-    {
-        return CODEC;
     }
 
     @Override
@@ -87,7 +73,9 @@ public class GrillBlock extends FurnitureHorizontalEntityBlock implements BlockT
                 else if(grill.addFuel(stack))
                 {
                     stack.shrink(1);
-                    level.playSound(null, pos, SoundEvents.ANCIENT_DEBRIS_HIT, SoundSource.BLOCKS, 1.0F, 1.5F);
+                    SoundEvents.ANCIENT_DEBRIS.hitSound().ifPresent(holder -> {
+                        level.playSound(null, pos, holder, SoundSource.BLOCKS, 1.0F, 1.5F);
+                    });
                 }
                 else if(!stack.isEmpty())
                 {

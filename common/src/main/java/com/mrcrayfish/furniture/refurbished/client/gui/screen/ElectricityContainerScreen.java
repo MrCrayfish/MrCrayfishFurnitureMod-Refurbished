@@ -7,9 +7,9 @@ import com.mrcrayfish.furniture.refurbished.inventory.IElectricityMenu;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -35,7 +35,7 @@ public abstract class ElectricityContainerScreen<T extends AbstractContainerMenu
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float a)
+    public void extractRenderState(GuiGraphicsExtractor extractor)
     {
         if(!this.menu.isPowered())
         {
@@ -48,27 +48,27 @@ public abstract class ElectricityContainerScreen<T extends AbstractContainerMenu
             int bannerTop = this.getBannerTop();
 
             // Draw background
-            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, bannerStart, bannerTop, 0, 46, 4, 18, 64, 64);
-            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, bannerStart + 4, bannerTop, 4, 46, bannerWidth - 7, 18, 1, 18, 64, 64);
-            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, bannerStart + 4 + bannerWidth - 7, bannerTop, 5, 46, 3, 18, 64, 64);
+            extractor.blit(GuiPipeline.TEXTURED, TEXTURE, bannerStart, bannerTop, 0, 46, 4, 18, 64, 64);
+            extractor.blit(GuiPipeline.TEXTURED, TEXTURE, bannerStart + 4, bannerTop, 4, 46, bannerWidth - 7, 18, 1, 18, 64, 64);
+            extractor.blit(GuiPipeline.TEXTURED, TEXTURE, bannerStart + 4 + bannerWidth - 7, bannerTop, 5, 46, 3, 18, 64, 64);
 
             // Draw icon
-            extractor.blit(RenderPipelines.GUI_TEXTURED, IconButton.ICON_TEXTURES, bannerStart + padding, bannerTop + 4, 20, 20, 10, 10, 64, 64);
+            extractor.blit(GuiPipeline.TEXTURED, IconButton.ICON_TEXTURES, bannerStart + padding, bannerTop + 4, 20, 20, 10, 10, 64, 64);
 
             // Draw message
             extractor.text(this.minecraft.font, Components.GUI_NO_POWER, bannerStart + padding + iconSize + 3, bannerTop + 5, 0xFFFFFFFF);
 
             // Set tooltip if the mouse is hovering the banner
-            if(ScreenHelper.isMouseWithinBounds(mouseX, mouseY, bannerStart, bannerTop, bannerWidth, 18))
+            if(ScreenHelper.isMouseWithinBounds(extractor.mouseX(), extractor.mouseY(), bannerStart, bannerTop, bannerWidth, 18))
             {
                 Tooltip tooltip = ScreenHelper.createMultilineTooltip(List.of(
                         Components.GUI_NO_POWER.plainCopy().withStyle(ChatFormatting.RED),
                         Components.GUI_CONNECT_TO_POWER
                 ));
-                extractor.setTooltipForNextFrame(tooltip.toCharSequence(this.minecraft), mouseX, mouseY);
+                extractor.setTooltipForNextFrame(tooltip.toCharSequence(this.minecraft), extractor.mouseX(), extractor.mouseY());
             }
         }
-        super.extractRenderState(extractor, mouseX, mouseY, a);
+        super.extractRenderState(extractor);
     }
 
     protected int getBannerTop()

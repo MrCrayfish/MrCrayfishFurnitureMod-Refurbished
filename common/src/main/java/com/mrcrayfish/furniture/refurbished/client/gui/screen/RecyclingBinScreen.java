@@ -11,8 +11,8 @@ import com.mrcrayfish.furniture.refurbished.network.message.MessageTogglePower;
 import com.mrcrayfish.furniture.refurbished.network.message.MessageWithdrawExperience;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -52,27 +52,27 @@ public class RecyclingBinScreen extends ElectricityContainerScreen<RecycleBinMen
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)
+    public void extractRenderState(GuiGraphicsExtractor graphics)
     {
         this.slider.setEnabled(this.menu.isEnabled());
         this.withdrawButton.active = this.getExperiencePoints() >= 1;
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        this.extractTooltip(graphics, mouseX, mouseY);
+        super.extractRenderState(graphics);
+        // TODO 26.4 make sure tooltips still work
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void extractBackground(GuiGraphicsExtractor extractor)
     {
-        super.extractBackground(extractor, mouseX, mouseY, partialTick);
-        extractor.blit(RenderPipelines.GUI_TEXTURED, RECYCLING_BIN_TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        super.extractBackground(extractor);
+        extractor.blit(GuiPipeline.TEXTURED, RECYCLING_BIN_TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         if(this.menu.getProcessTime() >= 0)
         {
             int maxProcessTime = Config.SERVER.recycleBin.processingTime.get();
             int width = (int) Math.ceil(25 * (this.menu.getProcessTime() / (float) maxProcessTime));
-            extractor.blit(RenderPipelines.GUI_TEXTURED, RECYCLING_BIN_TEXTURE, this.leftPos + 85, this.topPos + 28, 176, 0, width, 17, 256, 256);
+            extractor.blit(GuiPipeline.TEXTURED, RECYCLING_BIN_TEXTURE, this.leftPos + 85, this.topPos + 28, 176, 0, width, 17, 256, 256);
         }
         int maxLevel = Config.SERVER.recycleBin.maximumExperienceLevels.get();
-        double currentLevel = Mth.clamp(this.getExperienceLevel(), 0, maxLevel);
+        double currentLevel = Math.clamp(this.getExperienceLevel(), 0, maxLevel);
         Component levelLabel = Utils.translation("gui", "experience_level", FORMAT.format(currentLevel), maxLevel);
         int labelWidth = this.minecraft.font.width(levelLabel) / 2;
 
@@ -87,9 +87,9 @@ public class RecyclingBinScreen extends ElectricityContainerScreen<RecycleBinMen
 
         this.drawExperienceFluid(extractor, (float) (currentLevel / maxLevel));
 
-        if(ScreenHelper.isMouseWithinBounds(mouseX, mouseY, this.leftPos + 118, this.topPos + 22, 32, 48))
+        if(ScreenHelper.isMouseWithinBounds(extractor, this.leftPos + 118, this.topPos + 22, 32, 48))
         {
-            extractor.setTooltipForNextFrame(Utils.translation("gui", "experience_points", (int) this.getExperiencePoints()), mouseX, mouseY);
+            extractor.setTooltipForNextFrame(Utils.translation("gui", "experience_points", (int) this.getExperiencePoints()), extractor.mouseX(), extractor.mouseY());
         }
     }
 
@@ -126,7 +126,7 @@ public class RecyclingBinScreen extends ElectricityContainerScreen<RecycleBinMen
 
     private void drawBlitWithAlpha(GuiGraphicsExtractor extractor, int x, int y, int u, int v, int width, int height, float alpha)
     {
-        int color = ARGB.colorFromFloat(Mth.clamp(alpha + 0.2F, 0, 1), 1.0F, 1.0F, 1.0F);
-        extractor.blit(RenderPipelines.GUI_TEXTURED, RECYCLING_BIN_TEXTURE, x, y, u, v, width, height, 256, 256, color);
+        int color = ARGB.colorFromFloat(Math.clamp(alpha + 0.2F, 0, 1), 1.0F, 1.0F, 1.0F);
+        extractor.blit(GuiPipeline.TEXTURED, RECYCLING_BIN_TEXTURE, x, y, u, v, width, height, 256, 256, color);
     }
 }

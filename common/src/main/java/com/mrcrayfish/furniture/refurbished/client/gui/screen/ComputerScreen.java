@@ -1,5 +1,6 @@
 package com.mrcrayfish.furniture.refurbished.client.gui.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mrcrayfish.furniture.refurbished.Components;
 import com.mrcrayfish.furniture.refurbished.client.ClientComputer;
 import com.mrcrayfish.furniture.refurbished.computer.client.Desktop;
@@ -9,16 +10,15 @@ import com.mrcrayfish.furniture.refurbished.inventory.ComputerMenu;
 import com.mrcrayfish.furniture.refurbished.mixin.client.ScreenAccessor;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
@@ -95,20 +95,22 @@ public class ComputerScreen extends ElectricityContainerScreen<ComputerMenu>
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY)
+    protected void extractLabels(GuiGraphicsExtractor extractor)
     {
         // Stop default labels from rendering
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void extractBackground(GuiGraphicsExtractor extractor)
     {
-        super.extractBackground(extractor, mouseX, mouseY, partialTick);
+        super.extractBackground(extractor);
 
         float frameTime = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 
+        frameTime = extractor.partialTicks(); // TODO 26.4 check
+
         // Draw background
-        extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        extractor.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
         // Draw desktop and window
         int displayLeft = this.leftPos + DISPLAY_LEFT;
@@ -125,14 +127,14 @@ public class ComputerScreen extends ElectricityContainerScreen<ComputerMenu>
             extractor.fill(loadingBarStart - 1, displayBottom - 31, loadingBarStart + LOADING_BAR_WIDTH + 1, displayBottom - 23, 0xFF47403E);
             extractor.fill(loadingBarStart, displayBottom - 30, loadingBarStart + loadingBarWidth, displayBottom - 24, 0xFFFFFFFF);
             extractor.centeredText(this.font, Components.GUI_BOOTING, displayLeft + DISPLAY_WIDTH / 2, displayBottom - 42, 0xFFFFFFFF);
-            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, displayLeft + (DISPLAY_WIDTH - 32) / 2, displayTop + 23, 0, this.imageHeight, 32, 36, 16, 18, 256, 256);
+            extractor.blit(GuiPipeline.TEXTURED, TEXTURE, displayLeft + (DISPLAY_WIDTH - 32) / 2, displayTop + 23, 0, this.imageHeight, 32, 36, 16, 18, 256, 256);
             return;
         }
 
         extractor.enableScissor(displayLeft, displayTop, displayEnd, displayBottom);
-        this.desktop.render(extractor, mouseX, mouseY, partialTick);
+        this.desktop.render(extractor);
         Window window = this.getOrCreateWindow();
-        if(window != null) window.render(extractor, this.font, mouseX, mouseY, frameTime);
+        if(window != null) window.render(extractor, this.font); // TODO 26.4 shuld still pass frameTime?
         extractor.disableScissor();
     }
 
@@ -161,7 +163,7 @@ public class ComputerScreen extends ElectricityContainerScreen<ComputerMenu>
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY)
     {
-        return this.getFocused() != null && this.isDragging() && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && this.getFocused().mouseDragged(event, dragX, dragY);
+        return this.getFocused() != null && this.isDragging() && event.button() == InputConstants.MOUSE_BUTTON_LEFT && this.getFocused().mouseDragged(event, dragX, dragY);
     }
 
     @Override
@@ -177,7 +179,7 @@ public class ComputerScreen extends ElectricityContainerScreen<ComputerMenu>
     {
         if(this.window != null && this.window.getDisplayable().blocksNavigation())
         {
-            if(event.key() == GLFW.GLFW_KEY_UP || event.key() == GLFW.GLFW_KEY_DOWN || event.key() == GLFW.GLFW_KEY_LEFT || event.key() == GLFW.GLFW_KEY_RIGHT)
+            if(event.key() == InputConstants.KEY_UP || event.key() == InputConstants.KEY_DOWN || event.key() == InputConstants.KEY_LEFT || event.key() == InputConstants.KEY_RIGHT)
             {
                 return true;
             }

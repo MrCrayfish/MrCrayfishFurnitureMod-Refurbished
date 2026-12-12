@@ -68,7 +68,7 @@ public interface IFluidContainerBlock
             return InteractionResult.PASS;
 
         // If tank has fluid as does not match the filling fluid, prevent filling
-        if(!container.isEmpty() && !container.getStoredFluid().isSame(fluid))
+        if(!container.isEmpty() && !container.getStoredFluid().defaultFluidState().isSourceOfType(fluid)) // TODO 26.4 check
             return InteractionResult.PASS;
 
         // If tank is full, prevent filling
@@ -80,7 +80,7 @@ public interface IFluidContainerBlock
         if(filled > 0)
         {
             // Create splash particle if water
-            if(fluid.isSame(Fluids.WATER))
+            if(fluid.defaultFluidState().isSourceOfType(Fluids.WATER))
             {
                 if(splashPos != null && !level.isClientSide())
                 {
@@ -124,10 +124,10 @@ public interface IFluidContainerBlock
             return InteractionResult.PASS;
 
         // Only allow if dispensing fluid is water
-        if(!dispensingFluid.isSame(Fluids.WATER))
+        if(!dispensingFluid.defaultFluidState().isSourceOfType(Fluids.WATER))
             return InteractionResult.PASS;
 
-        if(container.getStoredAmount() < FluidContainer.BUCKET_CAPACITY || !container.getStoredFluid().isSame(Fluids.LAVA))
+        if(container.getStoredAmount() < FluidContainer.BUCKET_CAPACITY || !container.getStoredFluid().defaultFluidState().isSourceOfType(Fluids.LAVA))
             return InteractionResult.PASS;
 
         Pair<Fluid, Long> drained = container.pull(FluidContainer.BUCKET_CAPACITY, true);
@@ -173,7 +173,7 @@ public interface IFluidContainerBlock
         ItemStack heldItem = player.getItemInHand(hand);
         if(heldItem.is(Items.GLASS_BOTTLE))
         {
-            if(container.getStoredAmount() >= FluidContainer.BOTTLE_CAPACITY && container.getStoredFluid().isSame(Fluids.WATER))
+            if(container.getStoredAmount() >= FluidContainer.BOTTLE_CAPACITY && container.getStoredFluid().defaultFluidState().isSourceOfType(Fluids.WATER))
             {
                 Level level = player.level();
                 if(!level.isClientSide())
@@ -194,7 +194,7 @@ public interface IFluidContainerBlock
             PotionContents contents = heldItem.get(DataComponents.POTION_CONTENTS);
             if(contents != null && contents.is(Potions.WATER))
             {
-                if(container.isEmpty() || container.getStoredAmount() < container.getCapacity() && container.getStoredFluid().isSame(Fluids.WATER))
+                if(container.isEmpty() || container.getStoredAmount() < container.getCapacity() && container.getStoredFluid().defaultFluidState().isSourceOfType(Fluids.WATER))
                 {
                     Level level = player.level();
                     if(!level.isClientSide())

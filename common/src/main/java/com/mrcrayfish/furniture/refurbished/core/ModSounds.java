@@ -4,9 +4,15 @@ import com.google.common.base.Suppliers;
 import com.mrcrayfish.framework.api.registry.RegistryContainer;
 import com.mrcrayfish.framework.api.registry.RegistryEntry;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
+import com.mrcrayfish.furniture.refurbished.util.reflection.ReflectedMethod;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.block.sounds.BlockSoundCollection;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
@@ -75,7 +81,6 @@ public class ModSounds
     public static final RegistryEntry<SoundEvent> UI_PADDLE_BALL_RETRO_WIN = RegistryEntry.soundEvent(Utils.id("ui.paddle_ball.retro_win"), id -> () -> SoundEvent.createVariableRangeEvent(id));
     public static final RegistryEntry<SoundEvent> UI_PADDLE_BALL_RETRO_LOSE = RegistryEntry.soundEvent(Utils.id("ui.paddle_ball.retro_lose"), id -> () -> SoundEvent.createVariableRangeEvent(id));
 
-    public static final Supplier<SoundType> SOUND_TYPE_FRYING_PAN = Suppliers.memoize(() -> {
-        return new SoundType(1.0F, 1.0F, ModSounds.BLOCK_FRYING_PAN_BREAK.get(), ModSounds.BLOCK_FRYING_PAN_STEP.get(), ModSounds.BLOCK_FRYING_PAN_PLACE.get(), ModSounds.BLOCK_FRYING_PAN_HIT.get(), ModSounds.BLOCK_FRYING_PAN_PLACE.get());
-    });
+    private static final ReflectedMethod<SoundEvents, BlockSoundCollection<@NotNull Optional<Holder<@NotNull SoundEvent>>>> REGISTER_SOUND_SET = new ReflectedMethod<>(SoundEvents.class, "registerForBlockSoundSet", ResourceKey.class);
+    public static final Supplier<BlockSoundCollection<Optional<Holder<SoundEvent>>>> FRYING_PAN_COLLECTION = Suppliers.memoize(() -> REGISTER_SOUND_SET.invoke(null, ModBlockSoundSets.FRYING_PAN));
 }

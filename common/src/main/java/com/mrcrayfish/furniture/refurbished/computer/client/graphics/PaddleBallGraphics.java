@@ -12,14 +12,13 @@ import com.mrcrayfish.furniture.refurbished.network.message.MessagePaddleBall;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Author: MrCrayfish
@@ -201,9 +200,9 @@ public class PaddleBallGraphics extends DisplayableProgram<PaddleBall>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+        public void render(GuiGraphicsExtractor extractor)
         {
-            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, (this.game.width - 128) / 2, 10, 16, 0, 128, 24, 256, 256);
+            extractor.blit(GuiPipeline.TEXTURED, TEXTURE, (this.game.width - 128) / 2, 10, 16, 0, 128, 24, 256, 256);
         }
 
         private static class MenuButton extends ComputerButton
@@ -214,13 +213,13 @@ public class PaddleBallGraphics extends DisplayableProgram<PaddleBall>
             }
 
             @Override
-            public void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+            public void extractContents(GuiGraphicsExtractor extractor)
             {
-                super.extractContents(extractor, mouseX, mouseY, partialTick);
-                if(this.isActive() && this.isHoveredOrFocused())
+                super.extractContents(extractor);
+                if(this.isActive() && this.isHighlighted())
                 {
-                    extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX() - 6, this.getY() + 6, 12, 0, 4, 4, 256, 256);
-                    extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX() + this.getWidth() + 2, this.getY() + 6, 12, 0, 4, 4, 256, 256);
+                    extractor.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX() - 6, this.getY() + 6, 12, 0, 4, 4, 256, 256);
+                    extractor.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX() + this.getWidth() + 2, this.getY() + 6, 12, 0, 4, 4, 256, 256);
                 }
             }
         }
@@ -248,9 +247,9 @@ public class PaddleBallGraphics extends DisplayableProgram<PaddleBall>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+        public void render(GuiGraphicsExtractor extractor)
         {
-            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, (this.game.width - 128) / 2, 10, 16, 0, 128, 24, 256, 256);
+            extractor.blit(GuiPipeline.TEXTURED, TEXTURE, (this.game.width - 128) / 2, 10, 16, 0, 128, 24, 256, 256);
 
             String loading = switch((int) (Util.getMillis() / 300L % 4L)) {
                 default -> "O o o";
@@ -296,10 +295,10 @@ public class PaddleBallGraphics extends DisplayableProgram<PaddleBall>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+        public void render(GuiGraphicsExtractor extractor)
         {
             this.backButton.active = this.game.wonGame != null;
-            this.backButton.visible = this.game.wonGame != null;
+            this.backButton.setVisible(this.game.wonGame != null);
 
             Minecraft mc = Minecraft.getInstance();
 
@@ -337,25 +336,25 @@ public class PaddleBallGraphics extends DisplayableProgram<PaddleBall>
 
             // Draw host paddle
             extractor.pose().pushMatrix();
-            float smoothHostPos = Mth.lerp(partialTick, this.game.lastPlayerPos, this.game.playerPos);
+            float smoothHostPos = Mth.lerp(extractor.partialTicks(), this.game.lastPlayerPos, this.game.playerPos);
             extractor.pose().translate(4, smoothHostPos);
-            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, 0, 0, PaddleBall.PADDLE_WIDTH + 2, PaddleBall.PADDLE_HEIGHT, PaddleBall.PADDLE_WIDTH + 2, PaddleBall.PADDLE_HEIGHT, 256, 256);
+            extractor.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 0, PaddleBall.PADDLE_WIDTH + 2, PaddleBall.PADDLE_HEIGHT, PaddleBall.PADDLE_WIDTH + 2, PaddleBall.PADDLE_HEIGHT, 256, 256);
             extractor.pose().popMatrix();
 
             // Draw opponent paddle
             extractor.pose().pushMatrix();
-            float smoothOpponentPos = Mth.lerp(partialTick, this.game.lastOpponentPos, this.game.opponentPos);
+            float smoothOpponentPos = Mth.lerp(extractor.partialTicks(), this.game.lastOpponentPos, this.game.opponentPos);
             extractor.pose().translate((PaddleBall.BOARD_WIDTH) - 8, smoothOpponentPos);
-            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, -2, 0, 6, 0, PaddleBall.PADDLE_WIDTH + 2, PaddleBall.PADDLE_HEIGHT, PaddleBall.PADDLE_WIDTH + 2, PaddleBall.PADDLE_HEIGHT, 256, 256);
+            extractor.blit(GuiPipeline.TEXTURED, TEXTURE, -2, 0, 6, 0, PaddleBall.PADDLE_WIDTH + 2, PaddleBall.PADDLE_HEIGHT, PaddleBall.PADDLE_WIDTH + 2, PaddleBall.PADDLE_HEIGHT, 256, 256);
             extractor.pose().popMatrix();
 
             // Draw ball
             extractor.pose().pushMatrix();
-            float smoothBallX = Mth.lerp(partialTick, this.game.lastBallX, this.game.ballX);
-            float smoothBallY = Mth.lerp(partialTick, this.game.lastBallY, this.game.ballY);
+            float smoothBallX = Mth.lerp(extractor.partialTicks(), this.game.lastBallX, this.game.ballX);
+            float smoothBallY = Mth.lerp(extractor.partialTicks(), this.game.lastBallY, this.game.ballY);
             smoothBallX = this.game.leftPaddle ? smoothBallX : PaddleBall.BOARD_WIDTH - smoothBallX;
             extractor.pose().translate(smoothBallX, smoothBallY);
-            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, 12, 0, 4, 4, 4, 4, 256, 256);
+            extractor.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 12, 0, 4, 4, 4, 4, 256, 256);
             extractor.pose().popMatrix();
 
             if(this.game.scoreAnimation > 0 && (this.game.scoreAnimation / 5) % 2 == 0)
@@ -377,8 +376,8 @@ public class PaddleBallGraphics extends DisplayableProgram<PaddleBall>
         private void sendInputToServer()
         {
             // TODO controllable support
-            boolean up = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_UP);
-            boolean down = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_DOWN);
+            boolean up = InputConstants.isKeyDown(InputConstants.KEY_UP);
+            boolean down = InputConstants.isKeyDown(InputConstants.KEY_DOWN);
             byte input = (byte) (up && down ? 0 : up ? 1 : down ? 2 : 0);
             Network.getPlay().sendToServer(new MessagePaddleBall.Action(PaddleBall.Action.INPUT, input));
         }

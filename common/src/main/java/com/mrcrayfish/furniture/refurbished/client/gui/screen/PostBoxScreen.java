@@ -1,6 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.client.gui.screen;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mrcrayfish.furniture.refurbished.client.gui.widget.IconButton;
 import com.mrcrayfish.furniture.refurbished.client.util.ScreenHelper;
 import com.mrcrayfish.furniture.refurbished.inventory.PostBoxMenu;
@@ -11,14 +12,15 @@ import com.mrcrayfish.furniture.refurbished.network.message.MessageSendPackage;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -29,7 +31,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.*;
 
@@ -115,7 +116,7 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
         this.addRenderableWidget(this.sendButton = new IconButton(this.leftPos + 284, this.topPos + 22, 20, 0, 18, 18, CommonComponents.EMPTY, btn -> {
             if(this.selected != null) {
                 Network.getPlay().sendToServer(new MessageSendPackage(this.selected.getId(), this.message));
-                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F, 1.0F));
             }
         }));
         this.sendButton.setTooltip(Tooltip.create(Utils.translation("gui", "send")));
@@ -135,32 +136,32 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void extractRenderState(GuiGraphicsExtractor extractor)
     {
         this.sendButton.active = this.selected != null && !this.menu.getContainer().isEmpty();
         this.searchEditBox.setTextColor(this.searchEditBox.getValue().isEmpty() && !this.searchEditBox.isFocused() ? 0xFF707070 : 0xFFE0E0E0);
-        super.extractRenderState(extractor, mouseX, mouseY, partialTick);
-        this.extractTooltip(extractor, mouseX, mouseY);
+        super.extractRenderState(extractor);
+        //this.extractTooltip(extractor); // TODO 26.4 check tooltips
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY)
+    protected void extractLabels(GuiGraphicsExtractor extractor)
     {
-        super.extractLabels(extractor, mouseX, mouseY);
+        super.extractLabels(extractor);
         extractor.text(this.font, MAILBOXES_LABEL, this.titleLabelX, this.titleLabelY, 0xFFE0E0E0, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void extractBackground(GuiGraphicsExtractor extractor)
     {
-        super.extractBackground(extractor, mouseX, mouseY, partialTick);
+        super.extractBackground(extractor);
 
-        extractor.blit(RenderPipelines.GUI_TEXTURED, POST_BOX_TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth + 25, this.imageHeight, 512, 256);
+        extractor.blit(GuiPipeline.TEXTURED, POST_BOX_TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth + 25, this.imageHeight, 512, 256);
 
         // Draw mailboxes list
         extractor.enableScissor(this.leftPos + CONTAINER_LEFT, this.topPos + CONTAINER_TOP, this.leftPos + CONTAINER_LEFT + CONTAINER_WIDTH, this.topPos + CONTAINER_TOP + CONTAINER_HEIGHT);
-        int scroll = this.clampScroll(this.scroll + this.getDeltaScroll(mouseY));
-        int startIndex = Mth.clamp(scroll / MAILBOX_ENTRY_HEIGHT, 0, Math.max(0, this.mailboxes.size() - MAX_VISIBLE_ITEMS));
+        int scroll = this.clampScroll(this.scroll + this.getDeltaScroll(extractor.mouseY()));
+        int startIndex = Math.clamp(scroll / MAILBOX_ENTRY_HEIGHT, 0, Math.max(0, this.mailboxes.size() - MAX_VISIBLE_ITEMS));
         int maxItems = Math.min(MAX_VISIBLE_ITEMS, this.mailboxes.size());
         for(int i = 0; i < maxItems; i++)
         {
@@ -171,7 +172,7 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
             boolean selected = this.selected == mailbox;
 
             // Draw the background of the mailbox entry
-            extractor.blit(RenderPipelines.GUI_TEXTURED, POST_BOX_TEXTURE, entryX, entryY, 0, selected ? 172 : 186, MAILBOX_ENTRY_WIDTH, MAILBOX_ENTRY_HEIGHT, 512, 256);
+            extractor.blit(GuiPipeline.TEXTURED, POST_BOX_TEXTURE, entryX, entryY, 0, selected ? 172 : 186, MAILBOX_ENTRY_WIDTH, MAILBOX_ENTRY_HEIGHT, 512, 256);
 
             // Draw the face of the player's skin
             Optional<NameAndId> optional = mailbox.getOwner();
@@ -189,19 +190,19 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
             extractor.text(this.font, mailboxName, entryX + 15, entryY + 3, selected ? 0xFFFFFF55 : 0xFFFFFFFF);
 
             // Create a tooltip of the owners username if the cursor hovers the face image
-            if(this.isHovering((entryX - this.leftPos) + 3, (entryY - this.topPos) + 3, 8, 8, mouseX, mouseY))
+            if(this.isHovering((entryX - this.leftPos) + 3, (entryY - this.topPos) + 3, 8, 8, extractor.mouseX(), extractor.mouseY()))
             {
                 Component ownerName = mailbox.getOwner()
                     .map(NameAndId::name)
                     .map(Component::literal)
                     .orElse(UNKNOWN_MAILBOX_OWNER);
-                extractor.setTooltipForNextFrame(ownerName, mouseX, mouseY);
+                extractor.setTooltipForNextFrame(ownerName, extractor.mouseX(), extractor.mouseY());
             }
         }
         extractor.disableScissor();
 
         // Draw scroll bar
-        extractor.blitSprite(RenderPipelines.GUI_TEXTURED, this.canScroll() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE, this.leftPos + CONTAINER_LEFT + CONTAINER_WIDTH + 1, this.topPos + CONTAINER_TOP + this.getScrollBarOffset(mouseY), SCROLL_BAR_WIDTH, SCROLL_BAR_HEIGHT);
+        extractor.blitSprite(GuiPipeline.TEXTURED, this.canScroll() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE, this.leftPos + CONTAINER_LEFT + CONTAINER_WIDTH + 1, this.topPos + CONTAINER_TOP + this.getScrollBarOffset(extractor.mouseY()), SCROLL_BAR_WIDTH, SCROLL_BAR_HEIGHT);
 
         // Draw icons in item slots
         for(int j = 0; j < 3; j++)
@@ -210,7 +211,7 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
             {
                 if(this.menu.getContainer().getItem(j * 2 + i).isEmpty())
                 {
-                    extractor.blit(RenderPipelines.GUI_TEXTURED, POST_BOX_TEXTURE, this.leftPos + 235 + i * 18, this.topPos + 14 + j * 18, 85, 172, 16, 16, 512, 256);
+                    extractor.blit(GuiPipeline.TEXTURED, POST_BOX_TEXTURE, this.leftPos + 235 + i * 18, this.topPos + 14 + j * 18, 85, 172, 16, 16, 512, 256);
                 }
             }
         }
@@ -237,27 +238,27 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
                 extractor.pose().translate(0, offset * 5);
             }
             int toastU = this.responseSuccess ? 8 : 0;
-            extractor.blit(RenderPipelines.GUI_TEXTURED, POST_BOX_TEXTURE, responseToastLeft, responseToastTop, toastU, 200, 4, 18, 512, 256);
-            extractor.blit(RenderPipelines.GUI_TEXTURED, POST_BOX_TEXTURE, responseToastLeft + 4, responseToastTop, toastU + 4, 200, contentWidth, 18, 1, 18, 512, 256);
-            extractor.blit(RenderPipelines.GUI_TEXTURED, POST_BOX_TEXTURE, responseToastLeft + 4 + contentWidth, responseToastTop, toastU + 5, 200, 3, 18, 512, 256);
+            extractor.blit(GuiPipeline.TEXTURED, POST_BOX_TEXTURE, responseToastLeft, responseToastTop, toastU, 200, 4, 18, 512, 256);
+            extractor.blit(GuiPipeline.TEXTURED, POST_BOX_TEXTURE, responseToastLeft + 4, responseToastTop, toastU + 4, 200, contentWidth, 18, 1, 18, 512, 256);
+            extractor.blit(GuiPipeline.TEXTURED, POST_BOX_TEXTURE, responseToastLeft + 4 + contentWidth, responseToastTop, toastU + 5, 200, 3, 18, 512, 256);
             extractor.text(this.font, responseMessage, responseToastLeft + 6, responseToastTop + 5, 0xFFFFFFFF);
             extractor.pose().popMatrix();
             extractor.disableScissor();
         }
 
-        if(this.isHovering(91, 5, 10, 10, mouseX, mouseY))
+        if(this.isHovering(91, 5, 10, 10, extractor.mouseX(), extractor.mouseY()))
         {
             extractor.setTooltipForNextFrame(ScreenHelper.createMultilineTooltip(List.of(
                 Utils.translation("gui", "how_to").withStyle(ChatFormatting.GOLD),
                 Utils.translation("gui", "post_box_info"))
-            ).toCharSequence(this.minecraft), mouseX, mouseY);
+            ).toCharSequence(this.minecraft), extractor.mouseX(), extractor.mouseY());
         }
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
     {
-        if(event.button() == GLFW.GLFW_MOUSE_BUTTON_1)
+        if(event.button() == InputConstants.MOUSE_BUTTON_LEFT)
         {
             this.setFocused(null);
             if(this.isHovering(CONTAINER_LEFT, CONTAINER_TOP, CONTAINER_WIDTH, CONTAINER_HEIGHT, event.x(), event.y()))
@@ -268,7 +269,8 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
                 {
                     IMailbox mailbox = this.mailboxes.get(clickedIndex);
                     this.selected = this.selected != mailbox ? mailbox : null;
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PUT, 1.0F, 1.0F));
+                    // TODO 26.4 test
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.BOOK_PUT), 1.0F, 1.0F));
                     this.sendButton.active = this.selected != null;
                     return true;
                 }
@@ -286,7 +288,7 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
     @Override
     public boolean mouseReleased(MouseButtonEvent event)
     {
-        if(event.button() == GLFW.GLFW_MOUSE_BUTTON_1)
+        if(event.button() == InputConstants.MOUSE_BUTTON_LEFT)
         {
             if(this.clickedY >= 0)
             {
@@ -341,7 +343,7 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
      */
     private int clampScroll(int scroll)
     {
-        return Mth.clamp(scroll, 0, this.getMaxScroll());
+        return Math.clamp(scroll, 0, this.getMaxScroll());
     }
 
     /**

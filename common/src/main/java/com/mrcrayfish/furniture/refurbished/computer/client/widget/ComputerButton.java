@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 
@@ -32,7 +33,7 @@ public class ComputerButton extends Button
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)
+    public void extractContents(GuiGraphicsExtractor graphics)
     {
         Minecraft mc = Minecraft.getInstance();
         graphics.fill(this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + this.getHeight(), this.getOutlineColour());
@@ -46,7 +47,7 @@ public class ComputerButton extends Button
     {
         if(this.clickSound != null)
         {
-            manager.play(SimpleSoundInstance.forUI(this.clickSound, 1.0F, 0.5F));
+            manager.play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(this.clickSound), 1.0F, 0.5F));
             return;
         }
         super.playDownSound(manager);
@@ -59,7 +60,7 @@ public class ComputerButton extends Button
     {
         if(this.isActive())
         {
-            if(this.isHoveredOrFocused())
+            if(this.isHighlighted())
             {
                 return this.textHighlightColour;
             }
@@ -75,7 +76,7 @@ public class ComputerButton extends Button
     {
         if(this.isActive())
         {
-            if(this.isHoveredOrFocused())
+            if(this.isHighlighted())
             {
                 return this.outlineHighlightColour;
             }
@@ -91,7 +92,7 @@ public class ComputerButton extends Button
     {
         if(this.isActive())
         {
-            if(this.isHoveredOrFocused())
+            if(this.isHighlighted())
             {
                 return this.backgroundHighlightColour;
             }

@@ -2,8 +2,6 @@ package com.mrcrayfish.furniture.refurbished.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrcrayfish.furniture.refurbished.blockentity.CeilingFanBlockEntity;
 import com.mrcrayfish.furniture.refurbished.data.tag.BlockTagSupplier;
 import com.mrcrayfish.furniture.refurbished.util.VoxelShapeHelper;
@@ -33,14 +31,6 @@ import java.util.stream.Collectors;
  */
 public class CeilingFanBlock extends FurnitureEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<CeilingFanBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(WoodType.CODEC.fieldOf("wood_type").forGetter(block -> {
-            return block.woodType;
-        }), MetalType.CODEC.fieldOf("metal_type").forGetter(block -> {
-            return block.metalType;
-        }), propertiesCodec()).apply(builder, CeilingFanBlock::new);
-    });
-
     private final WoodType woodType;
     private final MetalType metalType;
 
@@ -60,12 +50,6 @@ public class CeilingFanBlock extends FurnitureEntityBlock implements BlockTagSup
     public MetalType getMetalType()
     {
         return this.metalType;
-    }
-
-    @Override
-    protected MapCodec<CeilingFanBlock> codec()
-    {
-        return CODEC;
     }
 
     @Override

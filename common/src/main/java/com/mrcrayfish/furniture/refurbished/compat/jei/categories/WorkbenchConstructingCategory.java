@@ -47,8 +47,8 @@ public class WorkbenchConstructingCategory extends FurnitureRecipeCategory<Workb
         int top = 6;
         int slotSize = 18;
         int boxSize = 54;
-        int width = slotSize * Mth.clamp(materials.size(), 1, 3);
-        int height = slotSize * Mth.clamp(Mth.ceil(materials.size() / (float) 3), 1, 3);
+        int width = slotSize * Math.clamp(materials.size(), 1, 3);
+        int height = slotSize * Math.clamp(Mth.ceil(materials.size() / (float) 3), 1, 3);
         for(int i = 0; i < materials.size(); i++)
         {
             int x = left + (i % 3) * slotSize + (boxSize - width) / 2;

@@ -15,8 +15,9 @@ import com.mrcrayfish.furniture.refurbished.network.message.MessageFlipAnimation
 import com.mrcrayfish.furniture.refurbished.util.BlockEntityHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -43,6 +45,11 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -266,7 +273,7 @@ public class GrillBlockEntity extends BlockEntity implements WorldlyContainer
                 ItemStack fuel = grill.fuel.get(i);
                 if(!fuel.isEmpty())
                 {
-                    grill.remainingFuel = level.fuelValues().burnDuration(fuel);
+                    grill.remainingFuel = grill.getFuelTime(level, fuel);
                     grill.fuel.set(i, ItemStack.EMPTY);
                     grill.setChanged();
 
@@ -757,7 +764,7 @@ public class GrillBlockEntity extends BlockEntity implements WorldlyContainer
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider)
+    public CompoundTag getUpdateTag(HolderGetter.Provider provider)
     {
         return this.saveWithoutMetadata(provider);
     }
@@ -870,6 +877,37 @@ public class GrillBlockEntity extends BlockEntity implements WorldlyContainer
         {
             this.spaces.get(position).getAnimation().play();
         }
+    }
+
+    /**
+     * Gets the time that the given fuel stack can be burned for.
+     *
+     * @param level     the level (must be a server level)
+     * @param fuelStack the fuel stack to get the time for
+     * @return the time it can burn for or zero
+     */
+    private int getFuelTime(Level level, ItemStack fuelStack)
+    {
+        if(level instanceof ServerLevel serverLevel)
+        {
+            return ResolvableInt.getFromItem(fuelStack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, this.createLootContext(serverLevel), 0);
+        }
+        return 0;
+    }
+
+    /**
+     *
+     * @param level
+     * @return
+     */
+    private LootContext createLootContext(ServerLevel level)
+    {
+        return new LootContext.Builder(new LootParams.Builder(level)
+            .withParameter(LootContextParams.BLOCK_STATE, this.getBlockState())
+            .withParameter(LootContextParams.BLOCK_ENTITY, this)
+            .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(this.getBlockPos()))
+            .withParameter(LootContextParams.CONTAINER, this)
+            .create(LootContextParamSets.CONTAINER_PROCESS)).create(Optional.empty());
     }
 
     public static class CookingSpace implements ILevelAudio

@@ -59,7 +59,7 @@ public class Window
         this.displayable.tick();
     }
 
-    public void render(GuiGraphicsExtractor extractor, Font font, int mouseX, int mouseY, float partialTick)
+    public void render(GuiGraphicsExtractor extractor, Font font)
     {
         int windowEnd = this.windowStart + this.windowWidth;
         int windowBottom = this.windowTop + this.windowHeight;
@@ -79,7 +79,7 @@ public class Window
 
         // Draw displayable content
         extractor.enableScissor(this.contentStart, this.contentTop, contentEnd, contentBottom);
-        this.displayable.render(extractor, mouseX, mouseY, partialTick);
+        this.displayable.render(extractor);
         extractor.disableScissor();
     }
 

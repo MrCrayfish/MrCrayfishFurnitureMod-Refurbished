@@ -3,10 +3,10 @@ package com.mrcrayfish.furniture.refurbished.client.gui.screen;
 import com.google.common.base.MoreObjects;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -78,18 +78,18 @@ public class TextInputScreen extends Screen
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void extractBackground(GuiGraphicsExtractor extractor)
     {
-        super.extractBackground(extractor, mouseX, mouseY, partialTick);
+        super.extractBackground(extractor);
         int startX = (this.width - WINDOW_WIDTH) / 2;
         int startY = (this.height - WINDOW_HEIGHT) / 2;
-        extractor.blitSprite(RenderPipelines.GUI_TEXTURED, WINDOW_SPRITE, startX, startY, WINDOW_WIDTH, WINDOW_HEIGHT);
+        extractor.blitSprite(GuiPipeline.TEXTURED, WINDOW_SPRITE, startX, startY, WINDOW_WIDTH, WINDOW_HEIGHT);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void extractRenderState(GuiGraphicsExtractor extractor)
     {
-        super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+        super.extractRenderState(extractor);
         int startX = (this.width - WINDOW_WIDTH) / 2;
         int startY = (this.height - WINDOW_HEIGHT) / 2;
         extractor.text(this.minecraft.font, this.title, startX + 6, startY + 7, 0xFF404040, false);

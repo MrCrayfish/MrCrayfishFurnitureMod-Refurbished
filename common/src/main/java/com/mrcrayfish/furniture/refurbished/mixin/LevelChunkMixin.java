@@ -23,7 +23,7 @@ public class LevelChunkMixin
 {
     @Shadow
     @Final
-    Level level;
+    private Level level;
 
     @Definition(id = "removeThis", local = @Local(name = "removeThis", type = BlockEntity.class))
     @Expression("removeThis != null")

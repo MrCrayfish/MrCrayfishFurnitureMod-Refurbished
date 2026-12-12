@@ -7,6 +7,7 @@ import com.mrcrayfish.furniture.refurbished.network.play.ClientPlayHandler;
 import com.mrcrayfish.furniture.refurbished.network.play.ServerPlayHandler;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
@@ -70,15 +71,15 @@ public final class MessageWorkbench
         }
     }
 
-    public record SyncRecipes(List<RecipeHolder<WorkbenchContructingRecipe>> recipes)
+    public record SyncRecipes(List<RecipeHolder<?>> recipes)
     {
-        @SuppressWarnings("unchecked")
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<RecipeHolder<?>>> RECIPE_HOLDER_LIST_STREAM_CODEC = RecipeHolder.STREAM_CODEC.apply(ByteBufCodecs.list());
+
         public static final StreamCodec<RegistryFriendlyByteBuf, SyncRecipes> STREAM_CODEC = StreamCodec.of((buf, message) -> {
-            buf.writeCollection(message.recipes, (buf1, holder) -> RecipeHolder.STREAM_CODEC.encode(buf, holder));
+            RECIPE_HOLDER_LIST_STREAM_CODEC.encode(buf, message.recipes);
         }, buf -> {
-            return new SyncRecipes(buf.readList(buf1 -> {
-                return (RecipeHolder<WorkbenchContructingRecipe>) RecipeHolder.STREAM_CODEC.decode(buf);
-            }));
+            var recipes = RECIPE_HOLDER_LIST_STREAM_CODEC.decode(buf);
+            return new SyncRecipes(recipes);
         });
 
         public static void handle(SyncRecipes message, PlayMessageContext context)

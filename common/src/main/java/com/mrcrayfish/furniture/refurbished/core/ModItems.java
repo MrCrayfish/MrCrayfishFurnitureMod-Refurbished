@@ -24,9 +24,9 @@ public class ModItems
 {
     public static final RegistryEntry<Item> FRIDGE_LIGHT = RegistryEntry.item(Utils.id("light_fridge"), properties -> new FridgeItem(ModBlocks.FRIDGE_LIGHT.get(), ModBlocks.FREEZER_LIGHT.get(), properties), Item.Properties::new);
     public static final RegistryEntry<Item> FRIDGE_DARK = RegistryEntry.item(Utils.id("dark_fridge"), properties -> new FridgeItem(ModBlocks.FRIDGE_DARK.get(), ModBlocks.FREEZER_DARK.get(), properties), Item.Properties::new);
-    public static final RegistryEntry<Item> SPATULA = RegistryEntry.item(Utils.id("spatula"), Item::new, () -> new Item.Properties().durability(256).sword(ToolMaterial.WOOD, 3.0F, -2.4F));
-    public static final RegistryEntry<Item> KNIFE = RegistryEntry.item(Utils.id("knife"), Item::new, () -> new Item.Properties().durability(256).sword(ToolMaterial.STONE, 3.0F, -2.4F));
-    public static final RegistryEntry<Item> PACKAGE = RegistryEntry.item(Utils.id("package"), PackageItem::new, () -> new Item.Properties().stacksTo(1));
+    public static final RegistryEntry<Item> SPATULA = RegistryEntry.item(Utils.id("spatula"), Item::new, () -> new Item.Properties().durability(256).sword(ToolMaterial.WOOD, 3.0F, -2.4F).dispensed(ModDispenseBehaviours.SPATULA));
+    public static final RegistryEntry<Item> KNIFE = RegistryEntry.item(Utils.id("knife"), Item::new, () -> new Item.Properties().durability(256).sword(ToolMaterial.STONE, 3.0F, -2.4F).dispensed(ModDispenseBehaviours.KNIFE));
+    public static final RegistryEntry<Item> PACKAGE = RegistryEntry.item(Utils.id("package"), PackageItem::new, () -> new Item.Properties().stacksTo(1).dispensed(ModDispenseBehaviours.PACKAGE));
     public static final RegistryEntry<Item> WRENCH = RegistryEntry.item(Utils.id("wrench"), WrenchItem::new, () -> new Item.Properties().stacksTo(1));
     public static final RegistryEntry<Item> BREAD_SLICE = RegistryEntry.item(Utils.id("bread_slice"), Item::new, () -> new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.2F).build()));
     public static final RegistryEntry<Item> TOAST = RegistryEntry.item(Utils.id("toast"), Item::new, () -> new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.3F).build()));

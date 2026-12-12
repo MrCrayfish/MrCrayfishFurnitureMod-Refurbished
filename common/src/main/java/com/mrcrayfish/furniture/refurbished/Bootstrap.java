@@ -28,6 +28,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -46,7 +47,6 @@ public class Bootstrap
 
     public static void init()
     {
-        registerDispenserBehaviours();
         registerCauldronBehaviours();
         registerFrameworkEvents();
 
@@ -79,61 +79,6 @@ public class Bootstrap
         });
     }
 
-    private static void registerDispenserBehaviours()
-    {
-        // Allows a spatula in a dispenser to flip items on the grill
-        DispenserBlock.registerBehavior(ModItems.SPATULA::get, (source, stack) -> {
-            Direction direction = source.state().getValue(DispenserBlock.FACING);
-
-            // Handle interaction with grill
-            BlockPos pos = source.pos().relative(direction).below();
-            if(source.level().getBlockEntity(pos) instanceof GrillBlockEntity grill) {
-                if(grill.flipItems()) {
-                    FryingPanBlock.playSpatulaScoopSound(source.level(), pos.above(), 0);
-                    Network.getPlay().sendToTrackingBlockEntity(() -> grill, new MessageToolAnimation(MessageToolAnimation.Tool.SPATULA, source.pos(), direction));
-                    return stack;
-                }
-            }
-
-            // Handle interaction with frying pan
-            pos = source.pos().relative(direction);
-            if(source.level().getBlockEntity(pos) instanceof FryingPanBlockEntity fryingPan) {
-                if(fryingPan.isFlippingNeeded()) {
-                    fryingPan.flipItem();
-                    FryingPanBlock.playSpatulaScoopSound(source.level(), pos, 0.1875);
-                    Network.getPlay().sendToTrackingBlockEntity(() -> fryingPan, new MessageToolAnimation(MessageToolAnimation.Tool.SPATULA, source.pos(), direction));
-                    return stack;
-                }
-            }
-            return stack;
-        });
-
-        // Allows a knife in a dispenser to slice items on the cutting board
-        DispenserBlock.registerBehavior(ModItems.KNIFE::get, (source, stack) -> {
-            Direction direction = source.state().getValue(DispenserBlock.FACING);
-            BlockPos pos = source.pos().relative(direction);
-            if(source.level().getBlockEntity(pos) instanceof CuttingBoardBlockEntity cuttingBoard) {
-                if(cuttingBoard.sliceItem(source.level(), false)) {
-                    stack.hurtAndBreak(1, source.level(), null, item -> {
-                        stack.setCount(0);
-                    });
-                    Network.getPlay().sendToTrackingBlockEntity(() -> cuttingBoard, new MessageToolAnimation(MessageToolAnimation.Tool.KNIFE, source.pos(), direction));
-                }
-            }
-            return stack;
-        });
-
-        // Spawns the items contained in a package into the level
-        DispenserBlock.registerBehavior(ModItems.PACKAGE::get, (source, stack) -> {
-            Direction direction = source.state().getValue(DispenserBlock.FACING);
-            Vec3 pos = Vec3.atCenterOf(source.pos().relative(direction));
-            PackageItem.getPackagedItems(stack).nonEmptyItemCopyStream().forEach(s -> {
-                Containers.dropItemStack(source.level(), pos.x, pos.y, pos.z, s);
-            });
-            return ItemStack.EMPTY;
-        });
-    }
-
     private static void registerCauldronBehaviours()
     {
         // Adds the ability to remove the art from door mats by interacting with a water cauldron
@@ -151,7 +96,7 @@ public class Bootstrap
                         } else if (player.addItem(copy)) {
                             player.inventoryMenu.sendAllDataToRemote();
                         } else {
-                            player.drop(copy, false);
+                            player.drop(copy, false, Prediction.SERVER_ONLY);
                         }
                         LayeredCauldronBlock.lowerFillLevel(state, level, pos);
                     }

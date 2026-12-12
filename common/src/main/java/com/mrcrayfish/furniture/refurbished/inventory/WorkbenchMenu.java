@@ -74,7 +74,7 @@ public class WorkbenchMenu extends SimpleContainerMenu implements IElectricityMe
         this.selectedRecipe = workbench.selectedRecipeDataSlot();
         this.searchNeighbours = workbench.searchNeighboursDataSlot();
         this.recipes = this.setupRecipes(this.level);
-        this.addContainerSlots(8, 18, 2, 6, 0);
+        this.addContainerSlots(8, 18, 2, 6, 0, Slot.Section.CONTAINER);
         this.resultSlot = this.addSlot(new WorkbenchResultSlot(this.result, 0, 188, 21));
         this.addPlayerInventorySlots(28, 147, playerInventory);
         this.addDataSlot(this.selectedRecipe);
@@ -305,7 +305,7 @@ public class WorkbenchMenu extends SimpleContainerMenu implements IElectricityMe
     {
         public WorkbenchResultSlot(Container container, int slot, int x, int y)
         {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Section.RESULT);
         }
 
         @Override

@@ -119,10 +119,10 @@ public class GrillBlockEntityRenderer implements BlockEntityRenderer<GrillBlockE
             stack.pushPose();
             stack.translate(0, flipProgress * flipHeight, 0);
             stack.translate(0.3 + 0.4 * (quadrant % 2), 1.0, 0.3 + 0.4 * (quadrant / 2));
-            stack.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-            stack.mulPose(Axis.ZP.rotation(Mth.HALF_PI * itemState.itemRotation));
-            stack.mulPose(Axis.XP.rotation(Mth.PI * -3 * time));
-            stack.mulPose(Axis.XP.rotation(!itemState.animationPlaying && itemState.itemFlipped ? Mth.PI : 0));
+            stack.rotate(Axis.XP.rotation(Mth.HALF_PI));
+            stack.rotate(Axis.ZP.rotation(Mth.HALF_PI * itemState.itemRotation));
+            stack.rotate(Axis.XP.rotation(Mth.PI * -3 * time));
+            stack.rotate(Axis.XP.rotation(!itemState.animationPlaying && itemState.itemFlipped ? Mth.PI : 0));
             stack.scale(0.375F, 0.375F, 0.375F);
             itemState.item.submit(stack, collector, light, OverlayTexture.NO_OVERLAY, 0);
             stack.popPose();
@@ -133,10 +133,10 @@ public class GrillBlockEntityRenderer implements BlockEntityRenderer<GrillBlockE
     {
         stack.pushPose();
         stack.translate(0.3 + 0.2 * (index % 3), 0.85, 0.3 + 0.2 * (index / 3));
-        stack.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-        stack.mulPose(Axis.YP.rotationDegrees(10F));
-        stack.mulPose(Axis.ZP.rotationDegrees(10F));
-        stack.mulPose(Axis.XP.rotationDegrees(5F));
+        stack.rotate(Axis.XP.rotation(Mth.HALF_PI));
+        stack.rotate(Axis.YP.rotationDegrees(10F));
+        stack.rotate(Axis.ZP.rotationDegrees(10F));
+        stack.rotate(Axis.XP.rotationDegrees(5F));
         stack.scale(0.375F, 0.375F, 0.375F);
         itemState.submit(stack, collector, light, OverlayTexture.NO_OVERLAY, 0);
         stack.popPose();

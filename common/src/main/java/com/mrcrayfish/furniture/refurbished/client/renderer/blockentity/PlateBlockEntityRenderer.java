@@ -56,7 +56,7 @@ public class PlateBlockEntityRenderer implements BlockEntityRenderer<PlateBlockE
         {
             poseStack.pushPose();
             poseStack.translate(0.5, 0.03125 + 0.015625, 0.5);
-            poseStack.mulPose(renderState.direction.getRotation());
+            poseStack.rotate(renderState.direction.getRotation());
             poseStack.scale(0.499F, 0.499F, 0.499F);
             renderState.item.submit(poseStack, collector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();

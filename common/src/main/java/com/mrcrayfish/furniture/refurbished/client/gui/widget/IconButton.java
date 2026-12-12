@@ -3,8 +3,8 @@ package com.mrcrayfish.furniture.refurbished.client.gui.widget;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -39,7 +39,7 @@ public class IconButton extends Button
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks)
+    public void extractContents(GuiGraphicsExtractor graphics)
     {
         this.extractDefaultSprite(graphics);
         Minecraft minecraft = Minecraft.getInstance();
@@ -47,7 +47,7 @@ public class IconButton extends Button
         int iconX = this.getX() + (this.width - contentWidth) / 2;
         int iconY = this.getY() + (this.height - 10) / 2;
         int brightness = ARGB.scaleRGB(0xFFFFFFFF, this.active ? 1.0F : 0.5F);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_TEXTURES, iconX, iconY, this.u, this.v, 10, 10, 64, 64, brightness);
+        graphics.blit(GuiPipeline.TEXTURED, ICON_TEXTURES, iconX, iconY, this.u, this.v, 10, 10, 64, 64, brightness);
         int textColor = (this.active ? 16777215 : 10526880) | 0xFF000000;
         //TODO fix
         //renderScrollingString(graphics, minecraft.font, this.label, iconX + 14, this.getY(), iconX + contentWidth, this.getY() + this.getHeight(), textColor);

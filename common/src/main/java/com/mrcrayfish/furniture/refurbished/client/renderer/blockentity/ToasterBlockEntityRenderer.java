@@ -74,8 +74,8 @@ public class ToasterBlockEntityRenderer implements BlockEntityRenderer<ToasterBl
             Vec3i normal = renderState.direction.getUnitVec3i();
             poseStack.pushPose();
             poseStack.translate(0.095 * normal.getX() * offset, 0, 0.095 * normal.getZ() * offset);
-            poseStack.mulPose(renderState.direction.getRotation());
-            poseStack.mulPose(Axis.XN.rotation(Mth.HALF_PI));
+            poseStack.rotate(renderState.direction.getRotation());
+            poseStack.rotate(Axis.XN.rotation(Mth.HALF_PI));
             poseStack.scale(0.5F, 0.5F, 0.5F);
             itemState.submit(poseStack, collector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();

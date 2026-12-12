@@ -14,7 +14,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.types.IRecipeHolderType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -55,7 +55,7 @@ public class OvenBakingCategory extends FurnitureRecipeCategory<OvenBakingRecipe
     {
         super.draw(holder, view, extractor, mouseX, mouseY);
         int offset = (int) (Util.getMillis() / 100) % 3;
-        extractor.blit(RenderPipelines.GUI_TEXTURED, Plugin.TEXTURES_2, 5, 10, 120, offset * 40, 40, 40, 40, 40, 256, 256);
+        extractor.blit(GuiPipeline.TEXTURED, Plugin.TEXTURES_2, 5, 10, 120, offset * 40, 40, 40, 40, 40, 256, 256);
         this.arrow.draw(extractor, 57, 23);
         this.drawSeconds(extractor, 14, 53, holder.value().getTime());
     }

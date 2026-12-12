@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 import java.lang.ref.WeakReference;
@@ -96,7 +95,7 @@ public class AudioWorldSound extends AbstractTickableSoundInstance
                 this.stop();
                 return;
             }
-            this.volume = 1.0F - (float) Mth.clamp(distanceSquared / audio.getAudioRadiusSqr(), 0.0, 1.0);
+            this.volume = 1.0F - (float) Math.clamp(distanceSquared / audio.getAudioRadiusSqr(), 0.0, 1.0);
             this.volume *= audio.getAudioVolume();
         }
         else

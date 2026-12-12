@@ -4,19 +4,20 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mrcrayfish.furniture.refurbished.client.FabricRenderType;
 import com.mrcrayfish.furniture.refurbished.client.FluidSprites;
+import com.mrcrayfish.furniture.refurbished.client.gui.screen.AbstractFreezerScreen;
+import com.mrcrayfish.furniture.refurbished.client.gui.screen.AbstractMicrowaveScreen;
+import com.mrcrayfish.furniture.refurbished.client.gui.screen.AbstractStoveScreen;
 import com.mrcrayfish.furniture.refurbished.client.screen.FabricFreezerScreen;
 import com.mrcrayfish.furniture.refurbished.client.screen.FabricMicrowaveScreen;
 import com.mrcrayfish.furniture.refurbished.client.screen.FabricStoveScreen;
-import com.mrcrayfish.furniture.refurbished.inventory.FabricFreezerMenu;
-import com.mrcrayfish.furniture.refurbished.inventory.FabricMicrowaveMenu;
-import com.mrcrayfish.furniture.refurbished.inventory.FabricStoveMenu;
+import com.mrcrayfish.furniture.refurbished.inventory.*;
 import com.mrcrayfish.furniture.refurbished.platform.services.IClientHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -84,8 +85,13 @@ public class FabricClientHelper implements IClientHelper
         return FabricRenderType.createPaletteImage(id);
     }
 
+    /*@Override
+    public <T extends AbstractContainerMenu & IElectricityMenu & IPowerSwitchMenu & IProcessingMenu & IContainerHolder, S extends AbstractFreezerScreen<T>> S createFreezerScreen(AbstractContainerMenu menu, Inventory playerInventory, Component title)
+    {
+        return new FabricMicrowaveScreen((FabricMicrowaveMenu) menu, playerInventory, title);
+    }*/
+
     @Override
-    @SuppressWarnings("rawtypes")
     public AbstractContainerScreen createFreezerScreen(AbstractContainerMenu menu, Inventory playerInventory, Component title)
     {
         return new FabricFreezerScreen((FabricFreezerMenu) menu, playerInventory, title);

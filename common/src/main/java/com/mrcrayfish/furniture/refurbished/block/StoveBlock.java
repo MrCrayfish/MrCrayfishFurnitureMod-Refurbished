@@ -2,8 +2,6 @@ package com.mrcrayfish.furniture.refurbished.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrcrayfish.furniture.refurbished.blockentity.BasicLootBlockEntity;
 import com.mrcrayfish.furniture.refurbished.blockentity.StoveBlockEntity;
 import com.mrcrayfish.furniture.refurbished.core.ModBlockEntities;
@@ -44,12 +42,6 @@ import java.util.stream.Collectors;
  */
 public class StoveBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier, WorldlyContainerHolder, DropWithName
 {
-    private static final MapCodec<StoveBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> {
-        return builder.group(MetalType.CODEC.fieldOf("metal_type").forGetter(block -> {
-            return block.type;
-        }), propertiesCodec()).apply(builder, StoveBlock::new);
-    });
-
     private final MetalType type;
 
     public StoveBlock(MetalType type, Properties properties)
@@ -62,12 +54,6 @@ public class StoveBlock extends FurnitureHorizontalEntityBlock implements BlockT
     public MetalType getMetalType()
     {
         return this.type;
-    }
-
-    @Override
-    protected MapCodec<StoveBlock> codec()
-    {
-        return CODEC;
     }
 
     @Override

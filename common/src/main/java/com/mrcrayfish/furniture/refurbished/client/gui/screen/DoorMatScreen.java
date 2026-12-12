@@ -1,5 +1,6 @@
 package com.mrcrayfish.furniture.refurbished.client.gui.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mrcrayfish.furniture.refurbished.client.gui.widget.IconButton;
 import com.mrcrayfish.furniture.refurbished.computer.client.widget.ComputerButton;
 import com.mrcrayfish.furniture.refurbished.image.ImagePresets;
@@ -10,17 +11,16 @@ import com.mrcrayfish.furniture.refurbished.network.message.MessageUpdatePaintin
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -83,12 +83,12 @@ public class DoorMatScreen extends AbstractContainerScreen<DoorMatMenu>
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {}
+    protected void extractLabels(GuiGraphicsExtractor graphics) {}
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)
+    public void extractBackground(GuiGraphicsExtractor graphics)
     {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         for(int y = 0; y < this.image.getHeight(); y++)
         {
             for(int x = 0; x < this.image.getWidth(); x++)
@@ -103,7 +103,7 @@ public class DoorMatScreen extends AbstractContainerScreen<DoorMatMenu>
 
         if(this.activeTool != null)
         {
-            this.activateTool(mouseX, mouseY, true);
+            this.activateTool(graphics.mouseX(), graphics.mouseY(), true);
         }
     }
 
@@ -129,7 +129,7 @@ public class DoorMatScreen extends AbstractContainerScreen<DoorMatMenu>
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
     {
-        if(event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT)
+        if(event.button() == InputConstants.MOUSE_BUTTON_LEFT)
         {
             if(this.activateTool(event.x(), event.y(), false))
             {
@@ -142,7 +142,7 @@ public class DoorMatScreen extends AbstractContainerScreen<DoorMatMenu>
     @Override
     public boolean mouseReleased(MouseButtonEvent event)
     {
-        if(this.activeTool != null && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT)
+        if(this.activeTool != null && event.button() == InputConstants.MOUSE_BUTTON_LEFT)
         {
             this.activeTool = null;
         }

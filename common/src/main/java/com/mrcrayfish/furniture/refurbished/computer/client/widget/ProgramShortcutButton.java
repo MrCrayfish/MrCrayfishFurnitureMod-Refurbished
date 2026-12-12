@@ -5,8 +5,8 @@ import com.mrcrayfish.furniture.refurbished.computer.client.Icon;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -33,7 +33,7 @@ public class ProgramShortcutButton extends ComputerButton
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void extractContents(GuiGraphicsExtractor extractor)
     {
         this.active = this.screen.getOrCreateWindow() == null;
 
@@ -43,7 +43,7 @@ public class ProgramShortcutButton extends ComputerButton
         extractor.fill(this.getX() + 1, this.getY() + 1, this.getX() + this.getWidth() - 1, this.getY() + this.getHeight() - 1, this.getBackgroundColour());
 
         // Draw program icon
-        extractor.blit(RenderPipelines.GUI_TEXTURED, this.icon.texture(), this.getX() + (this.width - 16) / 2, this.getY() + 4, this.icon.u(), this.icon.v(), 16, 16, 128, 128);
+        extractor.blit(GuiPipeline.TEXTURED, this.icon.texture(), this.getX() + (this.width - 16) / 2, this.getY() + 4, this.icon.u(), this.icon.v(), 16, 16, 128, 128);
 
         // Draw program name in unicode font
         extractor.pose().pushMatrix();

@@ -1,10 +1,5 @@
 package com.mrcrayfish.furniture.refurbished.client.electricity;
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -12,13 +7,19 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.resource.ResourceHandle;
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.api.pipeline.IndexType;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mrcrayfish.furniture.refurbished.Config;
 import com.mrcrayfish.furniture.refurbished.Constants;
 import com.mrcrayfish.furniture.refurbished.client.electricity.state.*;
@@ -31,12 +32,14 @@ import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -101,7 +104,7 @@ public final class ElectricityRenderer
     {
         this.setupIrisSupport();
         Window window = Minecraft.getInstance().getWindow();
-        this.electricityTarget = new TextureTarget("Refurbished Furniture Electricity Overlay", window.getWidth(), window.getHeight(), true, GpuFormat.RGBA8_UNORM);
+        this.electricityTarget = new TextureTarget("Refurbished Furniture Electricity Overlay", window.getWidth(), window.getHeight(), GpuFormat.RGBA8_UNORM, null);
     }
 
     /**
@@ -271,12 +274,23 @@ public final class ElectricityRenderer
         FramePass pass = builder.addPass(PASS_NAME);
         this.handle = pass.readsAndWrites(handle);
         pass.executes(() -> {
-            GpuTexture colorTexture = this.electricityTarget.getColorTexture();
-            GpuTexture depthTexture = this.electricityTarget.getDepthTexture();
+            GpuTextureView colorTexture = this.electricityTarget.getColorTextureView();
+            GpuTextureView depthTexture = this.electricityTarget.getDepthTextureView();
             if(colorTexture == null || depthTexture == null)
                 return;
-            RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(colorTexture, CLEAR_COLOR, depthTexture, 0);
-            ((ElectricityPhaseExecutor) preparedFrame).refurbished_furniture$executeElectricity();
+
+            // TODO 26.4 check for clear colour
+            //RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(colorTexture, CLEAR_COLOR, depthTexture, 0);
+
+            // TODO 26.4 verify that this is the correct method
+            try(RenderPass renderPass = RenderSystem.getDevice()
+                .createCommandEncoder()
+                .createRenderPass(() -> "Electricity nodes and connections", RenderPassLayouts.COLOR_DEPTH, colorTexture, depthTexture))
+            {
+                RenderSystem.bindDefaultUniforms(renderPass);
+                ((ElectricityPhaseExecutor) preparedFrame).refurbished_furniture$executeElectricity(renderPass);
+                FeatureRenderDispatcher.renderAllFeatures(renderPass, preparedFrame);
+            }
         });
     }
 
@@ -295,11 +309,12 @@ public final class ElectricityRenderer
             GpuTextureView electricityTexture = this.electricityTarget.getColorTextureView();
             if(electricityTexture != null && mainTexture != null)
             {
-                try(RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit", mainTexture, Optional.empty()))
+                // TODO 26.4 test
+                try(RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit", RenderPassLayouts.COLOR_ONLY, mainTexture))
                 {
-                    pass.setPipeline(ModRenderPipelines.ELECTRICITY_BLIT);
+                    pass.setPipeline(ModRenderPipelines.ELECTRICITY_BLIT.compiled(pass.activeSubpass()));
                     RenderSystem.bindDefaultUniforms(pass);
-                    pass.bindTexture("InSampler", electricityTexture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+                    pass.setUniform("InSampler", electricityTexture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                     pass.draw(3, 1, 0, 0); // TODO 26.2 test
                 }
             }
@@ -327,8 +342,8 @@ public final class ElectricityRenderer
         Vec3 delta = Vec3.atLowerCornerOf(state.b().subtract(state.a()));
         double yaw = Math.atan2(-delta.z, delta.x) + Math.PI;
         double pitch = Math.atan2(delta.horizontalDistance(), delta.y) + Mth.HALF_PI;
-        this.poseStack.mulPose(Axis.YP.rotation((float) yaw));
-        this.poseStack.mulPose(Axis.ZP.rotation((float) pitch));
+        this.poseStack.rotate(Axis.YP.rotation((float) yaw));
+        this.poseStack.rotate(Axis.ZP.rotation((float) pitch));
 
         float offset = (float) (Math.sin(Util.getMillis() / 500.0) + 1.0F) / 2.0F * 0.2F;
         AABB box = new AABB(0, -0.03125, -0.03125, delta.length(), 0.03125, 0.03125);
@@ -357,8 +372,8 @@ public final class ElectricityRenderer
         double yaw = Math.atan2(-delta.z, delta.x) + Math.PI;
         double pitch = Math.atan2(delta.horizontalDistance(), delta.y) + Mth.HALF_PI;
         this.poseStack.translate(state.start.x, state.start.y, state.start.z);
-        this.poseStack.mulPose(Axis.YP.rotation((float) yaw));
-        this.poseStack.mulPose(Axis.ZP.rotation((float) pitch));
+        this.poseStack.rotate(Axis.YP.rotation((float) yaw));
+        this.poseStack.rotate(Axis.ZP.rotation((float) pitch));
         drawColouredBox(this.poseStack.last(), vertexConsumer, new AABB(0, -0.03125, -0.03125, delta.length(), 0.03125, 0.03125), state.colour, 0.8F);
         drawColouredBox(this.poseStack.last(), vertexConsumer, new AABB(0, -0.03125, -0.03125, delta.length(), 0.03125, 0.03125).inflate(0.03125), state.colour, 0.6F);
 
@@ -366,7 +381,7 @@ public final class ElectricityRenderer
     }
 
     // TODO spilt into separate class
-    public void renderPowerableArea(Vec3 camera)
+    public void renderPowerableArea(Vec3 camera, @Nullable OitStage oitStage)
     {
         if(!WrenchHandler.isHoldingWrench())
             return;
@@ -386,7 +401,11 @@ public final class ElectricityRenderer
         // better as it is a vanilla pipeline that has been considered when designing the shaders, while
         // powerable area pipeline is custom and usually not compatible.
         boolean shaders = ElectricityRenderer.get().isIrisShadersEnabled();
-        RenderPipeline pipeline = shaders ? RenderPipelines.WORLD_BORDER : ModRenderPipelines.POWERABLE_AREA;
+
+        // TODO 26.4 do I still need world border
+        //RenderPipeline pipeline = shaders ? RenderPipelines.WORLD_BORDER : ModRenderPipelines.POWERABLE_AREA.compiled(oitStage);
+
+        CompiledRenderPipeline pipeline = ModRenderPipelines.POWERABLE_AREA.compiled(oitStage);
 
         // Push the shape into the vertex buffer
         int indexCount;
@@ -410,7 +429,8 @@ public final class ElectricityRenderer
             }
         }
 
-        RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        // TODO 26.4 add back
+        /*RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         RenderTarget weatherTarget = Minecraft.getInstance().levelRenderer.weatherTarget();
         GpuTextureView mainColor = mainTarget.getColorTextureView();
         GpuTextureView mainDepth = mainTarget.getDepthTextureView();
@@ -423,7 +443,7 @@ public final class ElectricityRenderer
         if(mainColor != null && mainDepth != null)
         {
             GpuBufferSlice slice = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1.0F, 1.0F, 1.0F, 0.6F * this.powerableAreaRenderState.alpha), new Vector3f(), new Matrix4f());
-            AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(this.powerableAreaRenderState.invalid ? UNPOWERABLE_AREA : POWERABLE_AREA);
+            TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(this.powerableAreaRenderState.invalid ? UNPOWERABLE_AREA : POWERABLE_AREA);
             try(RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Powerable Area", mainColor, Optional.empty(), mainDepth, OptionalDouble.empty()))
             {
                 pass.setPipeline(pipeline);
@@ -434,7 +454,7 @@ public final class ElectricityRenderer
                 pass.setVertexBuffer(0, powerableAreaBuffer.slice());
                 pass.drawIndexed(indexCount, 1, 0, 0, 0);
             }
-        }
+        }*/
 
         powerableAreaBuffer.close();
     }

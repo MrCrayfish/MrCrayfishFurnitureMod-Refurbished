@@ -188,11 +188,12 @@ public abstract class BathBlock extends FurnitureHorizontalEntityBlock implement
             if(entity.getY() < startY || entity.getY() > endY)
                 return;
 
-            if(container.getStoredFluid().isSame(Fluids.LAVA))
+            // TODO 26.4 check
+            if(container.getStoredFluid().defaultFluidState().isSourceOfType(Fluids.LAVA))
             {
                 entity.lavaHurt();
             }
-            else if(container.getStoredFluid().isSame(Fluids.WATER))
+            else if(container.getStoredFluid().defaultFluidState().isSourceOfType(Fluids.WATER))
             {
                 if(!entity.isSilent() && entity.isOnFire())
                 {

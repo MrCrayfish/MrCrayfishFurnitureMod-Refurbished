@@ -96,13 +96,14 @@ public abstract class ToiletBlock extends FurnitureHorizontalEntityBlock
     private void handleEvent(ServerLevel level, BlockPos pos, FluidContainer container)
     {
         SoundEvent event = Services.FLUID.getBucketEmptySound(Fluids.WATER);
-        if(Fluids.WATER.isSame(container.getStoredFluid()) && event != null)
+        // TODO 26.4 check
+        if(Fluids.WATER.defaultFluidState().isSourceOfType(container.getStoredFluid()) && event != null)
         {
             Vec3 center = Vec3.atCenterOf(pos);
             level.sendParticles(ParticleTypes.SPLASH, center.x, center.y, center.z, 10, 0, 0, 0, 0);
             level.playSound(null, pos, event, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
-        else if(Fluids.LAVA.isSame(container.getStoredFluid()))
+        else if(Fluids.LAVA.defaultFluidState().isSourceOfType(container.getStoredFluid()))
         {
             Vec3 center = Vec3.atCenterOf(pos);
             level.sendParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, 5, 0, 0, 0, 0);

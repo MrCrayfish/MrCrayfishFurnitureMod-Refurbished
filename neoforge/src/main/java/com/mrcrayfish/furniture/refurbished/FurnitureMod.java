@@ -60,23 +60,28 @@ public class FurnitureMod
     {
         DataGenerator generator = event.getGenerator();
         PackOutput output = generator.getPackOutput();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
-        event.addProvider(new TagsProvider<Block>(output, Registries.BLOCK, lookupProvider) {
+        CompletableFuture<HolderLookup.Provider> worldProvider = event.getWorldLookupProvider();
+
+        // TODO 26.4 reiplement but look if better way
+        /*event.addProvider(new TagsProvider<Block>(output, Registries.BLOCK, worldProvider) {
             @Override
             protected void addTags(HolderLookup.Provider provider) {
                 CommonBlockTagsProvider.addTags(this::tag);
             }
         });
-        event.addProvider(new TagsProvider<Item>(output, Registries.ITEM, lookupProvider) {
+        event.addProvider(new TagsProvider<Item>(output, Registries.ITEM, worldProvider) {
             @Override
             protected void addTags(HolderLookup.Provider provider) {
                 CommonItemTagsProvider.addTags(this::tag);
             }
-        });
-        event.addProvider(new DatapackBuiltinEntriesProvider(output, lookupProvider, RegistriesProvider.BUILDER, Set.of(Constants.MOD_ID)));
+        });*/
+
+        event.addProvider(DatapackBuiltinEntriesProvider.forWorldLayer(output, "something", worldProvider, RegistriesProvider.BUILDER, Set.of(Constants.MOD_ID)));
         event.addProvider(new FrameworkModelProvider(output, CommonBlockStatesGenerator::new, CommonItemModelsGenerator::new));
-        event.createProvider(CommonLootTableProvider::new);
-        event.createProvider(CommonRecipeProvider.Runner::new);
+
+        // TODO 26.4 reiplement
+        //event.createProvider(CommonLootTableProvider::new);
+        //event.createProvider(CommonRecipeProvider.Runner::new);
     }
 
     private void onRegisterCapabilities(RegisterCapabilitiesEvent event)
@@ -110,7 +115,7 @@ public class FurnitureMod
     private void onDatapackSync(OnDatapackSyncEvent event)
     {
         RecipeManager manager = event.getPlayerList().getServer().getRecipeManager();
-        List<RecipeHolder<WorkbenchContructingRecipe>> recipes = List.copyOf(manager.recipeMap().byType(ModRecipeTypes.WORKBENCH_CONSTRUCTING.get()));
+        List<RecipeHolder<?>> recipes = List.copyOf(manager.recipeMap().byType(ModRecipeTypes.WORKBENCH_CONSTRUCTING.get()));
         event.getRelevantPlayers().forEach(player -> {
             Network.getPlay().sendToPlayer(() -> player, new MessageWorkbench.SyncRecipes(recipes));
         });

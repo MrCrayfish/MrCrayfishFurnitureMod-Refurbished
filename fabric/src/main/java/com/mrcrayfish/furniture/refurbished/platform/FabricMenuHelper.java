@@ -1,9 +1,8 @@
 package com.mrcrayfish.furniture.refurbished.platform;
 
-import com.mrcrayfish.furniture.refurbished.core.ModMenuTypes;
 import com.mrcrayfish.furniture.refurbished.inventory.FabricFreezerMenu;
 import com.mrcrayfish.furniture.refurbished.inventory.FabricMicrowaveMenu;
-import com.mrcrayfish.furniture.refurbished.inventory.FabricStoveMenu;
+import com.mrcrayfish.furniture.refurbished.inventory.StoveMenu;
 import com.mrcrayfish.furniture.refurbished.platform.services.IMenuHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -24,19 +23,19 @@ public class FabricMenuHelper implements IMenuHelper
     @Override
     public AbstractContainerMenu createFreezerMenu(int windowId, Inventory playerInventory, Container container, ContainerData data)
     {
-        return new FabricFreezerMenu(ModMenuTypes.FREEZER.get(), windowId, playerInventory, container, data);
+        return new FabricFreezerMenu(windowId, playerInventory, container, data);
     }
 
     @Override
     public AbstractContainerMenu createStoveMenu(int windowId, Inventory playerInventory)
     {
-        return new FabricStoveMenu(windowId, playerInventory);
+        return new StoveMenu(windowId, playerInventory);
     }
 
     @Override
     public AbstractContainerMenu createStoveMenu(int windowId, Inventory playerInventory, Container container, ContainerData data)
     {
-        return new FabricStoveMenu(windowId, playerInventory, container, data);
+        return new StoveMenu(windowId, playerInventory, container, data);
     }
 
     @Override

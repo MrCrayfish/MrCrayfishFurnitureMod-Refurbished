@@ -1,5 +1,8 @@
 package com.mrcrayfish.furniture.refurbished.platform.services;
 
+import com.mrcrayfish.furniture.refurbished.inventory.FreezerMenu;
+import com.mrcrayfish.furniture.refurbished.inventory.MicrowaveMenu;
+import com.mrcrayfish.furniture.refurbished.inventory.StoveMenu;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;

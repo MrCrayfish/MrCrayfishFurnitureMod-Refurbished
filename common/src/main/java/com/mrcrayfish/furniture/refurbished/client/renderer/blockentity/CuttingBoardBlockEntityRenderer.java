@@ -67,8 +67,8 @@ public class CuttingBoardBlockEntityRenderer implements BlockEntityRenderer<Cutt
     {
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0625 + 0.015625, 0.5);
-        poseStack.mulPose(renderState.direction.getRotation());
-        poseStack.mulPose(Axis.YP.rotation(Mth.PI));
+        poseStack.rotate(renderState.direction.getRotation());
+        poseStack.rotate(Axis.YP.rotation(Mth.PI));
         poseStack.scale(0.5F, 0.5F, 0.5F);
         for(int i = 0; i < renderState.items.size(); i++)
         {
@@ -77,13 +77,13 @@ public class CuttingBoardBlockEntityRenderer implements BlockEntityRenderer<Cutt
             poseStack.pushPose();
             if(state.isDisplayAsBlock())
             {
-                poseStack.mulPose(Axis.XP.rotation(Mth.HALF_PI));
+                poseStack.rotate(Axis.XP.rotation(Mth.HALF_PI));
                 poseStack.scale(0.5F, 0.5F, 0.5F);
                 poseStack.translate(0, 0.5 - 0.0625, 0);
             }
             else
             {
-                poseStack.mulPose(Axis.ZP.rotation((float) this.random.nextGaussian() * Mth.PI * 0.025F));
+                poseStack.rotate(Axis.ZP.rotation((float) this.random.nextGaussian() * Mth.PI * 0.025F));
             }
             state.submit(poseStack, collector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();

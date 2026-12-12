@@ -48,8 +48,8 @@ public class FabricMicrowaveMenu extends SimpleContainerMenu implements IPowerSw
         this.data = data;
         this.level = playerInventory.player.level();
         this.recipeSet = this.level.recipeAccess().propertySet(ModRecipePropertySets.MICROWAVE_INPUT);
-        this.addSlot(new Slot(container, 0, 48, 35));
-        this.addSlot(new ResultSlot(container, 1, 108, 35));
+        this.addSlot(new Slot(container, 0, 48, 35, Slot.Section.INPUT));
+        this.addSlot(new ResultSlot(container, 1, 108, 35, Slot.Section.RESULT));
         this.addPlayerInventorySlots(8, 84, playerInventory);
         this.addDataSlots(data);
     }

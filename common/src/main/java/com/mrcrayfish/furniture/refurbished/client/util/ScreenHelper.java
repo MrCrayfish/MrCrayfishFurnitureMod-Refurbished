@@ -56,7 +56,8 @@ public class ScreenHelper
      */
     public static List<MutableComponent> splitText(String text, int maxWidth)
     {
-        return Minecraft.getInstance().font.getSplitter().splitLines(text, maxWidth, Style.EMPTY).stream().map(t -> Component.literal(t.getString())).collect(Collectors.toList());
+        // TODO 26.4 check new limit thingo (t.getString(256))
+        return Minecraft.getInstance().font.getSplitter().splitLines(text, maxWidth, Style.EMPTY).stream().map(t -> Component.literal(t.getString(256))).collect(Collectors.toList());
     }
 
     /**
@@ -73,6 +74,24 @@ public class ScreenHelper
      */
     public static boolean isMouseWithinBounds(double mouseX, double mouseY, int x, int y, int width, int height)
     {
+        return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
+    }
+
+    /**
+     * Tests if the given mouse position is within the given bounds as determined by the position
+     * of the bounds (x and y) and it's size (width and height).
+     *
+     * @param graphics a gui graphics extractor instance
+     * @param x        the x position of the bounds
+     * @param y        the y position of the bounds
+     * @param width    the width of the bounds
+     * @param height   the height of the bounds
+     * @return True if the mouse is within the bounds
+     */
+    public static boolean isMouseWithinBounds(GuiGraphicsExtractor graphics, int x, int y, int width, int height)
+    {
+        var mouseX = graphics.mouseX();
+        var mouseY = graphics.mouseY();
         return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
     }
 

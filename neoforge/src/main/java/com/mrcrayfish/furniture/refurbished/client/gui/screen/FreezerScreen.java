@@ -3,115 +3,67 @@ package com.mrcrayfish.furniture.refurbished.client.gui.screen;
 import com.mrcrayfish.furniture.refurbished.Components;
 import com.mrcrayfish.furniture.refurbished.client.gui.recipe.FreezerRecipeBookComponent;
 import com.mrcrayfish.furniture.refurbished.client.gui.widget.OnOffSlider;
+import com.mrcrayfish.furniture.refurbished.client.util.ScreenHelper;
 import com.mrcrayfish.furniture.refurbished.inventory.FreezerMenu;
 import com.mrcrayfish.furniture.refurbished.network.Network;
 import com.mrcrayfish.furniture.refurbished.network.message.MessageTogglePower;
+import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.ImageButton;
-import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
-import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.crafting.display.RecipeDisplay;
 
 /**
  * Author: MrCrayfish
  */
-public class FreezerScreen extends AbstractFreezerScreen<FreezerMenu> implements RecipeUpdateListener
+public class FreezerScreen extends ElectricityContainerRecipeBookScreen<FreezerMenu>
 {
-    private final FreezerRecipeBookComponent recipeBookComponent;
-    private boolean widthTooNarrow;
+    private static final Identifier TEXTURE = Utils.id("textures/gui/container/freezer.png");
+
+    protected OnOffSlider slider;
 
     public FreezerScreen(FreezerMenu menu, Inventory inventory, Component title)
     {
-        super(menu, inventory, title);
-        this.recipeBookComponent = new FreezerRecipeBookComponent(menu);
+        super(menu, inventory, title, new FreezerRecipeBookComponent(menu));
     }
 
     @Override
-    protected void initWidgets()
+    protected void init()
     {
-        this.widthTooNarrow = this.width < 379;
-        this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow);
-        this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
+        super.init();
         this.slider = this.addRenderableWidget(new OnOffSlider(this.leftPos + this.imageWidth - 22 - 6, this.topPos + 5, Components.GUI_TOGGLE_POWER, btn -> {
             Network.getPlay().sendToServer(new MessageTogglePower());
         }));
-        this.addRenderableWidget(new ImageButton(this.leftPos + 14, this.height / 2 - 49, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, (button) -> {
-            this.recipeBookComponent.toggleVisibility();
-            this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-            button.setPosition(this.leftPos + 14, this.height / 2 - 49);
-            this.slider.setPosition(this.leftPos + this.imageWidth - 22 - 6, this.topPos + 5);
-        }));
-        this.addWidget(this.recipeBookComponent);
-        this.setInitialFocus(this.recipeBookComponent);
     }
 
     @Override
-    protected void containerTick()
+    public void extractRenderState(GuiGraphicsExtractor extractor)
     {
-        super.containerTick();
-        this.recipeBookComponent.tick();
+        this.slider.setEnabled(this.menu.isEnabled());
+        super.extractRenderState(extractor);
     }
 
     @Override
-    protected void afterRender(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void extractBackground(GuiGraphicsExtractor extractor)
     {
-        this.recipeBookComponent.extractRenderState(extractor, mouseX, mouseY, partialTick);
-        this.extractTooltip(extractor, mouseX, mouseY);
-        this.recipeBookComponent.extractTooltip(extractor, mouseX, mouseY, this.hoveredSlot);
-    }
-
-    @Override
-    protected void extractSlots(GuiGraphicsExtractor extractor, int mouseX, int mouseY)
-    {
-        super.extractSlots(extractor, mouseX, mouseY);
-        this.recipeBookComponent.extractGhostRecipe(extractor, true);
-    }
-
-    @Override
-    protected boolean isHovering(int left, int top, int width, int height, double mouseX, double mouseY)
-    {
-        return (!this.widthTooNarrow || !this.recipeBookComponent.isVisible()) && super.isHovering(left, top, width, height, mouseX, mouseY);
-    }
-
-    @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
-    {
-        if(this.recipeBookComponent.mouseClicked(event, doubleClick))
+        super.extractBackground(extractor);
+        extractor.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        if(this.menu.getMaxProcessTime() > 0 && this.menu.getProcessTime() >= 0)
         {
-            this.setFocused(this.recipeBookComponent);
-            return true;
+            int width = (int) Math.ceil(25 * (this.menu.getProcessTime() / (float) this.menu.getMaxProcessTime()));
+            extractor.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + 71, this.topPos + 34, 176, 0, width, 17, 256, 256);
         }
-        return this.widthTooNarrow && this.recipeBookComponent.isVisible() || super.mouseClicked(event, doubleClick);
+        if(this.menu.getProcessTime() > 0 && this.menu.getMaxProcessTime() > 0 && ScreenHelper.isMouseWithinBounds(extractor, this.leftPos + 71, this.topPos + 34, 25, 17))
+        {
+            extractor.setTooltipForNextFrame(Utils.translation("gui", "progress", this.menu.getProcessTime(), Components.GUI_SLASH, this.menu.getMaxProcessTime()), extractor.mouseX(), extractor.mouseY());
+        }
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top)
+    protected ScreenPosition getRecipeBookButtonPosition()
     {
-        boolean outside = mouseX < left || mouseY < top || mouseX >= left + this.imageWidth || mouseY >= top + this.imageHeight;
-        return this.recipeBookComponent.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos, this.imageWidth, this.imageHeight) && outside;
-    }
-
-    @Override
-    protected void slotClicked(Slot slot, int mouseX, int mouseY, ContainerInput input)
-    {
-        super.slotClicked(slot, mouseX, mouseY, input);
-        this.recipeBookComponent.slotClicked(slot);
-    }
-
-    @Override
-    public void recipesUpdated()
-    {
-        this.recipeBookComponent.recipesUpdated();
-    }
-
-    @Override
-    public void fillGhostRecipe(RecipeDisplay display)
-    {
-        this.recipeBookComponent.fillGhostRecipe(display);
+        return new ScreenPosition(this.leftPos + 14, this.height / 2 - 49);
     }
 }

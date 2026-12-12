@@ -1,5 +1,6 @@
 package com.mrcrayfish.furniture.refurbished.computer.client.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mrcrayfish.furniture.refurbished.client.gui.ICustomSelectionList;
 import com.mrcrayfish.furniture.refurbished.client.util.ScreenHelper;
 import net.minecraft.client.Minecraft;
@@ -7,7 +8,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Author: MrCrayfish
@@ -118,7 +118,7 @@ public class ComputerSelectionList<E extends ObjectSelectionList.Entry<E>> exten
     {
         int scrollAreaHeight = this.getScrollAreaHeight();
         int scrollBarHeight = (int) (Mth.square(scrollAreaHeight) / (float) this.contentHeight());
-        return Mth.clamp(scrollBarHeight, 32, scrollAreaHeight);
+        return Math.clamp(scrollBarHeight, 32, scrollAreaHeight);
     }
 
     public int getScrollAreaHeight()
@@ -145,7 +145,7 @@ public class ComputerSelectionList<E extends ObjectSelectionList.Entry<E>> exten
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void extractWidgetRenderState(GuiGraphicsExtractor extractor)
     {
         // Draw outlines and background
         extractor.fill(this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + this.getHeight(), this.outlineColour);
@@ -153,7 +153,7 @@ public class ComputerSelectionList<E extends ObjectSelectionList.Entry<E>> exten
 
         // Draw items
         extractor.enableScissor(this.getRowLeft() - 1, this.getY() + 1, this.getRowRight() + 1, this.getY() + this.getHeight() - 1);
-        this.extractListItems(extractor, mouseX, mouseY, partialTick);
+        this.extractListItems(extractor);
         extractor.disableScissor();
 
         // Only draw scroll bar if enough items
@@ -168,13 +168,13 @@ public class ComputerSelectionList<E extends ObjectSelectionList.Entry<E>> exten
             int scrollBarEnd = scrollBarStart + this.scrollBarWidth;
             int scrollBarHeight = this.getScrollbarHeight();
             int scrollBarTop = (int) (this.getScrollAreaTop() + (this.getScrollAreaHeight() - this.getScrollbarHeight()) * (this.scrollAmount() / maxScroll));
-            int scrollBarColour = ScreenHelper.isMouseWithinBounds(mouseX, mouseY, scrollBarStart, scrollBarTop, this.scrollBarWidth, scrollBarHeight) ? this.scrollBarHighlightColour : this.scrollBarColour;
+            int scrollBarColour = ScreenHelper.isMouseWithinBounds(extractor.mouseX(), extractor.mouseY(), scrollBarStart, scrollBarTop, this.scrollBarWidth, scrollBarHeight) ? this.scrollBarHighlightColour : this.scrollBarColour;
             extractor.fill(scrollBarStart, scrollBarTop, scrollBarEnd, scrollBarTop + scrollBarHeight, scrollBarColour);
         }
     }
 
     @Override
-    protected void extractListItems(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    protected void extractListItems(GuiGraphicsExtractor extractor)
     {
         int rowHeight = this.defaultEntryHeight;
         int rowCount = this.getItemCount();
@@ -189,7 +189,7 @@ public class ComputerSelectionList<E extends ObjectSelectionList.Entry<E>> exten
             E entry = this.children().get(i);
             if(entry.getY() <= this.getY() + this.getHeight())
             {
-                this.extractItem(extractor, mouseX, mouseY, partialTick, this.children().get(i));
+                this.extractItem(extractor, this.children().get(i));
                 continue;
             }
             // Break if the item is below the content area. Also stops drawing subsequent items.
@@ -206,7 +206,7 @@ public class ComputerSelectionList<E extends ObjectSelectionList.Entry<E>> exten
     @Override
     public boolean updateScrolling(MouseButtonEvent event)
     {
-        this.scrolling = event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT
+        this.scrolling = event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && ScreenHelper.isMouseWithinBounds(event.x(), event.y(), this.scrollBarX(), this.getScrollAreaTop(), 6, this.getScrollAreaHeight());
         return super.updateScrolling(event);
     }
@@ -214,7 +214,7 @@ public class ComputerSelectionList<E extends ObjectSelectionList.Entry<E>> exten
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY)
     {
-        if(event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT)
+        if(event.button() == InputConstants.MOUSE_BUTTON_LEFT)
         {
             if(this.getFocused() != null && this.isDragging() && this.getFocused().mouseDragged(event, dragX, dragY))
             {

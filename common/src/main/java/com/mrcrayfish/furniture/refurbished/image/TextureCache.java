@@ -5,9 +5,10 @@ import com.mrcrayfish.furniture.refurbished.blockentity.IPaintable;
 import com.mrcrayfish.furniture.refurbished.platform.ClientServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
@@ -88,7 +89,7 @@ public class TextureCache
 
     /**
      * Gets the RenderType used for drawing the provided paintable to a buffer. The render
-     * type automatically has the texture applied, just simply call {@link net.minecraft.client.renderer.MultiBufferSource#getBuffer(RenderType)}
+     * type automatically has the texture applied, just simply call MISSING
      * to get the vertex consumer. This method will also register the paintable
      * if it doesn't exist in the texture cache. If the paintable doesn't have an
      * image, this method will simply return null.
@@ -114,7 +115,7 @@ public class TextureCache
      * @param id the id of the entry
      * @return the abstract texture of the cached entry or missing texture if not found
      */
-    public AbstractTexture getTexture(Identifier id)
+    public TextureHandle getTexture(Identifier id)
     {
         Entry entry = this.entries.get(id);
         if(entry != null && !entry.isExpired())
@@ -128,7 +129,7 @@ public class TextureCache
     private static class Entry
     {
         private final Identifier id;
-        private final DynamicTexture texture;
+        private final TextureResources texture;
         private final RenderType renderType;
         private long lastDrawTime;
         private boolean expired;
@@ -136,8 +137,8 @@ public class TextureCache
         public Entry(PaletteImage image)
         {
             this.id = image.getId();
-            this.texture = new DynamicTexture(() -> "PaletteImage " + this.id, convertToNativeImage(image));
-            Minecraft.getInstance().getTextureManager().register(image.getId(), this.texture);
+            this.texture = TextureResources.from2dImage(() -> "PaletteImage " + this.id, convertToNativeImage(image));
+            Minecraft.getInstance().getTextureManager().registerProvider(image.getId(), new ExternalTextureProvider(this.texture));
             this.lastDrawTime = Util.getMillis();
             this.renderType = ClientServices.PLATFORM.createPaletteImageRenderType(this.id);
         }
@@ -186,7 +187,7 @@ public class TextureCache
 
     /**
      * Converts a PaletteImage into a NativeImage. This allows it to be loaded into a
-     * {@link DynamicTexture} for custom rendering.
+     * {@link ExternalTextureProvider} for custom rendering.
      *
      * @param image the palette image to convert
      * @return a native image of the palette image

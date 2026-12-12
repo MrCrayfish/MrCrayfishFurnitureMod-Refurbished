@@ -2,7 +2,6 @@ package com.mrcrayfish.furniture.refurbished.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.serialization.MapCodec;
 import com.mrcrayfish.framework.api.FrameworkAPI;
 import com.mrcrayfish.furniture.refurbished.blockentity.ComputerBlockEntity;
 import com.mrcrayfish.furniture.refurbished.data.tag.BlockTagSupplier;
@@ -33,20 +32,12 @@ import java.util.stream.Collectors;
  */
 public class ComputerBlock extends FurnitureHorizontalEntityBlock implements BlockTagSupplier
 {
-    private static final MapCodec<ComputerBlock> CODEC = simpleCodec(ComputerBlock::new);
-
     // TODO if player in chair, make arms reach the keyboard when using computer. use synced data key
 
     public ComputerBlock(Properties properties)
     {
         super(properties);
         this.registerDefaultState(this.getStateDefinition().any().setValue(DIRECTION, Direction.NORTH).setValue(POWERED, false));
-    }
-
-    @Override
-    protected MapCodec<ComputerBlock> codec()
-    {
-        return CODEC;
     }
 
     @Override

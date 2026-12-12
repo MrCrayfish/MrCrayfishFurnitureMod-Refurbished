@@ -34,20 +34,20 @@ public class FabricFreezerMenu extends SimpleContainerMenu implements IPowerSwit
 
     public FabricFreezerMenu(int windowId, Inventory playerInventory)
     {
-        this(ModMenuTypes.FREEZER.get(), windowId, playerInventory, new SimpleContainer(2), new SimpleContainerData(4));
+        this(windowId, playerInventory, new SimpleContainer(2), new SimpleContainerData(4));
     }
 
-    public FabricFreezerMenu(MenuType<?> type, int windowId, Inventory playerInventory, Container container, ContainerData data)
+    public FabricFreezerMenu(int windowId, Inventory playerInventory, Container container, ContainerData data)
     {
-        super(type, windowId, container);
+        super(ModMenuTypes.FREEZER.get(), windowId, container);
         checkContainerSize(container, 2);
         checkContainerDataCount(data, 4);
         container.startOpen(playerInventory.player);
         this.data = data;
         this.level = playerInventory.player.level();
         this.recipeSet = this.level.recipeAccess().propertySet(ModRecipePropertySets.FREEZER_INPUT);
-        this.addSlot(new Slot(container, 0, 48, 35));
-        this.addSlot(new ResultSlot(container, 1, 108, 35));
+        this.addSlot(new Slot(container, 0, 48, 35, Slot.Section.INPUT));
+        this.addSlot(new ResultSlot(container, 1, 108, 35, Slot.Section.RESULT));
         this.addPlayerInventorySlots(8, 84, playerInventory);
         this.addDataSlots(data);
     }

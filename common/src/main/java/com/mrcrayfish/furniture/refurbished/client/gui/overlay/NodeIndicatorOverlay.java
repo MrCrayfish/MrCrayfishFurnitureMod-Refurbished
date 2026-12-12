@@ -8,10 +8,9 @@ import com.mrcrayfish.furniture.refurbished.electricity.Connection;
 import com.mrcrayfish.furniture.refurbished.electricity.IElectricityNode;
 import com.mrcrayfish.furniture.refurbished.electricity.LinkManager;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
@@ -23,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 public class NodeIndicatorOverlay implements IHudOverlay
 {
     @Override
-    public void draw(GuiGraphicsExtractor extractor, DeltaTracker deltaTracker)
+    public void draw(GuiGraphicsExtractor extractor)
     {
         Minecraft mc = Minecraft.getInstance();
         if(mc.level == null || mc.hitResult == null)
@@ -131,7 +130,7 @@ public class NodeIndicatorOverlay implements IHudOverlay
         extractor.fill(contentStart + contentWidth - 1, contentTop + 1, contentStart + contentWidth, contentTop + contentHeight - 1, 0x77000000);
 
         // Draw icon
-        extractor.blit(RenderPipelines.GUI_TEXTURED, IconButton.ICON_TEXTURES, contentStart + padding, contentTop + padding, iconU, iconV, iconSize, iconSize, 64, 64);
+        extractor.blit(GuiPipeline.TEXTURED, IconButton.ICON_TEXTURES, contentStart + padding, contentTop + padding, iconU, iconV, iconSize, iconSize, 64, 64);
 
         // Draw message
         extractor.text(mc.font, label, contentStart + padding + iconSize + padding, contentTop + padding + 1, 0xFFFFFFFF);

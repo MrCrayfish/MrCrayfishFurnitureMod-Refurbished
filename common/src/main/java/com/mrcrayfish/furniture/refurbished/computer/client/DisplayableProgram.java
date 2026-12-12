@@ -55,18 +55,18 @@ public abstract class DisplayableProgram<T extends Program>
         }
     }
 
-    public void render(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void render(GuiGraphicsExtractor extractor)
     {
         if(this.scene != null)
         {
             // Render scene
             extractor.pose().pushMatrix();
             extractor.pose().translate(this.contentStart, this.contentTop);
-            this.scene.render(extractor, mouseX, mouseY, partialTick);
+            this.scene.render(extractor);
             extractor.pose().popMatrix();
 
             // Render widgets
-            this.scene.getRenderables().forEach(widget -> widget.extractRenderState(extractor, mouseX, mouseY, partialTick));
+            this.scene.getRenderables().forEach(widget -> widget.extractRenderState(extractor));
         }
     }
 

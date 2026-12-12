@@ -14,8 +14,7 @@ import com.mrcrayfish.furniture.refurbished.client.particle.SteamParticle;
 import com.mrcrayfish.furniture.refurbished.client.particle.SuperBounceParticle;
 import com.mrcrayfish.furniture.refurbished.client.particle.TapWaterParticle;
 import com.mrcrayfish.furniture.refurbished.client.registration.*;
-import com.mrcrayfish.furniture.refurbished.client.renderer.blockentity.*;
-import com.mrcrayfish.furniture.refurbished.client.renderer.entity.SeatRenderer;
+import com.mrcrayfish.furniture.refurbished.client.renderer.blockentity.CeilingFanBlockEntityRenderer;
 import com.mrcrayfish.furniture.refurbished.computer.Display;
 import com.mrcrayfish.furniture.refurbished.computer.app.CoinMiner;
 import com.mrcrayfish.furniture.refurbished.computer.app.HomeControl;
@@ -91,51 +90,6 @@ public class ClientBootstrap
         Display.get().bind(CoinMiner.class, CoinMinerGraphics::new);
     }
 
-    @SuppressWarnings("unchecked")
-    public static void registerScreens(ScreenRegister register)
-    {
-        register.apply(ModMenuTypes.FREEZER.get(), ClientServices.PLATFORM::createFreezerScreen);
-        register.apply(ModMenuTypes.MICROWAVE.get(), ClientServices.PLATFORM::createMicrowaveScreen);
-        register.apply(ModMenuTypes.STOVE.get(), ClientServices.PLATFORM::createStoveScreen);
-        register.apply(ModMenuTypes.POST_BOX.get(), PostBoxScreen::new);
-        register.apply(ModMenuTypes.ELECTRICITY_GENERATOR.get(), ElectricityGeneratorScreen::new);
-        register.apply(ModMenuTypes.RECYCLE_BIN.get(), RecyclingBinScreen::new);
-        register.apply(ModMenuTypes.COMPUTER.get(), ComputerScreen::new);
-        register.apply(ModMenuTypes.DOOR_MAT.get(), DoorMatScreen::new);
-        register.apply(ModMenuTypes.WORKBENCH.get(), WorkbenchScreen::new);
-    }
-
-    public static void registerBlockEntityRenderers(BlockEntityRendererRegister register)
-    {
-        register.apply(ModBlockEntities.KITCHEN_SINK.get(), KitchenSinkBlockEntityRenderer::new);
-        register.apply(ModBlockEntities.GRILL.get(), GrillBlockEntityRenderer::new);
-        register.apply(ModBlockEntities.TOASTER.get(), ToasterBlockEntityRenderer::new);
-        register.apply(ModBlockEntities.CUTTING_BOARD.get(), CuttingBoardBlockEntityRenderer::new);
-        register.apply(ModBlockEntities.FRYING_PAN.get(), FryingPanBlockEntityRenderer::new);
-        register.apply(ModBlockEntities.STORAGE_JAR.get(), StorageJarRenderer::new);
-        register.apply(ModBlockEntities.CEILING_FAN.get(), CeilingFanBlockEntityRenderer::new);
-        register.apply(ModBlockEntities.PLATE.get(), PlateBlockEntityRenderer::new);
-        register.apply(ModBlockEntities.BASIN.get(), BasinBlockEntityRenderer::new);
-        register.apply(ModBlockEntities.TOILET.get(), ToiletBlockEntityRenderer::new);
-        register.apply(ModBlockEntities.BATH.get(), BathBlockEntityRenderer::new);
-        register.apply(ModBlockEntities.TELEVISION.get(), TelevisionBlockEntityRenderer::new);
-        register.apply(ModBlockEntities.COMPUTER.get(), ComputerBlockEntityRenderer::new);
-        register.apply(ModBlockEntities.DOOR_MAT.get(), DoorMatBlockEntityRenderer::new);
-    }
-
-    public static void registerEntityRenderers(EntityRendererRegister register)
-    {
-        register.apply(ModEntities.SEAT.get(), SeatRenderer::new);
-    }
-
-    public static void registerParticleProviders(ParticleProviderRegister register)
-    {
-        register.apply(ModParticleTypes.BOUNCE.get(), BounceParticle.Provider::new);
-        register.apply(ModParticleTypes.SUPER_BOUNCE.get(), SuperBounceParticle.Provider::new);
-        register.apply(ModParticleTypes.STEAM.get(), SteamParticle.Provider::new);
-        register.apply(ModParticleTypes.TAP_WATER.get(), TapWaterParticle.Provider::new);
-    }
-
     public static void registerBlockTintSources(BlockTintSourceRegister register)
     {
         register.apply(List.of(BlockTintSources.foliage()), ModBlocks.HEDGE_OAK.get(), ModBlocks.HEDGE_JUNGLE.get(), ModBlocks.HEDGE_ACACIA.get(), ModBlocks.HEDGE_DARK_OAK.get());
@@ -153,32 +107,17 @@ public class ClientBootstrap
 
     public static void registerRecipeBookCategories(RecipeCategoryRegister register)
     {
-        registerIntoRecipeBook(register, ModRecipeTypes.FREEZER_SOLIDIFYING.get(), ModRecipeBookTypes.FREEZER.get(),
-            //ModRecipeBookCategories.FREEZER_SEARCH.get(),
-            ModRecipeBookCategories.FREEZER_BLOCKS.get(),
-            ModRecipeBookCategories.FREEZER_ITEMS.get(),
-            ModRecipeBookCategories.FREEZER_FOOD.get(),
-            ModRecipeBookCategories.FREEZER_MISC.get()
-        );
-        registerIntoRecipeBook(register, ModRecipeTypes.MICROWAVE_HEATING.get(), ModRecipeBookTypes.MICROWAVE.get(),
-            //ModRecipeBookCategories.MICROWAVE_SEARCH.get(),
-            ModRecipeBookCategories.MICROWAVE_BLOCKS.get(),
-            ModRecipeBookCategories.MICROWAVE_ITEMS.get(),
-            ModRecipeBookCategories.MICROWAVE_FOOD.get(),
-            ModRecipeBookCategories.MICROWAVE_MISC.get()
-        );
-        registerIntoRecipeBook(register, ModRecipeTypes.OVEN_BAKING.get(), ModRecipeBookTypes.OVEN.get(),
-            //ModRecipeBookCategories.OVEN_SEARCH.get(),
-            ModRecipeBookCategories.OVEN_BLOCKS.get(),
-            ModRecipeBookCategories.OVEN_ITEMS.get(),
-            ModRecipeBookCategories.OVEN_FOOD.get(),
-            ModRecipeBookCategories.OVEN_MISC.get()
-        );
+        register.registerSearchCategory(ModSearchRecipeBookCategories.FREEZER);
+        register.registerSearchCategory(ModSearchRecipeBookCategories.MICROWAVE);
+        register.registerSearchCategory(ModSearchRecipeBookCategories.OVEN);
+        register.registerSearchCategory(ModSearchRecipeBookCategories.TOASTER);
+        register.registerSearchCategory(ModSearchRecipeBookCategories.GRILL);
+        register.registerSearchCategory(ModSearchRecipeBookCategories.CUTTING_BOARD);
     }
 
     private static void registerIntoRecipeBook(RecipeCategoryRegister register, RecipeType<?> recipeType, RecipeBookType bookType, RecipeBookCategory... categories)
     {
-        Preconditions.checkArgument(categories.length == 5, "Invalid categories. There must be exactly five.");
+        /*Preconditions.checkArgument(categories.length == 5, "Invalid categories. There must be exactly five.");
         register.applyCategory(bookType, categories);
         register.applyAggregate(categories[0], categories[1], categories[2], categories[3], categories[4]);
         register.applyFinder(recipeType, recipe -> {
@@ -191,6 +130,6 @@ public class ClientBootstrap
                 };
             }
             return categories[4];
-        });
+        });*/
     }
 }

@@ -12,7 +12,7 @@ import com.mrcrayfish.furniture.refurbished.util.BlockEntityHelper;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -214,7 +214,7 @@ public class RecycleBinBlockEntity extends ElectricityModuleLootBlockEntity impl
 
     private int getCurrentExperiencePoints()
     {
-        return (int) Mth.clamp(this.recycled * Config.SERVER.recycleBin.experiencePerItem.get(), 0, this.getMaxExperience());
+        return (int) Math.clamp(this.recycled * Config.SERVER.recycleBin.experiencePerItem.get(), 0, this.getMaxExperience());
     }
 
     private boolean isMaxExperience()
@@ -295,7 +295,7 @@ public class RecycleBinBlockEntity extends ElectricityModuleLootBlockEntity impl
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider)
+    public CompoundTag getUpdateTag(HolderGetter.Provider provider)
     {
         try(ProblemReporter.ScopedCollector collector = new ProblemReporter.ScopedCollector(this.problemPath(), Constants.LOG))
         {

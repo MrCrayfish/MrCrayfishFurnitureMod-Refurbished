@@ -19,7 +19,7 @@ public abstract class Scene implements IWidgetGroup
 
     public abstract void updateWidgets(int contentStart, int contentTop);
 
-    public abstract void render(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick);
+    public abstract void render(GuiGraphicsExtractor extractor);
 
     public void tick() {}
 

@@ -1,27 +1,21 @@
 package com.mrcrayfish.furniture.refurbished.client;
 
+import com.mrcrayfish.framework.api.registry.RegistryContainer;
 import com.mrcrayfish.furniture.refurbished.Constants;
-import com.mrcrayfish.furniture.refurbished.client.registration.ParticleProviderRegister;
-import com.mrcrayfish.furniture.refurbished.client.registration.ScreenRegister;
-import com.mrcrayfish.furniture.refurbished.client.electricity.ElectricityRenderer;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.MenuAccess;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.MenuType;
+import com.mrcrayfish.furniture.refurbished.data.CommonRecipeProvider;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.*;
-import org.apache.commons.lang3.function.TriFunction;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterRecipeBookSearchCategoriesEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 
 /**
  * Author: MrCrayfish
  */
+@RegistryContainer(clientOnly = true)
 @EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.CLIENT)
 public class ClientFurnitureMod
 {
@@ -29,37 +23,6 @@ public class ClientFurnitureMod
     private static void onClientSetup(FMLClientSetupEvent event)
     {
         event.enqueueWork(ClientBootstrap::init);
-    }
-
-    @SubscribeEvent
-    private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event)
-    {
-        ClientBootstrap.registerBlockEntityRenderers(event::registerBlockEntityRenderer);
-        ClientBootstrap.registerEntityRenderers(event::registerEntityRenderer);
-    }
-
-    @SubscribeEvent
-    private static void onRegisterMenuScreens(RegisterMenuScreensEvent event)
-    {
-        ClientBootstrap.registerScreens(new ScreenRegister() {
-            @Override
-            public <T extends AbstractContainerMenu, U extends Screen & MenuAccess<T>> void apply(MenuType<T> type, TriFunction<T, Inventory, Component, U> factory) {
-                event.register(type, factory::apply);
-            }
-        });
-    }
-
-    @SubscribeEvent
-    private static void onRegisterParticleProviders(RegisterParticleProvidersEvent event)
-    {
-        ClientBootstrap.registerParticleProviders(new ParticleProviderRegister()
-        {
-            @Override
-            public <T extends ParticleOptions> void apply(ParticleType<T> type, SpriteProvider<T> provider)
-            {
-                event.registerSpriteSet(type, provider::apply);
-            }
-        });
     }
 
     @SubscribeEvent
@@ -76,28 +39,17 @@ public class ClientFurnitureMod
         });
     }
 
-    /*@SubscribeEvent
-    private static void onRegisterRecipeCategories(RegisterRecipeBookCategoriesEvent event)
+    @SubscribeEvent
+    private static void onGatherDataRegistry(GatherDataRegistryEntriesEvent event)
     {
-        ClientBootstrap.registerRecipeBookCategories(new RecipeCategoryRegister()
-        {
-            @Override
-            public void applyCategory(RecipeBookType recipeBookType, RecipeBookCategories ... categories)
-            {
-                event.registerBookCategories(recipeBookType, List.of(categories));
-            }
+        event.add(CommonRecipeProvider.create());
+    }
 
-            @Override
-            public void applyAggregate(RecipeBookCategories category, RecipeBookCategories ... categories)
-            {
-                event.registerAggregateCategory(category, List.of(categories));
-            }
-
-            @Override
-            public void applyFinder(RecipeType<?> type, Function<Recipe<?>, RecipeBookCategories> function)
-            {
-                event.registerRecipeCategoryFinder(type, holder -> function.apply(holder.value()));
-            }
+    @SubscribeEvent
+    private static void onRegisterRecipeCategories(RegisterRecipeBookSearchCategoriesEvent event)
+    {
+        ClientBootstrap.registerRecipeBookCategories(searchCategory -> {
+            event.register(searchCategory.category(), searchCategory.included().get());
         });
-    }*/
+    }
 }

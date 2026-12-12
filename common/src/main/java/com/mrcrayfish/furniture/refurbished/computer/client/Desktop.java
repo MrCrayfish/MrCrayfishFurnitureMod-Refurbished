@@ -9,7 +9,7 @@ import com.mrcrayfish.furniture.refurbished.network.message.MessageComputerOpenP
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
@@ -68,10 +68,10 @@ public class Desktop
         });
     }
 
-    public void render(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void render(GuiGraphicsExtractor extractor)
     {
         extractor.fill(this.displayStart, this.displayTop, this.displayStart + this.displayWidth, this.displayTop + this.displayHeight, 0xFF262626);
-        this.shortcuts.forEach(shortcut -> shortcut.extractRenderState(extractor, mouseX, mouseY, partialTick));
+        this.shortcuts.forEach(shortcut -> shortcut.extractRenderState(extractor));
 
         // Draw fake taskbar
         extractor.fill(this.displayStart, this.displayTop + this.displayHeight - 16, this.displayStart + this.displayWidth, this.displayTop + this.displayHeight, 0xFF5A534F);
@@ -84,7 +84,7 @@ public class Desktop
         extractor.text(font, timeLabel, this.displayStart + this.displayWidth - width - 5, this.displayTop + this.displayHeight - 11, 0xFFFFFFFF, false);
 
         // Draw logo
-        extractor.blit(RenderPipelines.GUI_TEXTURED, ComputerScreen.TEXTURE, this.displayStart, this.displayTop + this.displayHeight - 24, 32, 36, 0, 150, 16, 18, 256, 256);
+        extractor.blit(GuiPipeline.TEXTURED, ComputerScreen.TEXTURE, this.displayStart, this.displayTop + this.displayHeight - 24, 32, 36, 0, 150, 16, 18, 256, 256);
     }
 
     private Component getProgramName(Identifier id)

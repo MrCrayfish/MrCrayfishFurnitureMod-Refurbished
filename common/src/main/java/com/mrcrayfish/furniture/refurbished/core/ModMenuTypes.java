@@ -7,6 +7,7 @@ import com.mrcrayfish.furniture.refurbished.platform.Services;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Author: MrCrayfish
@@ -15,7 +16,7 @@ import net.minecraft.world.inventory.MenuType;
 public class ModMenuTypes
 {
     public static final RegistryEntry<MenuType<WorkbenchMenu>> WORKBENCH = RegistryEntry.menuTypeWithData(Utils.id("workbench"), WorkbenchMenu.CustomData.STREAM_CODEC, WorkbenchMenu::new);
-    public static final RegistryEntry<MenuType<AbstractContainerMenu>> FREEZER = RegistryEntry.menuType(Utils.id("freezer"), Services.MENU::createFreezerMenu);
+    public static final RegistryEntry<MenuType<@NotNull AbstractContainerMenu>> FREEZER = RegistryEntry.menuType(Utils.id("freezer"), Services.MENU::createFreezerMenu);
     public static final RegistryEntry<MenuType<AbstractContainerMenu>> MICROWAVE = RegistryEntry.menuType(Utils.id("microwave"), Services.MENU::createMicrowaveMenu);
     public static final RegistryEntry<MenuType<AbstractContainerMenu>> STOVE = RegistryEntry.menuType(Utils.id("stove"), Services.MENU::createStoveMenu);
     public static final RegistryEntry<MenuType<PostBoxMenu>> POST_BOX = RegistryEntry.menuTypeWithData(Utils.id("post_box"), PostBoxMenu.CustomData.STREAM_CODEC, PostBoxMenu::new);

@@ -68,7 +68,7 @@ public class HomeControlGraphics extends DisplayableProgram<HomeControl>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+        public void render(GuiGraphicsExtractor extractor)
         {
             extractor.fill(0, 0, this.graphics.getWidth(), 20, 0xFF262626);
         }
@@ -96,7 +96,7 @@ public class HomeControlGraphics extends DisplayableProgram<HomeControl>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+        public void render(GuiGraphicsExtractor extractor)
         {
             extractor.fill(0, 0, this.graphics.getWidth(), 20, 0xFF262626);
             extractor.textWithWordWrap(Minecraft.getInstance().font, this.infoText, 5, 25, this.graphics.getWidth() - 10, 0xFF47403E);
@@ -126,13 +126,13 @@ public class HomeControlGraphics extends DisplayableProgram<HomeControl>
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
+        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
         {
             this.updateButtonLabel();
             extractor.fill(this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + this.getHeight(), 0xFF47403E);
             extractor.text(Minecraft.getInstance().font, this.device.getDeviceName(), this.getX() + 5, this.getY() + 4, 0xFF222225, false);
             this.button.setPosition(this.getX() + this.getWidth() - this.button.getWidth() - 1, this.getY() + 1);
-            this.button.extractRenderState(extractor, mouseX, mouseY, partialTick);
+            this.button.extractRenderState(extractor);
         }
 
         @Override

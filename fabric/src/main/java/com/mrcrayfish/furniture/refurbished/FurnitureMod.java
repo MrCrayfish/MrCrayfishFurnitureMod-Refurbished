@@ -9,14 +9,7 @@ import com.mrcrayfish.furniture.refurbished.blockentity.fluid.FluidContainer;
 import com.mrcrayfish.furniture.refurbished.core.ModBlockEntities;
 import com.mrcrayfish.furniture.refurbished.core.ModItems;
 import com.mrcrayfish.furniture.refurbished.core.ModRecipeTypes;
-import com.mrcrayfish.furniture.refurbished.crafting.WorkbenchContructingRecipe;
-import com.mrcrayfish.furniture.refurbished.data.CommonBlockStatesGenerator;
-import com.mrcrayfish.furniture.refurbished.data.CommonBlockTagsProvider;
-import com.mrcrayfish.furniture.refurbished.data.CommonItemModelsGenerator;
-import com.mrcrayfish.furniture.refurbished.data.CommonItemTagsProvider;
-import com.mrcrayfish.furniture.refurbished.data.CommonLootTableProvider;
-import com.mrcrayfish.furniture.refurbished.data.CommonRecipeProvider;
-import com.mrcrayfish.furniture.refurbished.data.FurnitureRegistryProvider;
+import com.mrcrayfish.furniture.refurbished.data.*;
 import com.mrcrayfish.furniture.refurbished.network.Network;
 import com.mrcrayfish.furniture.refurbished.network.message.MessageWorkbench;
 import com.mrcrayfish.furniture.refurbished.platform.FabricFluidHelper;
@@ -24,6 +17,7 @@ import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -36,7 +30,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
+import net.minecraft.references.ItemIds;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -47,30 +44,25 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.EmptyFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Optional;
 
 public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
 {
-    public static final Fluid MILK = Registry.register(BuiltInRegistries.FLUID, Utils.id("milk"), new Fluid()
+    public static final Fluid MILK = Registry.register(BuiltInRegistries.FLUID, Utils.id("milk"), new Fluid(Fluid.Properties.of().bucketItem(ItemIds.MILK_BUCKET))
     {
         @Override
-        public Item getBucket()
-        {
-            return Items.MILK_BUCKET;
-        }
-
-        @Override
-        protected boolean canBeReplacedWith(FluidState state, BlockGetter getter, BlockPos pos, Fluid fluid, Direction direction)
+        protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, FluidState other, Direction direction)
         {
             return true;
         }
@@ -83,12 +75,6 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
 
         @Override
         public int getTickDelay(LevelReader reader)
-        {
-            return 0;
-        }
-
-        @Override
-        protected float getExplosionResistance()
         {
             return 0;
         }
@@ -113,6 +99,12 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
 
         @Override
         public boolean isSource(FluidState state)
+        {
+            return true;
+        }
+
+        @Override
+        public boolean isFalling(FluidState fluidState)
         {
             return true;
         }
@@ -200,7 +192,7 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
                                 return InteractionResult.SUCCESS;
                             }
                         } else if(heldItem.is(Items.BUCKET)) {
-                            if(container.getStoredFluid().isSame(MILK) && container.getStoredAmount() >= FluidConstants.BUCKET) {
+                            if(container.getStoredFluid().defaultFluidState().isSourceOfType(MILK) && container.getStoredAmount() >= FluidConstants.BUCKET) {
                                 if(!level.isClientSide()) {
                                     container.pull(FluidConstants.BUCKET, false);
                                 }
@@ -221,8 +213,7 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
         });
 
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> {
-            List<RecipeHolder<WorkbenchContructingRecipe>> recipes = List.copyOf(player.level().getServer().getRecipeManager().recipes
-                .byType(ModRecipeTypes.WORKBENCH_CONSTRUCTING.get()));
+            List<RecipeHolder<?>> recipes = List.copyOf(player.level().getServer().getRecipeManager().recipes.byType(ModRecipeTypes.WORKBENCH_CONSTRUCTING.get()));
             Network.getPlay().sendToPlayer(() -> player, new MessageWorkbench.SyncRecipes(recipes));
         });
     }
@@ -232,7 +223,8 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
     public void onInitializeDataGenerator(FabricDataGenerator generator)
     {
         FabricDataGenerator.Pack pack = generator.createPack();
-        pack.addProvider((output, lookup) -> new FabricTagsProvider<>(output, Registries.BLOCK, lookup) {
+        // TODO 26.4
+        /*pack.addProvider((output, lookup) -> new FabricTagsProvider<>(output, Registries.BLOCK, lookup) {
             @Override
             protected void addTags(HolderLookup.Provider provider) {
                 CommonBlockTagsProvider.addTags(this::tag);
@@ -244,10 +236,14 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
                 CommonItemTagsProvider.addTags(this::tag);
             }
         });
-        pack.addProvider(CommonLootTableProvider::new);
-        pack.addProvider(CommonRecipeProvider.Runner::new);
+        pack.addProvider((FabricDataGenerator.Pack.Factory<? extends DataProvider>) (output) -> {
+            return new CommonLootTableProvider();
+        });*/
+        //pack.addProvider(CommonLootTableProvider::new);
+        //pack.addProvider(CommonRecipeProvider.Runner::new);
         pack.addProvider(FurnitureRegistryProvider::new);
-        pack.addProvider((FabricDataGenerator.Pack.Factory<FrameworkModelProvider>) output ->
+
+        pack.addProvider((FabricDataGenerator.Pack.Factory<@NotNull FrameworkModelProvider>) output ->
             new FrameworkModelProvider(output, CommonBlockStatesGenerator::new, CommonItemModelsGenerator::new));
     }
 }

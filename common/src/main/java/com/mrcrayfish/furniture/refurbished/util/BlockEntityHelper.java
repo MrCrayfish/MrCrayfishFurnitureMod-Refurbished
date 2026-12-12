@@ -2,6 +2,7 @@ package com.mrcrayfish.furniture.refurbished.util;
 
 import com.mrcrayfish.furniture.refurbished.Constants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
@@ -50,7 +51,7 @@ public class BlockEntityHelper
         }
     }
 
-    public static void sendCustomUpdate(BlockEntity entity, BiFunction<BlockEntity, RegistryAccess, CompoundTag> consumer)
+    public static void sendCustomUpdate(BlockEntity entity, BiFunction<BlockEntity, HolderGetter.Provider, CompoundTag> consumer)
     {
         Level level = entity.getLevel();
         if(level != null && level.getChunkSource() instanceof ServerChunkCache cache)

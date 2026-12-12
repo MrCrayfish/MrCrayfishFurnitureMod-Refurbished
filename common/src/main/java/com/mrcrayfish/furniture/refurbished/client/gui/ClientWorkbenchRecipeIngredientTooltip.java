@@ -6,8 +6,8 @@ import com.mrcrayfish.furniture.refurbished.inventory.WorkbenchMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Util;
@@ -59,7 +59,7 @@ public class ClientWorkbenchRecipeIngredientTooltip implements ClientTooltipComp
 
         // Draw check or cross depending on if we have the materials
         boolean checked = this.menu.hasMaterials(this.material, this.counted);
-        extractor.blit(RenderPipelines.GUI_TEXTURED, WorkbenchScreen.WORKBENCH_TEXTURE, start, top, checked ? 246 : 240, 40, 6, 5, 256, 256);
+        extractor.blit(GuiPipeline.TEXTURED, WorkbenchScreen.WORKBENCH_TEXTURE, start, top, checked ? 246 : 240, 40, 6, 5, 256, 256);
     }
 
     private ItemStack getStack()

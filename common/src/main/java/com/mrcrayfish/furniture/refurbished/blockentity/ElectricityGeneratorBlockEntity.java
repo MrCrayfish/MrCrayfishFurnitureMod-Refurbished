@@ -9,10 +9,11 @@ import com.mrcrayfish.furniture.refurbished.core.ModSounds;
 import com.mrcrayfish.furniture.refurbished.electricity.NodeSearchResult;
 import com.mrcrayfish.furniture.refurbished.inventory.BuildableContainerData;
 import com.mrcrayfish.furniture.refurbished.inventory.ElectricityGeneratorMenu;
-import com.mrcrayfish.furniture.refurbished.platform.Services;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -21,12 +22,14 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -225,7 +228,7 @@ public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockE
         ItemStack stack = this.getItem(0);
         if(!stack.isEmpty())
         {
-            int energy = Services.PLATFORM.getBurnTime(null, this.level.fuelValues(), stack)* Config.SERVER.electricity.fuelToPowerRatio.get();
+            int energy = this.getFuelTime(this.level, stack) * Config.SERVER.electricity.fuelToPowerRatio.get();
             if(energy > 0)
             {
                 if(!simulate)
@@ -331,5 +334,14 @@ public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockE
             this.processTick();
         }
         super.earlyNodeTick(level);
+    }
+
+    private int getFuelTime(Level level, ItemStack fuelStack)
+    {
+        if(level instanceof ServerLevel serverLevel)
+        {
+            return ResolvableInt.getFromItem(fuelStack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, this.getLootContext(serverLevel), 0);
+        }
+        return 0;
     }
 }

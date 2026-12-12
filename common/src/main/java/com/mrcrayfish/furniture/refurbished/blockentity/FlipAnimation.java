@@ -35,7 +35,7 @@ public class FlipAnimation
      */
     public float getTime(float partialTick)
     {
-        return Mth.clamp(Mth.lerp(partialTick, this.animation, this.animation + 1), 0, FLIP_ANIMATION_LENGTH) / FLIP_ANIMATION_LENGTH;
+        return Math.clamp(Mth.lerp(partialTick, this.animation, this.animation + 1), 0, FLIP_ANIMATION_LENGTH) / FLIP_ANIMATION_LENGTH;
     }
 
     /**
