@@ -5,21 +5,18 @@ import com.mrcrayfish.furniture.refurbished.blockentity.fluid.FluidContainer;
 import com.mrcrayfish.furniture.refurbished.blockentity.fluid.IFluidContainerBlock;
 import com.mrcrayfish.furniture.refurbished.core.ModBlockEntities;
 import com.mrcrayfish.furniture.refurbished.core.ModRecipeTypes;
-import com.mrcrayfish.furniture.refurbished.crafting.WorkbenchContructingRecipe;
-import com.mrcrayfish.furniture.refurbished.data.*;
+import com.mrcrayfish.furniture.refurbished.data.CommonBlockStatesGenerator;
+import com.mrcrayfish.furniture.refurbished.data.CommonItemModelsGenerator;
+import com.mrcrayfish.furniture.refurbished.data.RegistriesProvider;
 import com.mrcrayfish.furniture.refurbished.network.Network;
 import com.mrcrayfish.furniture.refurbished.network.message.MessageWorkbench;
 import com.mrcrayfish.furniture.refurbished.platform.NeoForgeFluidHelper;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.TagsProvider;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -29,14 +26,13 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.PackGenerator;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 @Mod(Constants.MOD_ID)
@@ -46,7 +42,6 @@ public class FurnitureMod
     {
         NeoForgeMod.enableMilkFluid();
         bus.addListener(this::onCommonSetup);
-        bus.addListener(this::onGatherData);
         bus.addListener(this::onRegisterCapabilities);
         NeoForge.EVENT_BUS.addListener(this::onDatapackSync);
     }
@@ -54,34 +49,6 @@ public class FurnitureMod
     private void onCommonSetup(FMLCommonSetupEvent event)
     {
         event.enqueueWork(Bootstrap::init);
-    }
-
-    private void onGatherData(GatherDataEvent.Client event)
-    {
-        DataGenerator generator = event.getGenerator();
-        PackOutput output = generator.getPackOutput();
-        CompletableFuture<HolderLookup.Provider> worldProvider = event.getWorldLookupProvider();
-
-        // TODO 26.4 reiplement but look if better way
-        /*event.addProvider(new TagsProvider<Block>(output, Registries.BLOCK, worldProvider) {
-            @Override
-            protected void addTags(HolderLookup.Provider provider) {
-                CommonBlockTagsProvider.addTags(this::tag);
-            }
-        });
-        event.addProvider(new TagsProvider<Item>(output, Registries.ITEM, worldProvider) {
-            @Override
-            protected void addTags(HolderLookup.Provider provider) {
-                CommonItemTagsProvider.addTags(this::tag);
-            }
-        });*/
-
-        event.addProvider(DatapackBuiltinEntriesProvider.forWorldLayer(output, "something", worldProvider, RegistriesProvider.BUILDER, Set.of(Constants.MOD_ID)));
-        event.addProvider(new FrameworkModelProvider(output, CommonBlockStatesGenerator::new, CommonItemModelsGenerator::new));
-
-        // TODO 26.4 reiplement
-        //event.createProvider(CommonLootTableProvider::new);
-        //event.createProvider(CommonRecipeProvider.Runner::new);
     }
 
     private void onRegisterCapabilities(RegisterCapabilitiesEvent event)

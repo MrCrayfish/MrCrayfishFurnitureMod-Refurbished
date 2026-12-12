@@ -46,14 +46,14 @@ public class CommonLootTableProvider extends LootTableProvider
         }
 
         @Override
-        public void generate()
+        public void run()
         {
-            this.run();
-            //MAP_FIELD.get(this).forEach(consumer);
+            this.generate();
+            MAP_FIELD.get(this).forEach(this.output::accept);
         }
 
         @Override
-        public void run()
+        public void generate()
         {
             Registration.get(Registries.BLOCK).stream().filter(entry -> entry.getId().getNamespace().equals(Constants.MOD_ID)).forEach(entry -> {
                 Block block = (Block) entry.get();

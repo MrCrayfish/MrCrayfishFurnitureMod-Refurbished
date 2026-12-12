@@ -7,6 +7,7 @@ import com.mrcrayfish.furniture.refurbished.blockentity.KitchenSinkBlockEntity;
 import com.mrcrayfish.furniture.refurbished.blockentity.StorageJarBlockEntity;
 import com.mrcrayfish.furniture.refurbished.blockentity.fluid.FluidContainer;
 import com.mrcrayfish.furniture.refurbished.core.ModBlockEntities;
+import com.mrcrayfish.furniture.refurbished.core.ModDamageTypes;
 import com.mrcrayfish.furniture.refurbished.core.ModItems;
 import com.mrcrayfish.furniture.refurbished.core.ModRecipeTypes;
 import com.mrcrayfish.furniture.refurbished.data.*;
@@ -24,10 +25,7 @@ import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Registry;
+import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataProvider;
@@ -223,27 +221,31 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
     public void onInitializeDataGenerator(FabricDataGenerator generator)
     {
         FabricDataGenerator.Pack pack = generator.createPack();
-        // TODO 26.4
-        /*pack.addProvider((output, lookup) -> new FabricTagsProvider<>(output, Registries.BLOCK, lookup) {
+        pack.addProvider((output, lookup) -> new FabricTagsProvider.BlockTagsProvider(output, lookup) {
             @Override
             protected void addTags(HolderLookup.Provider provider) {
                 CommonBlockTagsProvider.addTags(this::tag);
             }
         });
-        pack.addProvider((output, lookup) -> new FabricTagsProvider<>(output, Registries.ITEM, lookup) {
+        pack.addProvider((output, lookup) -> new FabricTagsProvider.ItemTagsProvider(output, lookup) {
             @Override
             protected void addTags(HolderLookup.Provider provider) {
                 CommonItemTagsProvider.addTags(this::tag);
             }
         });
-        pack.addProvider((FabricDataGenerator.Pack.Factory<? extends DataProvider>) (output) -> {
-            return new CommonLootTableProvider();
-        });*/
-        //pack.addProvider(CommonLootTableProvider::new);
-        //pack.addProvider(CommonRecipeProvider.Runner::new);
-        pack.addProvider(FurnitureRegistryProvider::new);
-
         pack.addProvider((FabricDataGenerator.Pack.Factory<@NotNull FrameworkModelProvider>) output ->
             new FrameworkModelProvider(output, CommonBlockStatesGenerator::new, CommonItemModelsGenerator::new));
+    }
+
+    @Override
+    public void buildRegistry(RegistrySetBuilder builder)
+    {
+        builder.add(CommonRecipeProvider.create()).add(Registries.DAMAGE_TYPE, ModDamageTypes::bootstrap);
+    }
+
+    @Override
+    public void buildReloadableRegistry(RegistrySetBuilder builder)
+    {
+        builder.add(Registries.LOOT_TABLE, new CommonLootTableProvider());
     }
 }
