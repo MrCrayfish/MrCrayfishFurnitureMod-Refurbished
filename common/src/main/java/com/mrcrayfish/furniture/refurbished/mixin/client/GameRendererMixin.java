@@ -1,7 +1,6 @@
 package com.mrcrayfish.furniture.refurbished.mixin.client;
 
 import com.mrcrayfish.furniture.refurbished.client.electricity.WrenchHandler;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.GameRenderState;
 import org.spongepowered.asm.mixin.Final;

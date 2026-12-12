@@ -10,7 +10,6 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
 
 import java.util.Collection;
-import java.util.List;
 
 /**
  * Author: MrCrayfish

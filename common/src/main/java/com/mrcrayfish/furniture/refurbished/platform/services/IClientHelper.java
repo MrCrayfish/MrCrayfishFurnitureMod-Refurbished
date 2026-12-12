@@ -2,10 +2,6 @@ package com.mrcrayfish.furniture.refurbished.platform.services;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mrcrayfish.furniture.refurbished.client.FluidSprites;
-import com.mrcrayfish.furniture.refurbished.client.gui.screen.AbstractFreezerScreen;
-import com.mrcrayfish.furniture.refurbished.client.gui.screen.AbstractMicrowaveScreen;
-import com.mrcrayfish.furniture.refurbished.client.gui.screen.AbstractStoveScreen;
-import com.mrcrayfish.furniture.refurbished.inventory.*;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.rendertype.RenderType;

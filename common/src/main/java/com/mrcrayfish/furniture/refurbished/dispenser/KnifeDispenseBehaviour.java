@@ -1,10 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.dispenser;
 
 import com.mojang.serialization.MapCodec;
-import com.mrcrayfish.furniture.refurbished.block.FryingPanBlock;
 import com.mrcrayfish.furniture.refurbished.blockentity.CuttingBoardBlockEntity;
-import com.mrcrayfish.furniture.refurbished.blockentity.FryingPanBlockEntity;
-import com.mrcrayfish.furniture.refurbished.blockentity.GrillBlockEntity;
 import com.mrcrayfish.furniture.refurbished.network.Network;
 import com.mrcrayfish.furniture.refurbished.network.message.MessageToolAnimation;
 import net.minecraft.core.BlockPos;

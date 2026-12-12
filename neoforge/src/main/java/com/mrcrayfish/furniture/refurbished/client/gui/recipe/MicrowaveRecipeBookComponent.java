@@ -2,7 +2,6 @@ package com.mrcrayfish.furniture.refurbished.client.gui.recipe;
 
 import com.google.common.base.Suppliers;
 import com.mrcrayfish.furniture.refurbished.core.ModRecipeBookCategories;
-import com.mrcrayfish.furniture.refurbished.crafting.display.FreezerRecipeDisplay;
 import com.mrcrayfish.furniture.refurbished.crafting.display.MicrowaveRecipeDisplay;
 import com.mrcrayfish.furniture.refurbished.inventory.MicrowaveMenu;
 import com.mrcrayfish.furniture.refurbished.util.Utils;

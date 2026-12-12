@@ -1,7 +1,6 @@
 package com.mrcrayfish.furniture.refurbished.client;
 
 import com.mrcrayfish.furniture.refurbished.Constants;
-import com.mrcrayfish.furniture.refurbished.client.electricity.ElectricityRenderer;
 import com.mrcrayfish.furniture.refurbished.core.ModRenderPipelines;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;

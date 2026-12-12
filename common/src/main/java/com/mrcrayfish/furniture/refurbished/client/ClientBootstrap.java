@@ -1,6 +1,5 @@
 package com.mrcrayfish.furniture.refurbished.client;
 
-import com.google.common.base.Preconditions;
 import com.mrcrayfish.framework.api.event.FrameworkPlayerEvents;
 import com.mrcrayfish.framework.api.event.client.FrameworkClientConnectionEvents;
 import com.mrcrayfish.framework.api.event.client.FrameworkClientTickEvents;
@@ -8,12 +7,9 @@ import com.mrcrayfish.furniture.refurbished.block.StoveBlock;
 import com.mrcrayfish.furniture.refurbished.client.audio.AudioManager;
 import com.mrcrayfish.furniture.refurbished.client.gui.overlay.CuttingBoardHelperOverlay;
 import com.mrcrayfish.furniture.refurbished.client.gui.overlay.NodeIndicatorOverlay;
-import com.mrcrayfish.furniture.refurbished.client.gui.screen.*;
-import com.mrcrayfish.furniture.refurbished.client.particle.BounceParticle;
-import com.mrcrayfish.furniture.refurbished.client.particle.SteamParticle;
-import com.mrcrayfish.furniture.refurbished.client.particle.SuperBounceParticle;
-import com.mrcrayfish.furniture.refurbished.client.particle.TapWaterParticle;
-import com.mrcrayfish.furniture.refurbished.client.registration.*;
+import com.mrcrayfish.furniture.refurbished.client.registration.BlockTintSourceRegister;
+import com.mrcrayfish.furniture.refurbished.client.registration.HudOverlayRegister;
+import com.mrcrayfish.furniture.refurbished.client.registration.RecipeCategoryRegister;
 import com.mrcrayfish.furniture.refurbished.client.renderer.blockentity.CeilingFanBlockEntityRenderer;
 import com.mrcrayfish.furniture.refurbished.computer.Display;
 import com.mrcrayfish.furniture.refurbished.computer.app.CoinMiner;
@@ -24,10 +20,10 @@ import com.mrcrayfish.furniture.refurbished.computer.client.graphics.CoinMinerGr
 import com.mrcrayfish.furniture.refurbished.computer.client.graphics.HomeControlGraphics;
 import com.mrcrayfish.furniture.refurbished.computer.client.graphics.MarketplaceGraphics;
 import com.mrcrayfish.furniture.refurbished.computer.client.graphics.PaddleBallGraphics;
-import com.mrcrayfish.furniture.refurbished.core.*;
-import com.mrcrayfish.furniture.refurbished.crafting.ProcessingRecipe;
+import com.mrcrayfish.furniture.refurbished.core.ModBlocks;
+import com.mrcrayfish.furniture.refurbished.core.ModExtraModels;
+import com.mrcrayfish.furniture.refurbished.core.ModSearchRecipeBookCategories;
 import com.mrcrayfish.furniture.refurbished.image.TextureCache;
-import com.mrcrayfish.furniture.refurbished.platform.ClientServices;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.world.inventory.RecipeBookType;
