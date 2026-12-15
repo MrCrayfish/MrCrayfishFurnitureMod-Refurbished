@@ -69,7 +69,7 @@ public class FabricClientHelper implements IClientHelper
     @Override
     public RenderType getElectricityRenderType()
     {
-        return FabricRenderType.ELECTRICITY;
+        return FabricRenderType.ELECTRICITY_NODE;
     }
 
     @Override

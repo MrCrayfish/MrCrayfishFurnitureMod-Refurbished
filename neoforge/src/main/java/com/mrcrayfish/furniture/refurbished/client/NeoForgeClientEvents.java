@@ -64,13 +64,13 @@ public class NeoForgeClientEvents
     @SubscribeEvent
     private static void renderOit(RenderLevelStageEvent.OitTranslucent event)
     {
-        ElectricityRenderer.get().renderPowerableArea(event.getLevelRenderState().cameraRenderState.pos, event.getOitStage());
+        ElectricityRenderer.get().renderPowerableArea(event.getOitStage(), event.getRenderPass());
     }
 
     @SubscribeEvent
     private static void afterWeather(RenderLevelStageEvent.AfterWeather event)
     {
-        ElectricityRenderer.get().renderPowerableArea(event.getLevelRenderState().cameraRenderState.pos, null);
+        ElectricityRenderer.get().renderPowerableArea(null, event.getRenderPass());
     }
 
     @SubscribeEvent

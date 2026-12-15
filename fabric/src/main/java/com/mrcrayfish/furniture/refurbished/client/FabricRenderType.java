@@ -17,16 +17,10 @@ import java.util.function.Function;
  */
 public class FabricRenderType
 {
-    // TODO 26.4 what happen to output target?
-    /*public static final OutputTarget ELECTRICITY_TARGET = new OutputTarget(Constants.MOD_ID + "_electricity_target", () -> {
-        return ElectricityRenderer.get().getTextureTarget();
-    });*/
-
-    public static final RenderType ELECTRICITY = RenderType.create(Constants.MOD_ID + "_electricity",
+    public static final RenderType ELECTRICITY_NODE = RenderType.create(Constants.MOD_ID + "_electricity",
         RenderSetup.nonOitBuilder(ModRenderPipelines.ELECTRICITY.pipeline())
             .useLightmap()
             .sortOnUpload()
-            //.setOutputTarget(ELECTRICITY_TARGET)
             .withTexture("Sampler0", Utils.id("textures/misc/electricity_nodes.png"))
             .createRenderSetup());
 

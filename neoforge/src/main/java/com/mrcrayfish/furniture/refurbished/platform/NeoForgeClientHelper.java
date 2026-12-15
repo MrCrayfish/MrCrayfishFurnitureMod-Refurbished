@@ -72,7 +72,7 @@ public class NeoForgeClientHelper implements IClientHelper
     @Override
     public RenderType getElectricityRenderType()
     {
-        return NeoForgeRenderType.ELECTRICITY;
+        return NeoForgeRenderType.ELECTRICITY_NODE;
     }
 
     @Override

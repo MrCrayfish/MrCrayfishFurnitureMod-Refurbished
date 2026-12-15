@@ -4,10 +4,12 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mrcrayfish.furniture.refurbished.client.electricity.ElectricityRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,16 +24,22 @@ public class FabricLevelRendererMixin
     @Final
     private LevelRenderState levelRenderState;
 
-    @Inject(method = "executeOit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/WeatherEffectRenderer;render(Lnet/minecraft/client/renderer/state/level/WeatherRenderState;Lcom/mojang/renderpearl/api/commands/RenderPass;Lnet/minecraft/client/renderer/oit/OitStage;)V"))
-    private void refurbished_furniture$RenderPowerableAreaOit(ChunkSectionsToRender chunkSectionsToRender, FeatureRenderDispatcher.PreparedFrame featureFrame, boolean hasWaterMask, CallbackInfo ci, @Local(name = "stage") OitStage oitStage)
+    @Inject(method = "prepareTranslucents", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;resizeAllAutoStorageIndexBuffers()V"))
+    private void refurbished_furniture$RenderPowerableAreaOit(CallbackInfo ci)
     {
-        ElectricityRenderer.get().renderPowerableArea(this.levelRenderState.cameraRenderState.pos, oitStage);
+        ElectricityRenderer.get().preparePowerableArea(this.levelRenderState.cameraRenderState.pos);
+    }
+
+    @Inject(method = "executeOit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/WeatherEffectRenderer;render(Lnet/minecraft/client/renderer/state/level/WeatherRenderState;Lcom/mojang/renderpearl/api/commands/RenderPass;Lnet/minecraft/client/renderer/oit/OitStage;)V"))
+    private void refurbished_furniture$RenderPowerableAreaOit(ChunkSectionsToRender chunkSectionsToRender, FeatureRenderDispatcher.PreparedFrame featureFrame, boolean hasWaterMask, CallbackInfo ci, @Local(name = "stage") OitStage oitStage, @Local(name = "renderPass") RenderPass renderPass)
+    {
+        ElectricityRenderer.get().renderPowerableArea(oitStage, renderPass);
     }
 
     @Inject(method = "executeClassicTransparency", at = @At(value = "TAIL"))
     private void refurbished_furniture$RenderPowerableAreaClassic(ChunkSectionsToRender chunkSectionsToRender, ChunkSectionsToRender.ImprovedFogTextures improvedFogTextures, FeatureRenderDispatcher.PreparedFrame featureFrame, RenderPass renderPass, boolean hasWaterMask, CallbackInfo ci)
     {
-        ElectricityRenderer.get().renderPowerableArea(this.levelRenderState.cameraRenderState.pos, null);
+        ElectricityRenderer.get().renderPowerableArea(null, renderPass);
     }
 
     // TODO 26.2 do these need to be ended manually?
