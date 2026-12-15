@@ -2,6 +2,7 @@ package com.mrcrayfish.furniture.refurbished.mixin.client;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mrcrayfish.furniture.refurbished.client.ToolAnimationRenderer;
 import com.mrcrayfish.furniture.refurbished.client.electricity.ElectricityRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -48,4 +49,12 @@ public class FabricLevelRendererMixin
     {
         Minecraft.getInstance().renderBuffers().bufferSource().endBatch(ClientServices.PLATFORM.getTelevisionScreenRenderType(CustomSheets.TV_CHANNELS_SHEET));
     }*/
+
+    @Inject(method = "submitFeatures", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;finalizeGizmoCollection()V"))
+    private void refurbished_furniture$Submit(LevelRenderState levelRenderState, SubmitNodeCollector submitNodeCollector, boolean renderOutline, CallbackInfo ci)
+    {
+        Vec3 camera = levelRenderState.cameraRenderState.pos;
+        float partialTicks = levelRenderState.worldPartialTicks;
+        ToolAnimationRenderer.get().submit(camera, partialTicks, submitNodeCollector);
+    }
 }

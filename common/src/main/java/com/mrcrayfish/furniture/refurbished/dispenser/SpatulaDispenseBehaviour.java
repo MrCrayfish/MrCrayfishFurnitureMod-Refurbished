@@ -46,7 +46,7 @@ public class SpatulaDispenseBehaviour implements DispenseBehavior
         }
 
         // Otherwise do nothing
-        return DispenseResult.failure(); // TODO 26.4 check
+        return DispenseResult.failure();
     }
 
     @Override

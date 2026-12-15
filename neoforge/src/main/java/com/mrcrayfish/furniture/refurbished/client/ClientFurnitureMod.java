@@ -73,4 +73,18 @@ public class ClientFurnitureMod
     {
         ElectricityRenderer.get().preparePowerableArea(event.getLevelRenderState().cameraRenderState.pos);
     }
+
+    @SubscribeEvent
+    private static void onExtractLevel(ExtractLevelRenderStateEvent event)
+    {
+        ToolAnimationRenderer.get().extract();
+    }
+
+    @SubscribeEvent
+    private static void onSubmitCustomGeo(SubmitCustomGeometryEvent event)
+    {
+        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
+        float partialTicks = event.getLevelRenderState().worldPartialTicks;
+        ToolAnimationRenderer.get().submit(camera, partialTicks, event.getSubmitNodeCollector());
+    }
 }

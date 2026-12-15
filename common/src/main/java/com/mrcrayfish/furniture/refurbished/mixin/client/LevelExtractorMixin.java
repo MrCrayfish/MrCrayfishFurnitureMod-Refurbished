@@ -24,7 +24,7 @@ public class LevelExtractorMixin
     private ClientLevel level;
 
     @Inject(method = "extract", at = @At(value = "HEAD"))
-    private void refurbished_furniture$StartExtractLevel(DeltaTracker tracker, Camera camera, float deltaPartialTick, CallbackInfo ci)
+    private void refurbished_furniture$StartExtractLevel(DeltaTracker deltaTracker, Camera camera, float worldPartialTicks, CallbackInfo ci)
     {
         if(this.level != null)
         {
@@ -34,8 +34,8 @@ public class LevelExtractorMixin
             // TODO dont do this every frame
             ((CachedElectricityNodes) this.level).refurbished_furniture$RemoveInvalidElectricityNodes();
 
-            // Submits tool renders to the storage
-            ToolAnimationRenderer.get().submit(this.level, camera.position(), deltaPartialTick);
+            // Extracts the render state for the tool animations
+            ToolAnimationRenderer.get().extract();
         }
     }
 
