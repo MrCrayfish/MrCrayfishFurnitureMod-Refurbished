@@ -49,7 +49,6 @@ public abstract class AbstractFreezerScreen<T extends AbstractContainerMenu & IE
     {
         this.slider.setEnabled(this.menu.isEnabled());
         super.extractRenderState(graphics);
-        // TODO 26.4 make sure tooltips still work
     }
 
     @Override

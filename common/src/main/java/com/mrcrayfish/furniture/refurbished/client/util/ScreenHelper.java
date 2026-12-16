@@ -56,7 +56,6 @@ public class ScreenHelper
      */
     public static List<MutableComponent> splitText(String text, int maxWidth)
     {
-        // TODO 26.4 check new limit thingo (t.getString(256))
         return Minecraft.getInstance().font.getSplitter().splitLines(text, maxWidth, Style.EMPTY).stream().map(t -> Component.literal(t.getString(256))).collect(Collectors.toList());
     }
 

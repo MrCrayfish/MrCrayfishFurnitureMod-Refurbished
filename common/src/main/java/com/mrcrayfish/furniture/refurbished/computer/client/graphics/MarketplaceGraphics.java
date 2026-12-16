@@ -52,7 +52,7 @@ public class MarketplaceGraphics extends DisplayableProgram<Marketplace>
         public void updateWidgets(int contentStart, int contentTop) {}
 
         @Override
-        public void render(GuiGraphicsExtractor extractor)
+        public void render(GuiGraphicsExtractor extractor, float partialTicks)
         {
             Icon icon = Display.get().getIcon(this.program.getProgram().getId());
             if(icon != null)
@@ -87,7 +87,7 @@ public class MarketplaceGraphics extends DisplayableProgram<Marketplace>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor)
+        public void render(GuiGraphicsExtractor extractor, float partialTicks)
         {
             extractor.fill(0, 0, this.program.getWidth(), 16, 0xFF653938);
             extractor.blit(GuiPipeline.TEXTURED, TEXTURE, 5, 2, 0, 0, 12, 12, 12, 12);
@@ -147,7 +147,7 @@ public class MarketplaceGraphics extends DisplayableProgram<Marketplace>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor)
+        public void render(GuiGraphicsExtractor extractor, float partialTicks)
         {
 
         }
@@ -167,7 +167,7 @@ public class MarketplaceGraphics extends DisplayableProgram<Marketplace>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor)
+        public void render(GuiGraphicsExtractor extractor, float partialTicks)
         {
 
         }

@@ -49,12 +49,6 @@ public abstract class AbstractMicrowaveScreen<T extends AbstractContainerMenu & 
     {
         this.slider.setEnabled(this.menu.isEnabled());
         super.extractRenderState(graphics);
-        this.afterRender(graphics);
-    }
-
-    protected void afterRender(GuiGraphicsExtractor graphics)
-    {
-        //this.extractTooltip(graphics, mouseX, mouseY); TODO 26.4 what happened
     }
 
     @Override

@@ -55,14 +55,14 @@ public abstract class DisplayableProgram<T extends Program>
         }
     }
 
-    public void render(GuiGraphicsExtractor extractor)
+    public void render(GuiGraphicsExtractor extractor, float partialTicks)
     {
         if(this.scene != null)
         {
             // Render scene
             extractor.pose().pushMatrix();
             extractor.pose().translate(this.contentStart, this.contentTop);
-            this.scene.render(extractor);
+            this.scene.render(extractor, partialTicks);
             extractor.pose().popMatrix();
 
             // Render widgets

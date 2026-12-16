@@ -12,7 +12,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Intersectionf;
-import org.joml.Math;
 import org.joml.Vector2f;
 
 import java.util.*;

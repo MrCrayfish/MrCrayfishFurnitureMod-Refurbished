@@ -200,7 +200,7 @@ public class PaddleBallGraphics extends DisplayableProgram<PaddleBall>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor)
+        public void render(GuiGraphicsExtractor extractor, float partialTicks)
         {
             extractor.blit(GuiPipeline.TEXTURED, TEXTURE, (this.game.width - 128) / 2, 10, 16, 0, 128, 24, 256, 256);
         }
@@ -247,7 +247,7 @@ public class PaddleBallGraphics extends DisplayableProgram<PaddleBall>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor)
+        public void render(GuiGraphicsExtractor extractor, float partialTicks)
         {
             extractor.blit(GuiPipeline.TEXTURED, TEXTURE, (this.game.width - 128) / 2, 10, 16, 0, 128, 24, 256, 256);
 
@@ -295,7 +295,7 @@ public class PaddleBallGraphics extends DisplayableProgram<PaddleBall>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor)
+        public void render(GuiGraphicsExtractor extractor, float partialTicks)
         {
             this.backButton.active = this.game.wonGame != null;
             this.backButton.setVisible(this.game.wonGame != null);
@@ -336,22 +336,22 @@ public class PaddleBallGraphics extends DisplayableProgram<PaddleBall>
 
             // Draw host paddle
             extractor.pose().pushMatrix();
-            float smoothHostPos = Mth.lerp(extractor.partialTicks(), this.game.lastPlayerPos, this.game.playerPos);
+            float smoothHostPos = Mth.lerp(partialTicks, this.game.lastPlayerPos, this.game.playerPos);
             extractor.pose().translate(4, smoothHostPos);
             extractor.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 0, PaddleBall.PADDLE_WIDTH + 2, PaddleBall.PADDLE_HEIGHT, PaddleBall.PADDLE_WIDTH + 2, PaddleBall.PADDLE_HEIGHT, 256, 256);
             extractor.pose().popMatrix();
 
             // Draw opponent paddle
             extractor.pose().pushMatrix();
-            float smoothOpponentPos = Mth.lerp(extractor.partialTicks(), this.game.lastOpponentPos, this.game.opponentPos);
+            float smoothOpponentPos = Mth.lerp(partialTicks, this.game.lastOpponentPos, this.game.opponentPos);
             extractor.pose().translate((PaddleBall.BOARD_WIDTH) - 8, smoothOpponentPos);
             extractor.blit(GuiPipeline.TEXTURED, TEXTURE, -2, 0, 6, 0, PaddleBall.PADDLE_WIDTH + 2, PaddleBall.PADDLE_HEIGHT, PaddleBall.PADDLE_WIDTH + 2, PaddleBall.PADDLE_HEIGHT, 256, 256);
             extractor.pose().popMatrix();
 
             // Draw ball
             extractor.pose().pushMatrix();
-            float smoothBallX = Mth.lerp(extractor.partialTicks(), this.game.lastBallX, this.game.ballX);
-            float smoothBallY = Mth.lerp(extractor.partialTicks(), this.game.lastBallY, this.game.ballY);
+            float smoothBallX = Mth.lerp(partialTicks, this.game.lastBallX, this.game.ballX);
+            float smoothBallY = Mth.lerp(partialTicks, this.game.lastBallY, this.game.ballY);
             smoothBallX = this.game.leftPaddle ? smoothBallX : PaddleBall.BOARD_WIDTH - smoothBallX;
             extractor.pose().translate(smoothBallX, smoothBallY);
             extractor.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 12, 0, 4, 4, 4, 4, 256, 256);

@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.InsideBlockEffectType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -188,10 +189,9 @@ public abstract class BathBlock extends FurnitureHorizontalEntityBlock implement
             if(entity.getY() < startY || entity.getY() > endY)
                 return;
 
-            // TODO 26.4 check
             if(container.getStoredFluid().defaultFluidState().isSourceOfType(Fluids.LAVA))
             {
-                entity.lavaHurt();
+                applier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
             }
             else if(container.getStoredFluid().defaultFluidState().isSourceOfType(Fluids.WATER))
             {

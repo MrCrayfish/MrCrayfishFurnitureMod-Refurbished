@@ -295,7 +295,6 @@ public final class ElectricityRenderer
             GpuTextureView electricityTexture = this.electricityTarget.getColorTextureView();
             if(electricityTexture != null && mainTexture != null)
             {
-                // TODO 26.4 test
                 try(RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit", RenderPassLayouts.COLOR_ONLY, mainTexture))
                 {
                     RenderPipeline pipeline = ModRenderPipelines.ELECTRICITY_BLIT.pipeline();

@@ -21,6 +21,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -141,7 +142,6 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
         this.sendButton.active = this.selected != null && !this.menu.getContainer().isEmpty();
         this.searchEditBox.setTextColor(this.searchEditBox.getValue().isEmpty() && !this.searchEditBox.isFocused() ? 0xFF707070 : 0xFFE0E0E0);
         super.extractRenderState(extractor);
-        //this.extractTooltip(extractor); // TODO 26.4 check tooltips
     }
 
     @Override
@@ -269,8 +269,7 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu>
                 {
                     IMailbox mailbox = this.mailboxes.get(clickedIndex);
                     this.selected = this.selected != mailbox ? mailbox : null;
-                    // TODO 26.4 test
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.BOOK_PUT), 1.0F, 1.0F));
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BOOK_PUT), 1.0F, 1.0F));
                     this.sendButton.active = this.selected != null;
                     return true;
                 }

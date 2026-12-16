@@ -96,7 +96,6 @@ public abstract class ToiletBlock extends FurnitureHorizontalEntityBlock
     private void handleEvent(ServerLevel level, BlockPos pos, FluidContainer container)
     {
         SoundEvent event = Services.FLUID.getBucketEmptySound(Fluids.WATER);
-        // TODO 26.4 check
         if(Fluids.WATER.defaultFluidState().isSourceOfType(container.getStoredFluid()) && event != null)
         {
             Vec3 center = Vec3.atCenterOf(pos);

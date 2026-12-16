@@ -59,8 +59,7 @@ public class NeoForgeFluidHelper implements IFluidHelper
     @Override
     public InteractionResult performInteractionWithBlock(Player player, InteractionHand hand, Level level, BlockPos pos, Direction face)
     {
-        // TODO 26.2 test
-        return FluidUtil.interactWithFluidHandler(player, hand, level, pos, face, Transaction.openRoot()) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        return FluidUtil.interactWithFluidHandler(player, hand, level, pos, face, null) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     @Override

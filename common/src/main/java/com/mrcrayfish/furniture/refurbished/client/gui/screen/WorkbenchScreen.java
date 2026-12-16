@@ -169,7 +169,6 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
             this.searchNeighboursButton.setValue(this.menu.shouldSearchNeighbours());
         }
         super.extractRenderState(graphics);
-        //this.extractTooltip(graphics); // TODO 26.4 check
         if(this.menu.isPowered() && this.hoveredIndex != -1)
         {
             this.renderRecipeTooltip(graphics, this.hoveredIndex);
@@ -250,7 +249,7 @@ public class WorkbenchScreen extends ElectricityContainerScreen<WorkbenchMenu>
             Map<Integer, Integer> counted = new HashMap<>();
             holder.value().getMaterials().forEach(material -> components.add(new ClientWorkbenchRecipeIngredientTooltip(this.menu, material, counted)));
         }
-        extractor.tooltip(this.font, components, extractor.mouseX(), extractor.mouseY(), DefaultTooltipPositioner.INSTANCE, null, 0); // TODO 26.4 check
+        extractor.tooltip(this.font, components, extractor.mouseX(), extractor.mouseY(), DefaultTooltipPositioner.INSTANCE, null, 0);
     }
 
     @Override

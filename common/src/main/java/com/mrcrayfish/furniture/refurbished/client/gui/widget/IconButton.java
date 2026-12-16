@@ -2,8 +2,10 @@ package com.mrcrayfish.furniture.refurbished.client.gui.widget;
 
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -42,14 +44,19 @@ public class IconButton extends Button
     public void extractContents(GuiGraphicsExtractor graphics)
     {
         this.extractDefaultSprite(graphics);
+
+        // Draw button texture
         Minecraft minecraft = Minecraft.getInstance();
         int contentWidth = 10 + minecraft.font.width(this.label) + (!this.label.getString().isEmpty() ? 4 : 0);
         int iconX = this.getX() + (this.width - contentWidth) / 2;
         int iconY = this.getY() + (this.height - 10) / 2;
         int brightness = ARGB.scaleRGB(0xFFFFFFFF, this.active ? 1.0F : 0.5F);
         graphics.blit(GuiPipeline.TEXTURED, ICON_TEXTURES, iconX, iconY, this.u, this.v, 10, 10, 64, 64, brightness);
+
+        // Draw button label with scrolling support
         int textColor = (this.active ? 16777215 : 10526880) | 0xFF000000;
-        //TODO fix
-        //renderScrollingString(graphics, minecraft.font, this.label, iconX + 14, this.getY(), iconX + contentWidth, this.getY() + this.getHeight(), textColor);
+        Component message = this.label.copy().withColor(textColor);
+        ActiveTextCollector collector = graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE);
+        collector.acceptScrollingWithDefaultCenter(message, iconX + 14, iconX + contentWidth, this.getY(), this.getY() + this.getHeight());
     }
 }

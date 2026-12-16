@@ -86,6 +86,7 @@ public class PackageItem extends Item
      */
     public static ItemContainerContents getPackagedItems(ItemStack stack)
     {
+        // TODO switch to custom container component to avoid a tooltip with the contents
         return stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
     }
 

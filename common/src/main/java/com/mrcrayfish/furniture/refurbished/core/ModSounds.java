@@ -82,6 +82,6 @@ public class ModSounds
         Optional.of(BLOCK_FRYING_PAN_STEP.holder()),
         Optional.of(BLOCK_FRYING_PAN_PLACE.holder()),
         Optional.of(BLOCK_FRYING_PAN_HIT.holder()),
-        Optional.empty() // TODO 26.4 test fall sound, do I need to add it?
+        Optional.empty() // TODO do I need a fall sound for the frying pan?
     ));
 }

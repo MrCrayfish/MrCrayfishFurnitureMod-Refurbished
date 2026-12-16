@@ -20,7 +20,6 @@ public class GameRendererMixin
     @Inject(method = "renderLevel", at = @At(value = "HEAD"))
     private void refurbished_furniture$RenderLevelHead(CallbackInfo ci)
     {
-        // TODO 26.4 check
         WrenchHandler.get().startRenderLevel(this.gameRenderState.levelRenderState.cameraRenderState.cameraEntityPartialTicks);
     }
 }

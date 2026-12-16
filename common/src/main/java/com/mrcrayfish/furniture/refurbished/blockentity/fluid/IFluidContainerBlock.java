@@ -68,7 +68,7 @@ public interface IFluidContainerBlock
             return InteractionResult.PASS;
 
         // If tank has fluid as does not match the filling fluid, prevent filling
-        if(!container.isEmpty() && !container.getStoredFluid().defaultFluidState().isSourceOfType(fluid)) // TODO 26.4 check
+        if(!container.isEmpty() && !container.getStoredFluid().defaultFluidState().isSourceOfType(fluid))
             return InteractionResult.PASS;
 
         // If tank is full, prevent filling

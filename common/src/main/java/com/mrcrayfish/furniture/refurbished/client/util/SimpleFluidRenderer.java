@@ -43,7 +43,7 @@ public class SimpleFluidRenderer
     {
         AABB box = state.box;
         TextureAtlasSprite still = state.fluidSprites.still();
-        int colour = state.waterTintAtPos;
+        int colour = state.fluidTint;
         float red = ARGB.red(colour) / 255F;
         float green = ARGB.green(colour) / 255F;
         float blue = ARGB.blue(colour) / 255F;
@@ -55,10 +55,11 @@ public class SimpleFluidRenderer
         float u1 = still.getU0() + uScale * (float) box.maxX;
         float v0 = still.getV0() + vScale * (float) box.minZ;
         float v1 = still.getV0() + vScale * (float) box.maxZ;
-        consumer.addVertex(pose, (float) box.minX, offset, (float) box.minZ).setColor(red, green, blue, 1).setUv(u0, v0).setLight(state.lightCoords).setNormal(0, 1, 0);
-        consumer.addVertex(pose, (float) box.minX, offset, (float) box.maxZ).setColor(red, green, blue, 1).setUv(u0, v1).setLight(state.lightCoords).setNormal(0, 1, 0);
-        consumer.addVertex(pose, (float) box.maxX, offset, (float) box.maxZ).setColor(red, green, blue, 1).setUv(u1, v1).setLight(state.lightCoords).setNormal(0, 1, 0);
-        consumer.addVertex(pose, (float) box.maxX, offset, (float) box.minZ).setColor(red, green, blue, 1).setUv(u1, v0).setLight(state.lightCoords).setNormal(0, 1, 0);
+        int light = Math.max(state.lightCoords, state.brightness);
+        consumer.addVertex(pose, (float) box.minX, offset, (float) box.minZ).setColor(red, green, blue, 1.0F).setUv(u0, v0).setLight(light).setNormal(0, 1, 0);
+        consumer.addVertex(pose, (float) box.minX, offset, (float) box.maxZ).setColor(red, green, blue, 1.0F).setUv(u0, v1).setLight(light).setNormal(0, 1, 0);
+        consumer.addVertex(pose, (float) box.maxX, offset, (float) box.maxZ).setColor(red, green, blue, 1.0F).setUv(u1, v1).setLight(light).setNormal(0, 1, 0);
+        consumer.addVertex(pose, (float) box.maxX, offset, (float) box.minZ).setColor(red, green, blue, 1.0F).setUv(u1, v0).setLight(light).setNormal(0, 1, 0);
     }
 
     /**

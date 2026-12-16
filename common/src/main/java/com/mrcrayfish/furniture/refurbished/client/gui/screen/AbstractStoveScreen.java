@@ -49,7 +49,6 @@ public class AbstractStoveScreen<T extends AbstractContainerMenu & IElectricityM
     {
         this.slider.setEnabled(this.menu.isEnabled());
         super.extractRenderState(graphics);
-        // TODO 26.4 make sure tooltips still work
     }
 
     @Override

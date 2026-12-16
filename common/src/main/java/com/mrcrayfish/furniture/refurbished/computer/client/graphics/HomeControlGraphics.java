@@ -68,7 +68,7 @@ public class HomeControlGraphics extends DisplayableProgram<HomeControl>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor)
+        public void render(GuiGraphicsExtractor extractor, float partialTicks)
         {
             extractor.fill(0, 0, this.graphics.getWidth(), 20, 0xFF262626);
         }
@@ -96,7 +96,7 @@ public class HomeControlGraphics extends DisplayableProgram<HomeControl>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor extractor)
+        public void render(GuiGraphicsExtractor extractor, float partialTicks)
         {
             extractor.fill(0, 0, this.graphics.getWidth(), 20, 0xFF262626);
             extractor.textWithWordWrap(Minecraft.getInstance().font, this.infoText, 5, 25, this.graphics.getWidth() - 10, 0xFF47403E);

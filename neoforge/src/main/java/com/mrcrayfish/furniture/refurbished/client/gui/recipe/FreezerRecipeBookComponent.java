@@ -29,7 +29,7 @@ public class FreezerRecipeBookComponent extends RecipeBookComponent<@NotNull Fre
 {
     private static final Component ONLY_SOLIDIFIABLE = Utils.translation("gui", "recipebook.toggleRecipes.solidifiable");
     private static final Supplier<List<TabInfo>> TABS = Suppliers.memoize(() -> List.of(
-        new RecipeBookComponent.TabInfo(Items.COMPASS, ModSearchRecipeBookCategories.FREEZER.category()), // TODO 26.4 check
+        new RecipeBookComponent.TabInfo(Items.COMPASS, ModSearchRecipeBookCategories.FREEZER.category()),
         new RecipeBookComponent.TabInfo(Items.ICE, ModRecipeBookCategories.FREEZER_BLOCKS.get()),
         new RecipeBookComponent.TabInfo(Items.ROTTEN_FLESH, Items.HONEYCOMB, ModRecipeBookCategories.FREEZER_ITEMS.get()),
         new RecipeBookComponent.TabInfo(Items.PORKCHOP, ModRecipeBookCategories.FREEZER_FOOD.get()),

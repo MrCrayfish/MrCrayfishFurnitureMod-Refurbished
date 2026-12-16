@@ -46,6 +46,12 @@ public class FreezerScreen extends ElectricityContainerRecipeBookScreen<FreezerM
     }
 
     @Override
+    protected void onRecipeBookButtonClick()
+    {
+        this.slider.setPosition(this.leftPos + this.imageWidth - 22 - 6, this.topPos + 5);
+    }
+
+    @Override
     public void extractBackground(GuiGraphicsExtractor extractor)
     {
         super.extractBackground(extractor);

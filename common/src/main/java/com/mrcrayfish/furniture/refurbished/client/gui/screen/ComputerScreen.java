@@ -105,9 +105,7 @@ public class ComputerScreen extends ElectricityContainerScreen<ComputerMenu>
     {
         super.extractBackground(extractor);
 
-        float frameTime = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
-
-        frameTime = extractor.partialTicks(); // TODO 26.4 check
+        float partialTicks = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 
         // Draw background
         extractor.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
@@ -121,7 +119,7 @@ public class ComputerScreen extends ElectricityContainerScreen<ComputerMenu>
         // Draw booting screen
         if(this.loading > 0)
         {
-            float time = (LOADING_TIME - (this.loading - frameTime)) / (float) LOADING_TIME;
+            float time = (LOADING_TIME - (this.loading - partialTicks)) / (float) LOADING_TIME;
             int loadingBarStart = displayLeft + (DISPLAY_WIDTH - LOADING_BAR_WIDTH) / 2;
             int loadingBarWidth = (int) (LOADING_BAR_WIDTH * time);
             extractor.fill(loadingBarStart - 1, displayBottom - 31, loadingBarStart + LOADING_BAR_WIDTH + 1, displayBottom - 23, 0xFF47403E);
@@ -134,7 +132,7 @@ public class ComputerScreen extends ElectricityContainerScreen<ComputerMenu>
         extractor.enableScissor(displayLeft, displayTop, displayEnd, displayBottom);
         this.desktop.render(extractor);
         Window window = this.getOrCreateWindow();
-        if(window != null) window.render(extractor, this.font); // TODO 26.4 shuld still pass frameTime?
+        if(window != null) window.render(extractor, this.font, partialTicks);
         extractor.disableScissor();
     }
 
