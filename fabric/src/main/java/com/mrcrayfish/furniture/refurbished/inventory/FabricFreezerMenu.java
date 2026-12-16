@@ -41,7 +41,7 @@ public class FabricFreezerMenu extends SimpleContainerMenu implements IPowerSwit
         this.recipeSet = this.level.recipeAccess().propertySet(ModRecipePropertySets.FREEZER_INPUT);
         this.addSlot(new Slot(container, 0, 48, 35, Slot.Section.INPUT));
         this.addSlot(new ResultSlot(container, 1, 108, 35, Slot.Section.RESULT));
-        this.addStandardInventorySlots(playerInventory, 8, 84); // TODO 26.4 check
+        this.addStandardInventorySlots(playerInventory, 8, 84);
         this.addDataSlots(data);
     }
 

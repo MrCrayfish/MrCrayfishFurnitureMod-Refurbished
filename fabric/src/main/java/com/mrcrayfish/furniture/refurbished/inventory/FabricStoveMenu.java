@@ -40,7 +40,7 @@ public class FabricStoveMenu extends SimpleContainerMenu implements IPowerSwitch
         this.recipeSet = level.recipeAccess().propertySet(ModRecipePropertySets.MICROWAVE_INPUT);
         this.addContainerSlots(85, 18, 3, 1, 0, Slot.Section.INPUT);
         this.addContainerSlots(85, 54, 3, 1, 3, Slot.Section.RESULT, ResultSlot::new);
-        this.addStandardInventorySlots(playerInventory, 8, 84); // TODO 26.4 check
+        this.addStandardInventorySlots(playerInventory, 8, 84);
         this.addDataSlots(data);
     }
 

@@ -32,7 +32,7 @@ public class RecycleBinMenu extends SimpleContainerMenu implements IPowerSwitchM
         container.startOpen(playerInventory.player);
         this.data = data;
         this.addContainerSlots(26, 29, 3, 1, 0, Slot.Section.INPUT);
-        this.addStandardInventorySlots(playerInventory, 8, 111); // TODO 26.4 check
+        this.addStandardInventorySlots(playerInventory, 8, 111);
         this.addDataSlots(data);
     }
 

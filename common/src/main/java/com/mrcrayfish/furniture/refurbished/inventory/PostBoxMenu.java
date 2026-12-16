@@ -47,7 +47,7 @@ public class PostBoxMenu extends SimpleContainerMenu
                 this.addSlot(new PostBoxSlot(container, j * 2 + i, 235 + i * 18, 14 + j * 18));
             }
         }
-        this.addStandardInventorySlots(playerInventory, 114, 90); // TODO 26.4 check
+        this.addStandardInventorySlots(playerInventory, 114, 90);
     }
 
     @Override
