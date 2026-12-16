@@ -37,7 +37,7 @@ public class ElectricityGeneratorMenu extends SimpleContainerMenu implements IPo
         this.data = data;
         this.level = playerInventory.player.level();
         this.addSlot(new FuelSlot(container, this, 0, 26, 42));
-        this.addPlayerInventorySlots(8, 84, playerInventory);
+        this.addStandardInventorySlots(playerInventory, 8, 84); // TODO 26.4 check
         this.addDataSlots(data);
     }
 

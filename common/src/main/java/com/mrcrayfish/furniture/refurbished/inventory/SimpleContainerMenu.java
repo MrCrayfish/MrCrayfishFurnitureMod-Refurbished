@@ -58,32 +58,6 @@ public abstract class SimpleContainerMenu extends AbstractContainerMenu
         }
     }
 
-    /**
-     *
-     * @param x
-     * @param y
-     * @param playerInventory
-     */
-    protected void addPlayerInventorySlots(int x, int y, Inventory playerInventory) // TODO 26.4 change to vanilla helpers
-    {
-        for(int j = 0; j < 3; j++)
-        {
-            for(int i = 0; i < 9; i++)
-            {
-                int slotIndex = i + j * 9 + 9;
-                int slotX = x + i * 18;
-                int slotY = y + j * 18;
-                this.addSlot(new Slot(playerInventory, slotIndex, slotX, slotY, Slot.Section.INVENTORY));
-            }
-        }
-        for(int i = 0; i < 9; i++)
-        {
-            int slotX = x + i * 18;
-            int slotY = y + 58;
-            this.addSlot(new Slot(playerInventory, i, slotX, slotY, Slot.Section.INVENTORY));
-        }
-    }
-
     @FunctionalInterface
     public interface SlotBuilder
     {
