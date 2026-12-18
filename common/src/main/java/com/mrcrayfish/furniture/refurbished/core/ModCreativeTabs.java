@@ -35,6 +35,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.CHAIR_CRIMSON.get());
             consumer.accept(ModBlocks.CHAIR_WARPED.get());
             consumer.accept(ModBlocks.CHAIR_PALE_OAK.get());
+            consumer.accept(ModBlocks.CHAIR_POPLAR.get());
             consumer.accept(ModBlocks.TABLE_OAK.get());
             consumer.accept(ModBlocks.TABLE_SPRUCE.get());
             consumer.accept(ModBlocks.TABLE_BIRCH.get());
@@ -46,6 +47,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.TABLE_CRIMSON.get());
             consumer.accept(ModBlocks.TABLE_WARPED.get());
             consumer.accept(ModBlocks.TABLE_PALE_OAK.get());
+            consumer.accept(ModBlocks.TABLE_POPLAR.get());
             consumer.accept(ModBlocks.DESK_OAK.get());
             consumer.accept(ModBlocks.DESK_SPRUCE.get());
             consumer.accept(ModBlocks.DESK_BIRCH.get());
@@ -57,6 +59,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.DESK_CRIMSON.get());
             consumer.accept(ModBlocks.DESK_WARPED.get());
             consumer.accept(ModBlocks.DESK_PALE_OAK.get());
+            consumer.accept(ModBlocks.DESK_POPLAR.get());
             consumer.accept(ModBlocks.DRAWER_OAK.get());
             consumer.accept(ModBlocks.DRAWER_SPRUCE.get());
             consumer.accept(ModBlocks.DRAWER_BIRCH.get());
@@ -68,6 +71,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.DRAWER_CRIMSON.get());
             consumer.accept(ModBlocks.DRAWER_WARPED.get());
             consumer.accept(ModBlocks.DRAWER_PALE_OAK.get());
+            consumer.accept(ModBlocks.DRAWER_POPLAR.get());
             consumer.accept(ModBlocks.SOFA_WHITE.get());
             consumer.accept(ModBlocks.SOFA_ORANGE.get());
             consumer.accept(ModBlocks.SOFA_MAGENTA.get());
@@ -127,6 +131,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.CEILING_FAN_CRIMSON_LIGHT.get());
             consumer.accept(ModBlocks.CEILING_FAN_WARPED_LIGHT.get());
             consumer.accept(ModBlocks.CEILING_FAN_PALE_OAK_LIGHT.get());
+            consumer.accept(ModBlocks.CEILING_FAN_POPLAR_LIGHT.get());
             consumer.accept(ModBlocks.CEILING_FAN_OAK_DARK.get());
             consumer.accept(ModBlocks.CEILING_FAN_SPRUCE_DARK.get());
             consumer.accept(ModBlocks.CEILING_FAN_BIRCH_DARK.get());
@@ -138,6 +143,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.CEILING_FAN_CRIMSON_DARK.get());
             consumer.accept(ModBlocks.CEILING_FAN_WARPED_DARK.get());
             consumer.accept(ModBlocks.CEILING_FAN_PALE_OAK_DARK.get());
+            consumer.accept(ModBlocks.CEILING_FAN_POPLAR_DARK.get());
             consumer.accept(ModBlocks.STORAGE_CABINET_OAK.get());
             consumer.accept(ModBlocks.STORAGE_CABINET_SPRUCE.get());
             consumer.accept(ModBlocks.STORAGE_CABINET_BIRCH.get());
@@ -149,6 +155,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.STORAGE_CABINET_CRIMSON.get());
             consumer.accept(ModBlocks.STORAGE_CABINET_WARPED.get());
             consumer.accept(ModBlocks.STORAGE_CABINET_PALE_OAK.get());
+            consumer.accept(ModBlocks.STORAGE_CABINET_POPLAR.get());
             consumer.accept(ModBlocks.KITCHEN_CABINETRY_OAK.get());
             consumer.accept(ModBlocks.KITCHEN_CABINETRY_SPRUCE.get());
             consumer.accept(ModBlocks.KITCHEN_CABINETRY_BIRCH.get());
@@ -160,6 +167,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.KITCHEN_CABINETRY_CRIMSON.get());
             consumer.accept(ModBlocks.KITCHEN_CABINETRY_WARPED.get());
             consumer.accept(ModBlocks.KITCHEN_CABINETRY_PALE_OAK.get());
+            consumer.accept(ModBlocks.KITCHEN_CABINETRY_POPLAR.get());
             consumer.accept(ModBlocks.KITCHEN_DRAWER_OAK.get());
             consumer.accept(ModBlocks.KITCHEN_DRAWER_SPRUCE.get());
             consumer.accept(ModBlocks.KITCHEN_DRAWER_BIRCH.get());
@@ -171,6 +179,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.KITCHEN_DRAWER_CRIMSON.get());
             consumer.accept(ModBlocks.KITCHEN_DRAWER_WARPED.get());
             consumer.accept(ModBlocks.KITCHEN_DRAWER_PALE_OAK.get());
+            consumer.accept(ModBlocks.KITCHEN_DRAWER_POPLAR.get());
             consumer.accept(ModBlocks.KITCHEN_SINK_OAK.get());
             consumer.accept(ModBlocks.KITCHEN_SINK_SPRUCE.get());
             consumer.accept(ModBlocks.KITCHEN_SINK_BIRCH.get());
@@ -182,6 +191,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.KITCHEN_SINK_CRIMSON.get());
             consumer.accept(ModBlocks.KITCHEN_SINK_WARPED.get());
             consumer.accept(ModBlocks.KITCHEN_SINK_PALE_OAK.get());
+            consumer.accept(ModBlocks.KITCHEN_SINK_POPLAR.get());
             consumer.accept(ModBlocks.KITCHEN_STORAGE_CABINET_OAK.get());
             consumer.accept(ModBlocks.KITCHEN_STORAGE_CABINET_SPRUCE.get());
             consumer.accept(ModBlocks.KITCHEN_STORAGE_CABINET_BIRCH.get());
@@ -193,6 +203,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.KITCHEN_STORAGE_CABINET_CRIMSON.get());
             consumer.accept(ModBlocks.KITCHEN_STORAGE_CABINET_WARPED.get());
             consumer.accept(ModBlocks.KITCHEN_STORAGE_CABINET_PALE_OAK.get());
+            consumer.accept(ModBlocks.KITCHEN_STORAGE_CABINET_POPLAR.get());
             consumer.accept(ModBlocks.KITCHEN_CABINETRY_WHITE.get());
             consumer.accept(ModBlocks.KITCHEN_CABINETRY_ORANGE.get());
             consumer.accept(ModBlocks.KITCHEN_CABINETRY_MAGENTA.get());
@@ -280,6 +291,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.CUTTING_BOARD_CRIMSON.get());
             consumer.accept(ModBlocks.CUTTING_BOARD_WARPED.get());
             consumer.accept(ModBlocks.CUTTING_BOARD_PALE_OAK.get());
+            consumer.accept(ModBlocks.CUTTING_BOARD_POPLAR.get());
             consumer.accept(ModBlocks.PLATE.get());
             consumer.accept(ModBlocks.STORAGE_JAR_OAK.get());
             consumer.accept(ModBlocks.STORAGE_JAR_SPRUCE.get());
@@ -292,6 +304,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.STORAGE_JAR_CRIMSON.get());
             consumer.accept(ModBlocks.STORAGE_JAR_WARPED.get());
             consumer.accept(ModBlocks.STORAGE_JAR_PALE_OAK.get());
+            consumer.accept(ModBlocks.STORAGE_JAR_POPLAR.get());
             consumer.accept(ModItems.SPATULA.get());
             consumer.accept(ModItems.KNIFE.get());
             consumer.accept(ModBlocks.CRATE_OAK.get());
@@ -305,6 +318,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.CRATE_CRIMSON.get());
             consumer.accept(ModBlocks.CRATE_WARPED.get());
             consumer.accept(ModBlocks.CRATE_PALE_OAK.get());
+            consumer.accept(ModBlocks.CRATE_POPLAR.get());
             consumer.accept(ModBlocks.GRILL_WHITE.get());
             consumer.accept(ModBlocks.GRILL_ORANGE.get());
             consumer.accept(ModBlocks.GRILL_MAGENTA.get());
@@ -348,6 +362,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.MAIL_BOX_CRIMSON.get());
             consumer.accept(ModBlocks.MAIL_BOX_WARPED.get());
             consumer.accept(ModBlocks.MAIL_BOX_PALE_OAK.get());
+            consumer.accept(ModBlocks.MAIL_BOX_POPLAR.get());
             consumer.accept(ModBlocks.POST_BOX.get());
             consumer.accept(ModBlocks.TRAMPOLINE_WHITE.get());
             consumer.accept(ModBlocks.TRAMPOLINE_ORANGE.get());
@@ -375,6 +390,9 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.HEDGE_CHERRY.get());
             consumer.accept(ModBlocks.HEDGE_AZALEA.get());
             consumer.accept(ModBlocks.HEDGE_PALE_OAK.get());
+            consumer.accept(ModBlocks.HEDGE_RED_POPLAR.get());
+            consumer.accept(ModBlocks.HEDGE_ORANGE_POPLAR.get());
+            consumer.accept(ModBlocks.HEDGE_YELLOW_POPLAR.get());
             consumer.accept(ModBlocks.STEPPING_STONES_STONE.get());
             consumer.accept(ModBlocks.STEPPING_STONES_GRANITE.get());
             consumer.accept(ModBlocks.STEPPING_STONES_DIORITE.get());
@@ -391,6 +409,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.LATTICE_FENCE_CRIMSON.get());
             consumer.accept(ModBlocks.LATTICE_FENCE_WARPED.get());
             consumer.accept(ModBlocks.LATTICE_FENCE_PALE_OAK.get());
+            consumer.accept(ModBlocks.LATTICE_FENCE_POPLAR.get());
             consumer.accept(ModBlocks.LATTICE_FENCE_GATE_OAK.get());
             consumer.accept(ModBlocks.LATTICE_FENCE_GATE_SPRUCE.get());
             consumer.accept(ModBlocks.LATTICE_FENCE_GATE_BIRCH.get());
@@ -402,6 +421,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.LATTICE_FENCE_GATE_CRIMSON.get());
             consumer.accept(ModBlocks.LATTICE_FENCE_GATE_WARPED.get());
             consumer.accept(ModBlocks.LATTICE_FENCE_GATE_PALE_OAK.get());
+            consumer.accept(ModBlocks.LATTICE_FENCE_GATE_POPLAR.get());
             consumer.accept(ModBlocks.DOOR_MAT.get());
             consumer.accept(ModBlocks.TOILET_OAK.get());
             consumer.accept(ModBlocks.TOILET_SPRUCE.get());
@@ -414,6 +434,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.TOILET_CRIMSON.get());
             consumer.accept(ModBlocks.TOILET_WARPED.get());
             consumer.accept(ModBlocks.TOILET_PALE_OAK.get());
+            consumer.accept(ModBlocks.TOILET_POPLAR.get());
             consumer.accept(ModBlocks.TOILET_WHITE.get());
             consumer.accept(ModBlocks.TOILET_ORANGE.get());
             consumer.accept(ModBlocks.TOILET_MAGENTA.get());
@@ -441,6 +462,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.BASIN_CRIMSON.get());
             consumer.accept(ModBlocks.BASIN_WARPED.get());
             consumer.accept(ModBlocks.BASIN_PALE_OAK.get());
+            consumer.accept(ModBlocks.BASIN_POPLAR.get());
             consumer.accept(ModBlocks.BASIN_WHITE.get());
             consumer.accept(ModBlocks.BASIN_ORANGE.get());
             consumer.accept(ModBlocks.BASIN_MAGENTA.get());
@@ -468,6 +490,7 @@ public class ModCreativeTabs
             consumer.accept(ModBlocks.BATH_CRIMSON.get());
             consumer.accept(ModBlocks.BATH_WARPED.get());
             consumer.accept(ModBlocks.BATH_PALE_OAK.get());
+            consumer.accept(ModBlocks.BATH_POPLAR.get());
             consumer.accept(ModBlocks.BATH_WHITE.get());
             consumer.accept(ModBlocks.BATH_ORANGE.get());
             consumer.accept(ModBlocks.BATH_MAGENTA.get());

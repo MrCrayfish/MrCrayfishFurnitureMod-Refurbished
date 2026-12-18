@@ -67,6 +67,7 @@ public class ClientBootstrap
         CeilingFanBlockEntityRenderer.registerFanBlade(ModBlocks.CEILING_FAN_CRIMSON_LIGHT.get(), ModExtraModels.CRIMSON_LIGHT_CEILING_FAN_BLADE::getModel);
         CeilingFanBlockEntityRenderer.registerFanBlade(ModBlocks.CEILING_FAN_WARPED_LIGHT.get(), ModExtraModels.WARPED_LIGHT_CEILING_FAN_BLADE::getModel);
         CeilingFanBlockEntityRenderer.registerFanBlade(ModBlocks.CEILING_FAN_PALE_OAK_LIGHT.get(), ModExtraModels.PALE_OAK_LIGHT_CEILING_FAN_BLADE::getModel);
+        CeilingFanBlockEntityRenderer.registerFanBlade(ModBlocks.CEILING_FAN_POPLAR_LIGHT.get(), ModExtraModels.POPLAR_LIGHT_CEILING_FAN_BLADE::getModel);
         CeilingFanBlockEntityRenderer.registerFanBlade(ModBlocks.CEILING_FAN_OAK_DARK.get(), ModExtraModels.OAK_DARK_CEILING_FAN_BLADE::getModel);
         CeilingFanBlockEntityRenderer.registerFanBlade(ModBlocks.CEILING_FAN_SPRUCE_DARK.get(), ModExtraModels.SPRUCE_DARK_CEILING_FAN_BLADE::getModel);
         CeilingFanBlockEntityRenderer.registerFanBlade(ModBlocks.CEILING_FAN_BIRCH_DARK.get(), ModExtraModels.BIRCH_DARK_CEILING_FAN_BLADE::getModel);
@@ -78,6 +79,7 @@ public class ClientBootstrap
         CeilingFanBlockEntityRenderer.registerFanBlade(ModBlocks.CEILING_FAN_CRIMSON_DARK.get(), ModExtraModels.CRIMSON_DARK_CEILING_FAN_BLADE::getModel);
         CeilingFanBlockEntityRenderer.registerFanBlade(ModBlocks.CEILING_FAN_WARPED_DARK.get(), ModExtraModels.WARPED_DARK_CEILING_FAN_BLADE::getModel);
         CeilingFanBlockEntityRenderer.registerFanBlade(ModBlocks.CEILING_FAN_PALE_OAK_DARK.get(), ModExtraModels.PALE_OAK_DARK_CEILING_FAN_BLADE::getModel);
+        CeilingFanBlockEntityRenderer.registerFanBlade(ModBlocks.CEILING_FAN_POPLAR_DARK.get(), ModExtraModels.POPLAR_DARK_CEILING_FAN_BLADE::getModel);
 
         // Bind computer programs to graphics handler
         Display.get().bind(PaddleBall.class, PaddleBallGraphics::new);

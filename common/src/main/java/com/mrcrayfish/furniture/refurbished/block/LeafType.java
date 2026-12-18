@@ -19,7 +19,10 @@ public enum LeafType implements StringRepresentable
     DARK_OAK("dark_oak"),
     MANGROVE("mangrove"),
     AZALEA("azalea"),
-    PALE_OAK("pale_oak");
+    PALE_OAK("pale_oak"),
+    RED_POPLAR("red_poplar"),
+    ORANGE_POPLAR("orange_poplar"),
+    YELLOW_POPLAR("yellow_poplar");
 
     public static final Codec<LeafType> CODEC = StringRepresentable.fromEnum(LeafType::values);
 

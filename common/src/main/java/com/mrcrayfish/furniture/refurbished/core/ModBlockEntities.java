@@ -29,7 +29,8 @@ public class ModBlockEntities
             ModBlocks.DRAWER_CHERRY.get(),
             ModBlocks.DRAWER_CRIMSON.get(),
             ModBlocks.DRAWER_WARPED.get(),
-            ModBlocks.DRAWER_PALE_OAK.get()
+            ModBlocks.DRAWER_PALE_OAK.get(),
+            ModBlocks.DRAWER_POPLAR.get(),
     });
 
     public static final RegistryEntry<BlockEntityType<CrateBlockEntity>> CRATE = RegistryEntry.blockEntity(Utils.id("crate"), CrateBlockEntity::new, () -> new Block[]{
@@ -43,7 +44,8 @@ public class ModBlockEntities
             ModBlocks.CRATE_CHERRY.get(),
             ModBlocks.CRATE_CRIMSON.get(),
             ModBlocks.CRATE_WARPED.get(),
-            ModBlocks.CRATE_PALE_OAK.get()
+            ModBlocks.CRATE_PALE_OAK.get(),
+            ModBlocks.CRATE_POPLAR.get(),
     });
 
     public static final RegistryEntry<BlockEntityType<KitchenDrawerBlockEntity>> KITCHEN_DRAWER = RegistryEntry.blockEntity(Utils.id("kitchen_drawer"), KitchenDrawerBlockEntity::new, () -> new Block[]{
@@ -58,6 +60,7 @@ public class ModBlockEntities
             ModBlocks.KITCHEN_DRAWER_CRIMSON.get(),
             ModBlocks.KITCHEN_DRAWER_WARPED.get(),
             ModBlocks.KITCHEN_DRAWER_PALE_OAK.get(),
+            ModBlocks.KITCHEN_DRAWER_POPLAR.get(),
             ModBlocks.KITCHEN_DRAWER_WHITE.get(),
             ModBlocks.KITCHEN_DRAWER_ORANGE.get(),
             ModBlocks.KITCHEN_DRAWER_MAGENTA.get(),
@@ -88,6 +91,7 @@ public class ModBlockEntities
             ModBlocks.KITCHEN_SINK_CRIMSON.get(),
             ModBlocks.KITCHEN_SINK_WARPED.get(),
             ModBlocks.KITCHEN_SINK_PALE_OAK.get(),
+            ModBlocks.KITCHEN_SINK_POPLAR.get(),
             ModBlocks.KITCHEN_SINK_WHITE.get(),
             ModBlocks.KITCHEN_SINK_ORANGE.get(),
             ModBlocks.KITCHEN_SINK_MAGENTA.get(),
@@ -186,6 +190,7 @@ public class ModBlockEntities
             ModBlocks.CUTTING_BOARD_CRIMSON.get(),
             ModBlocks.CUTTING_BOARD_WARPED.get(),
             ModBlocks.CUTTING_BOARD_PALE_OAK.get(),
+            ModBlocks.CUTTING_BOARD_POPLAR.get(),
     });
 
     public static final RegistryEntry<BlockEntityType<FryingPanBlockEntity>> FRYING_PAN = RegistryEntry.blockEntity(Utils.id("frying_pan"), FryingPanBlockEntity::new, () -> new Block[]{
@@ -203,7 +208,8 @@ public class ModBlockEntities
             ModBlocks.MAIL_BOX_CHERRY.get(),
             ModBlocks.MAIL_BOX_CRIMSON.get(),
             ModBlocks.MAIL_BOX_WARPED.get(),
-            ModBlocks.MAIL_BOX_PALE_OAK.get()
+            ModBlocks.MAIL_BOX_PALE_OAK.get(),
+            ModBlocks.MAIL_BOX_POPLAR.get(),
     });
 
     public static final RegistryEntry<BlockEntityType<PostBoxBlockEntity>> POST_BOX = RegistryEntry.blockEntity(Utils.id("post_box"), PostBoxBlockEntity::new, () -> new Block[]{
@@ -256,7 +262,8 @@ public class ModBlockEntities
             ModBlocks.STORAGE_JAR_CHERRY.get(),
             ModBlocks.STORAGE_JAR_CRIMSON.get(),
             ModBlocks.STORAGE_JAR_WARPED.get(),
-            ModBlocks.STORAGE_JAR_PALE_OAK.get()
+            ModBlocks.STORAGE_JAR_PALE_OAK.get(),
+            ModBlocks.STORAGE_JAR_POPLAR.get(),
     });
 
     public static final RegistryEntry<BlockEntityType<RecycleBinBlockEntity>> RECYCLE_BIN = RegistryEntry.blockEntity(Utils.id("recycle_bin"), Services.BLOCK_ENTITY::createRecycleBinBlockEntity, () -> new Block[]{
@@ -275,6 +282,7 @@ public class ModBlockEntities
             ModBlocks.CEILING_FAN_CRIMSON_LIGHT.get(),
             ModBlocks.CEILING_FAN_WARPED_LIGHT.get(),
             ModBlocks.CEILING_FAN_PALE_OAK_LIGHT.get(),
+            ModBlocks.CEILING_FAN_POPLAR_LIGHT.get(),
             ModBlocks.CEILING_FAN_OAK_DARK.get(),
             ModBlocks.CEILING_FAN_SPRUCE_DARK.get(),
             ModBlocks.CEILING_FAN_BIRCH_DARK.get(),
@@ -285,7 +293,8 @@ public class ModBlockEntities
             ModBlocks.CEILING_FAN_CHERRY_DARK.get(),
             ModBlocks.CEILING_FAN_CRIMSON_DARK.get(),
             ModBlocks.CEILING_FAN_WARPED_DARK.get(),
-            ModBlocks.CEILING_FAN_PALE_OAK_DARK.get()
+            ModBlocks.CEILING_FAN_PALE_OAK_DARK.get(),
+            ModBlocks.CEILING_FAN_POPLAR_DARK.get(),
     });
 
     public static final RegistryEntry<BlockEntityType<StorageCabinetBlockEntity>> STORAGE_CABINET = RegistryEntry.blockEntity(Utils.id("cabinet"), StorageCabinetBlockEntity::new, () -> new Block[]{
@@ -300,6 +309,7 @@ public class ModBlockEntities
             ModBlocks.STORAGE_CABINET_CRIMSON.get(),
             ModBlocks.STORAGE_CABINET_WARPED.get(),
             ModBlocks.STORAGE_CABINET_PALE_OAK.get(),
+            ModBlocks.STORAGE_CABINET_POPLAR.get(),
             ModBlocks.KITCHEN_STORAGE_CABINET_OAK.get(),
             ModBlocks.KITCHEN_STORAGE_CABINET_SPRUCE.get(),
             ModBlocks.KITCHEN_STORAGE_CABINET_BIRCH.get(),
@@ -311,6 +321,7 @@ public class ModBlockEntities
             ModBlocks.KITCHEN_STORAGE_CABINET_CRIMSON.get(),
             ModBlocks.KITCHEN_STORAGE_CABINET_WARPED.get(),
             ModBlocks.KITCHEN_STORAGE_CABINET_PALE_OAK.get(),
+            ModBlocks.KITCHEN_STORAGE_CABINET_POPLAR.get(),
             ModBlocks.KITCHEN_STORAGE_CABINET_WHITE.get(),
             ModBlocks.KITCHEN_STORAGE_CABINET_ORANGE.get(),
             ModBlocks.KITCHEN_STORAGE_CABINET_MAGENTA.get(),
@@ -345,6 +356,7 @@ public class ModBlockEntities
             ModBlocks.BASIN_CRIMSON.get(),
             ModBlocks.BASIN_WARPED.get(),
             ModBlocks.BASIN_PALE_OAK.get(),
+            ModBlocks.BASIN_POPLAR.get(),
             ModBlocks.BASIN_WHITE.get(),
             ModBlocks.BASIN_ORANGE.get(),
             ModBlocks.BASIN_MAGENTA.get(),
@@ -375,6 +387,7 @@ public class ModBlockEntities
             ModBlocks.TOILET_CRIMSON.get(),
             ModBlocks.TOILET_WARPED.get(),
             ModBlocks.TOILET_PALE_OAK.get(),
+            ModBlocks.TOILET_POPLAR.get(),
             ModBlocks.TOILET_WHITE.get(),
             ModBlocks.TOILET_ORANGE.get(),
             ModBlocks.TOILET_MAGENTA.get(),
@@ -405,6 +418,7 @@ public class ModBlockEntities
             ModBlocks.BATH_CRIMSON.get(),
             ModBlocks.BATH_WARPED.get(),
             ModBlocks.BATH_PALE_OAK.get(),
+            ModBlocks.BATH_POPLAR.get(),
             ModBlocks.BATH_WHITE.get(),
             ModBlocks.BATH_ORANGE.get(),
             ModBlocks.BATH_MAGENTA.get(),

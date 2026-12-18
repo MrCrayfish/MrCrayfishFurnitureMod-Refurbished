@@ -152,6 +152,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.table(Blocks.CRIMSON_PLANKS, ModBlocks.TABLE_CRIMSON.get());
         this.table(Blocks.WARPED_PLANKS, ModBlocks.TABLE_WARPED.get());
         this.table(Blocks.PALE_OAK_PLANKS, ModBlocks.TABLE_PALE_OAK.get());
+        this.table(Blocks.POPLAR_PLANKS, ModBlocks.TABLE_POPLAR.get());
         this.chair(Blocks.OAK_PLANKS, ModBlocks.CHAIR_OAK.get());
         this.chair(Blocks.SPRUCE_PLANKS, ModBlocks.CHAIR_SPRUCE.get());
         this.chair(Blocks.BIRCH_PLANKS, ModBlocks.CHAIR_BIRCH.get());
@@ -163,6 +164,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.chair(Blocks.CRIMSON_PLANKS, ModBlocks.CHAIR_CRIMSON.get());
         this.chair(Blocks.WARPED_PLANKS, ModBlocks.CHAIR_WARPED.get());
         this.chair(Blocks.PALE_OAK_PLANKS, ModBlocks.CHAIR_PALE_OAK.get());
+        this.chair(Blocks.POPLAR_PLANKS, ModBlocks.CHAIR_POPLAR.get());
         this.desk(Blocks.OAK_PLANKS, ModBlocks.DESK_OAK.get());
         this.desk(Blocks.SPRUCE_PLANKS, ModBlocks.DESK_SPRUCE.get());
         this.desk(Blocks.BIRCH_PLANKS, ModBlocks.DESK_BIRCH.get());
@@ -174,6 +176,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.desk(Blocks.CRIMSON_PLANKS, ModBlocks.DESK_CRIMSON.get());
         this.desk(Blocks.WARPED_PLANKS, ModBlocks.DESK_WARPED.get());
         this.desk(Blocks.PALE_OAK_PLANKS, ModBlocks.DESK_PALE_OAK.get());
+        this.desk(Blocks.POPLAR_PLANKS, ModBlocks.DESK_POPLAR.get());
         this.drawer(Blocks.OAK_PLANKS, ModBlocks.DRAWER_OAK.get());
         this.drawer(Blocks.SPRUCE_PLANKS, ModBlocks.DRAWER_SPRUCE.get());
         this.drawer(Blocks.BIRCH_PLANKS, ModBlocks.DRAWER_BIRCH.get());
@@ -185,6 +188,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.drawer(Blocks.CRIMSON_PLANKS, ModBlocks.DRAWER_CRIMSON.get());
         this.drawer(Blocks.WARPED_PLANKS, ModBlocks.DRAWER_WARPED.get());
         this.drawer(Blocks.PALE_OAK_PLANKS, ModBlocks.DRAWER_PALE_OAK.get());
+        this.drawer(Blocks.POPLAR_PLANKS, ModBlocks.DRAWER_POPLAR.get());
         this.woodenKitchenCabinetry(Blocks.OAK_PLANKS, ModBlocks.KITCHEN_CABINETRY_OAK.get());
         this.woodenKitchenCabinetry(Blocks.SPRUCE_PLANKS, ModBlocks.KITCHEN_CABINETRY_SPRUCE.get());
         this.woodenKitchenCabinetry(Blocks.BIRCH_PLANKS, ModBlocks.KITCHEN_CABINETRY_BIRCH.get());
@@ -196,6 +200,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.woodenKitchenCabinetry(Blocks.CRIMSON_PLANKS, ModBlocks.KITCHEN_CABINETRY_CRIMSON.get());
         this.woodenKitchenCabinetry(Blocks.WARPED_PLANKS, ModBlocks.KITCHEN_CABINETRY_WARPED.get());
         this.woodenKitchenCabinetry(Blocks.PALE_OAK_PLANKS, ModBlocks.KITCHEN_CABINETRY_PALE_OAK.get());
+        this.woodenKitchenCabinetry(Blocks.POPLAR_PLANKS, ModBlocks.KITCHEN_CABINETRY_POPLAR.get());
         this.woodenKitchenDrawer(Blocks.OAK_PLANKS, ModBlocks.KITCHEN_DRAWER_OAK.get());
         this.woodenKitchenDrawer(Blocks.SPRUCE_PLANKS, ModBlocks.KITCHEN_DRAWER_SPRUCE.get());
         this.woodenKitchenDrawer(Blocks.BIRCH_PLANKS, ModBlocks.KITCHEN_DRAWER_BIRCH.get());
@@ -207,6 +212,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.woodenKitchenDrawer(Blocks.CRIMSON_PLANKS, ModBlocks.KITCHEN_DRAWER_CRIMSON.get());
         this.woodenKitchenDrawer(Blocks.WARPED_PLANKS, ModBlocks.KITCHEN_DRAWER_WARPED.get());
         this.woodenKitchenDrawer(Blocks.PALE_OAK_PLANKS, ModBlocks.KITCHEN_DRAWER_PALE_OAK.get());
+        this.woodenKitchenDrawer(Blocks.POPLAR_PLANKS, ModBlocks.KITCHEN_DRAWER_POPLAR.get());
         this.woodenKitchenSink(Blocks.OAK_PLANKS, ModBlocks.KITCHEN_SINK_OAK.get());
         this.woodenKitchenSink(Blocks.SPRUCE_PLANKS, ModBlocks.KITCHEN_SINK_SPRUCE.get());
         this.woodenKitchenSink(Blocks.BIRCH_PLANKS, ModBlocks.KITCHEN_SINK_BIRCH.get());
@@ -218,6 +224,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.woodenKitchenSink(Blocks.CRIMSON_PLANKS, ModBlocks.KITCHEN_SINK_CRIMSON.get());
         this.woodenKitchenSink(Blocks.WARPED_PLANKS, ModBlocks.KITCHEN_SINK_WARPED.get());
         this.woodenKitchenSink(Blocks.PALE_OAK_PLANKS, ModBlocks.KITCHEN_SINK_PALE_OAK.get());
+        this.woodenKitchenSink(Blocks.POPLAR_PLANKS, ModBlocks.KITCHEN_SINK_POPLAR.get());
         this.woodenKitchenStorageCabinet(Blocks.OAK_PLANKS, ModBlocks.KITCHEN_STORAGE_CABINET_OAK.get());
         this.woodenKitchenStorageCabinet(Blocks.SPRUCE_PLANKS, ModBlocks.KITCHEN_STORAGE_CABINET_SPRUCE.get());
         this.woodenKitchenStorageCabinet(Blocks.BIRCH_PLANKS, ModBlocks.KITCHEN_STORAGE_CABINET_BIRCH.get());
@@ -229,6 +236,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.woodenKitchenStorageCabinet(Blocks.CRIMSON_PLANKS, ModBlocks.KITCHEN_STORAGE_CABINET_CRIMSON.get());
         this.woodenKitchenStorageCabinet(Blocks.WARPED_PLANKS, ModBlocks.KITCHEN_STORAGE_CABINET_WARPED.get());
         this.woodenKitchenStorageCabinet(Blocks.PALE_OAK_PLANKS, ModBlocks.KITCHEN_STORAGE_CABINET_PALE_OAK.get());
+        this.woodenKitchenStorageCabinet(Blocks.POPLAR_PLANKS, ModBlocks.KITCHEN_STORAGE_CABINET_POPLAR.get());
         this.colouredKitchenCabinetry(Items.DYE.white(), ModBlocks.KITCHEN_CABINETRY_WHITE.get());
         this.colouredKitchenCabinetry(Items.DYE.orange(), ModBlocks.KITCHEN_CABINETRY_ORANGE.get());
         this.colouredKitchenCabinetry(Items.DYE.magenta(), ModBlocks.KITCHEN_CABINETRY_MAGENTA.get());
@@ -310,6 +318,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.cuttingBoard(Blocks.CRIMSON_PLANKS, ModBlocks.CUTTING_BOARD_CRIMSON.get());
         this.cuttingBoard(Blocks.WARPED_PLANKS, ModBlocks.CUTTING_BOARD_WARPED.get());
         this.cuttingBoard(Blocks.PALE_OAK_PLANKS, ModBlocks.CUTTING_BOARD_PALE_OAK.get());
+        this.cuttingBoard(Blocks.POPLAR_PLANKS, ModBlocks.CUTTING_BOARD_POPLAR.get());
         this.plate(ModBlocks.PLATE.get());
         this.crate(Blocks.OAK_PLANKS, ModBlocks.CRATE_OAK.get());
         this.crate(Blocks.SPRUCE_PLANKS, ModBlocks.CRATE_SPRUCE.get());
@@ -322,6 +331,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.crate(Blocks.CRIMSON_PLANKS, ModBlocks.CRATE_CRIMSON.get());
         this.crate(Blocks.WARPED_PLANKS, ModBlocks.CRATE_WARPED.get());
         this.crate(Blocks.PALE_OAK_PLANKS, ModBlocks.CRATE_PALE_OAK.get());
+        this.crate(Blocks.POPLAR_PLANKS, ModBlocks.CRATE_POPLAR.get());
         this.grill(Items.DYE.white(), ModBlocks.GRILL_WHITE.get());
         this.grill(Items.DYE.orange(), ModBlocks.GRILL_ORANGE.get());
         this.grill(Items.DYE.magenta(), ModBlocks.GRILL_MAGENTA.get());
@@ -365,6 +375,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.mailbox(Blocks.CRIMSON_PLANKS, ModBlocks.MAIL_BOX_CRIMSON.get());
         this.mailbox(Blocks.WARPED_PLANKS, ModBlocks.MAIL_BOX_WARPED.get());
         this.mailbox(Blocks.PALE_OAK_PLANKS, ModBlocks.MAIL_BOX_PALE_OAK.get());
+        this.mailbox(Blocks.POPLAR_PLANKS, ModBlocks.MAIL_BOX_POPLAR.get());
         this.postBox(ModBlocks.POST_BOX.get());
         this.trampoline(Items.DYE.white(), ModBlocks.TRAMPOLINE_WHITE.get());
         this.trampoline(Items.DYE.orange(), ModBlocks.TRAMPOLINE_ORANGE.get());
@@ -407,6 +418,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.latticeFence(Blocks.CRIMSON_PLANKS, ModBlocks.LATTICE_FENCE_CRIMSON.get());
         this.latticeFence(Blocks.WARPED_PLANKS, ModBlocks.LATTICE_FENCE_WARPED.get());
         this.latticeFence(Blocks.PALE_OAK_PLANKS, ModBlocks.LATTICE_FENCE_PALE_OAK.get());
+        this.latticeFence(Blocks.POPLAR_PLANKS, ModBlocks.LATTICE_FENCE_POPLAR.get());
         this.latticeFenceGate(Blocks.OAK_PLANKS, ModBlocks.LATTICE_FENCE_GATE_OAK.get());
         this.latticeFenceGate(Blocks.SPRUCE_PLANKS, ModBlocks.LATTICE_FENCE_GATE_SPRUCE.get());
         this.latticeFenceGate(Blocks.BIRCH_PLANKS, ModBlocks.LATTICE_FENCE_GATE_BIRCH.get());
@@ -418,6 +430,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.latticeFenceGate(Blocks.CRIMSON_PLANKS, ModBlocks.LATTICE_FENCE_GATE_CRIMSON.get());
         this.latticeFenceGate(Blocks.WARPED_PLANKS, ModBlocks.LATTICE_FENCE_GATE_WARPED.get());
         this.latticeFenceGate(Blocks.PALE_OAK_PLANKS, ModBlocks.LATTICE_FENCE_GATE_PALE_OAK.get());
+        this.latticeFenceGate(Blocks.POPLAR_PLANKS, ModBlocks.LATTICE_FENCE_GATE_POPLAR.get());
         this.doorMat(ModBlocks.DOOR_MAT.get());
         this.sofa(Items.DYE.white(), ModBlocks.SOFA_WHITE.get());
         this.sofa(Items.DYE.orange(), ModBlocks.SOFA_ORANGE.get());
@@ -478,6 +491,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.ceilingFan(Blocks.CRIMSON_PLANKS, ModBlocks.CEILING_FAN_CRIMSON_LIGHT.get(), ModBlocks.CEILING_FAN_CRIMSON_DARK.get());
         this.ceilingFan(Blocks.WARPED_PLANKS, ModBlocks.CEILING_FAN_WARPED_LIGHT.get(), ModBlocks.CEILING_FAN_WARPED_DARK.get());
         this.ceilingFan(Blocks.PALE_OAK_PLANKS, ModBlocks.CEILING_FAN_PALE_OAK_LIGHT.get(), ModBlocks.CEILING_FAN_PALE_OAK_DARK.get());
+        this.ceilingFan(Blocks.PALE_OAK_PLANKS, ModBlocks.CEILING_FAN_POPLAR_LIGHT.get(), ModBlocks.CEILING_FAN_POPLAR_DARK.get());
         this.ceilingLight(ModBlocks.CEILING_LIGHT_LIGHT.get(), ModBlocks.CEILING_LIGHT_DARK.get());
         this.lightswitch(ModBlocks.LIGHTSWITCH_LIGHT.get(), ModBlocks.LIGHTSWITCH_DARK.get());
         this.doorbell(ModBlocks.DOORBELL.get());
@@ -493,6 +507,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.storageCabinet(Blocks.CRIMSON_PLANKS, ModBlocks.STORAGE_CABINET_CRIMSON.get());
         this.storageCabinet(Blocks.WARPED_PLANKS, ModBlocks.STORAGE_CABINET_WARPED.get());
         this.storageCabinet(Blocks.PALE_OAK_PLANKS, ModBlocks.STORAGE_CABINET_PALE_OAK.get());
+        this.storageCabinet(Blocks.POPLAR_PLANKS, ModBlocks.STORAGE_CABINET_POPLAR.get());
         this.storageJar(Blocks.OAK_PLANKS, ModBlocks.STORAGE_JAR_OAK.get());
         this.storageJar(Blocks.SPRUCE_PLANKS, ModBlocks.STORAGE_JAR_SPRUCE.get());
         this.storageJar(Blocks.BIRCH_PLANKS, ModBlocks.STORAGE_JAR_BIRCH.get());
@@ -504,6 +519,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.storageJar(Blocks.CRIMSON_PLANKS, ModBlocks.STORAGE_JAR_CRIMSON.get());
         this.storageJar(Blocks.WARPED_PLANKS, ModBlocks.STORAGE_JAR_WARPED.get());
         this.storageJar(Blocks.PALE_OAK_PLANKS, ModBlocks.STORAGE_JAR_PALE_OAK.get());
+        this.storageJar(Blocks.POPLAR_PLANKS, ModBlocks.STORAGE_JAR_POPLAR.get());
         this.woodenToilet(Blocks.OAK_PLANKS, ModBlocks.TOILET_OAK.get());
         this.woodenToilet(Blocks.SPRUCE_PLANKS, ModBlocks.TOILET_SPRUCE.get());
         this.woodenToilet(Blocks.BIRCH_PLANKS, ModBlocks.TOILET_BIRCH.get());
@@ -515,6 +531,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.woodenToilet(Blocks.CRIMSON_PLANKS, ModBlocks.TOILET_CRIMSON.get());
         this.woodenToilet(Blocks.WARPED_PLANKS, ModBlocks.TOILET_WARPED.get());
         this.woodenToilet(Blocks.PALE_OAK_PLANKS, ModBlocks.TOILET_PALE_OAK.get());
+        this.woodenToilet(Blocks.POPLAR_PLANKS, ModBlocks.TOILET_POPLAR.get());
         this.colouredToilet(Items.DYE.white(), ModBlocks.TOILET_WHITE.get());
         this.colouredToilet(Items.DYE.orange(), ModBlocks.TOILET_ORANGE.get());
         this.colouredToilet(Items.DYE.magenta(), ModBlocks.TOILET_MAGENTA.get());
@@ -542,6 +559,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.woodenBasin(Blocks.CRIMSON_PLANKS, ModBlocks.BASIN_CRIMSON.get());
         this.woodenBasin(Blocks.WARPED_PLANKS, ModBlocks.BASIN_WARPED.get());
         this.woodenBasin(Blocks.PALE_OAK_PLANKS, ModBlocks.BASIN_PALE_OAK.get());
+        this.woodenBasin(Blocks.POPLAR_PLANKS, ModBlocks.BASIN_POPLAR.get());
         this.colouredBasin(Items.DYE.white(), ModBlocks.BASIN_WHITE.get());
         this.colouredBasin(Items.DYE.orange(), ModBlocks.BASIN_ORANGE.get());
         this.colouredBasin(Items.DYE.magenta(), ModBlocks.BASIN_MAGENTA.get());
@@ -569,6 +587,7 @@ public class CommonRecipeProvider extends RecipeProvider
         this.woodenBath(Blocks.CRIMSON_PLANKS, ModBlocks.BATH_CRIMSON.get());
         this.woodenBath(Blocks.WARPED_PLANKS, ModBlocks.BATH_WARPED.get());
         this.woodenBath(Blocks.PALE_OAK_PLANKS, ModBlocks.BATH_PALE_OAK.get());
+        this.woodenBath(Blocks.POPLAR_PLANKS, ModBlocks.BATH_POPLAR.get());
         this.colouredBath(Items.DYE.white(), ModBlocks.BATH_WHITE.get());
         this.colouredBath(Items.DYE.orange(), ModBlocks.BATH_ORANGE.get());
         this.colouredBath(Items.DYE.magenta(), ModBlocks.BATH_MAGENTA.get());
