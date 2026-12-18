@@ -37,17 +37,6 @@ public class NeoForgeClientEvents
     }
 
     @SubscribeEvent
-    private static void onRenderLevelStage(RenderLevelStageEvent.AfterLevel event)
-    {
-        Minecraft mc = Minecraft.getInstance();
-        if(mc.player == null || mc.level == null)
-            return;
-
-        // TODO 26.2 test
-        //mc.renderBuffers().bufferSource().endBatch(ClientServices.PLATFORM.getTelevisionScreenRenderType(CustomSheets.TV_CHANNELS_SHEET));
-    }
-
-    @SubscribeEvent
     private static void onDrawHighlight(ExtractBlockOutlineRenderStateEvent event)
     {
         Minecraft mc = Minecraft.getInstance();
@@ -71,13 +60,6 @@ public class NeoForgeClientEvents
     private static void afterWeather(RenderLevelStageEvent.AfterWeather event)
     {
         ElectricityRenderer.get().renderPowerableArea(null, event.getRenderPass());
-    }
-
-    @SubscribeEvent
-    private static void afterRenderLevel(RenderLevelStageEvent.AfterLevel event)
-    {
-        // TODO 26.2 test
-        //Minecraft.getInstance().renderBuffers().bufferSource().endBatch(ClientServices.PLATFORM.getTelevisionScreenRenderType(CustomSheets.TV_CHANNELS_SHEET));
     }
 
     @SubscribeEvent
