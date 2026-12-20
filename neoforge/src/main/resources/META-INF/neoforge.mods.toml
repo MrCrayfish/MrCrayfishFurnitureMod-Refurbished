@@ -20,6 +20,9 @@ file="META-INF/accesstransformer.cfg"
 [[mixins]]
 config = "${mod_id}.common.mixins.json"
 
+[[mixins]]
+config = "${mod_id}.neoforge.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"

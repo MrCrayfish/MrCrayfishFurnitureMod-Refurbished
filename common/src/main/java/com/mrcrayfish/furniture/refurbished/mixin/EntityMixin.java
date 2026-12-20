@@ -8,9 +8,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -20,52 +18,41 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Author: MrCrayfish
  */
 @Mixin(Entity.class)
-public abstract class EntityMixin
+public abstract class EntityMixin implements TrampolineBlock.FallPowerAccess
 {
-    @Shadow
-    private Level level;
-
     @Unique
     private float refurbished_furniture$fallPower;
 
-    @Shadow
-    public abstract BlockPos getBlockPosBelowThatAffectsMyMovement();
+    @Override
+    public float refurbished_furniture$fallPower()
+    {
+        return this.refurbished_furniture$fallPower;
+    }
+
+    @Override
+    public void refurbished_furniture$resetFallPower()
+    {
+        this.refurbished_furniture$fallPower = 0;
+    }
 
     @Inject(method = "getBlockJumpFactor", at = @At(value = "RETURN"), cancellable = true)
     private void refurbished_furniture$ModifyJumpFactor(CallbackInfoReturnable<Float> cir)
     {
-        BlockPos pos = this.getBlockPosBelowThatAffectsMyMovement();
-        BlockState state = this.level.getBlockState(pos);
+        Entity entity = (Entity) (Object) this;
+        BlockPos pos = entity.getBlockPosBelowThatAffectsMyMovement();
+        BlockState state = entity.level().getBlockState(pos);
         if(state.getBlock() instanceof TrampolineBlock block)
         {
-            cir.setReturnValue(block.getJumpModifier(this.level, state, pos));
+            cir.setReturnValue(block.getJumpModifier(entity.level(), state, pos));
         }
     }
 
-    @SuppressWarnings({"DataFlowIssue", "deprecation"})
-    @Inject(method = "move", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getOnPosLegacy()Lnet/minecraft/core/BlockPos;", ordinal = 0))
-    private void refurbished_furniture$ApplyTrampolinePhysics(MoverType type, Vec3 motion, CallbackInfo info, @Local(ordinal = 1) Vec3 moved)
+    @Inject(method = "move", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getOnPosLegacy()Lnet/minecraft/core/BlockPos;"))
+    private void refurbished_furniture$ApplyTrampolinePhysics(MoverType moverType, Vec3 delta, CallbackInfo ci, @Local(name = "movement") Vec3 movement, @Local(name = "movedVertically") boolean movedVertically)
     {
-        Entity entity = (Entity) (Object) this;
-        if(entity.onGround())
+        if(movement.y < 0.0)
         {
-            if(this.refurbished_furniture$fallPower > 0)
-            {
-                BlockPos pos = entity.getOnPosLegacy();
-                BlockState state = entity.level().getBlockState(pos);
-                if(entity.isLocalInstanceAuthoritative())
-                {
-                    if(state.getBlock() instanceof TrampolineBlock trampoline)
-                    {
-                        trampoline.applyPhysics(pos, state, entity, this.refurbished_furniture$fallPower);
-                    }
-                }
-                this.refurbished_furniture$fallPower = 0;
-            }
-        }
-        else if(moved.y < 0.0)
-        {
-            this.refurbished_furniture$fallPower -= (float) moved.y;
+            this.refurbished_furniture$fallPower -= (float) movement.y;
         }
     }
 }

@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
@@ -148,37 +150,19 @@ public class TrampolineBlock extends FurnitureBlock implements BlockTagSupplier
         if(entity.isSuppressingBounce())
             return;
 
-        float bounceForce = 2.0F;
-        float maxBounceHeight = Config.SERVER.trampoline.maxBounceHeight.get().floatValue() * state.getValue(SHAPE).bounceScale * 0.75F;
-        float bounceHeight = Math.min(fallPower * bounceForce, maxBounceHeight - 0.25F);
-        entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.5, 0, 1.5));
-        entity.push(0, Math.sqrt(0.22 * (bounceHeight + 0.25F)), 0);
-        Level level = entity.level();
-        this.spawnBounceParticle(level, entity, pos, !(entity instanceof Player));
-        if(level.isClientSide())
+        if(entity.isLocalInstanceAuthoritative())
         {
-            if(entity.isClientAuthoritative() && entity.getControllingPassenger() instanceof Player player)
-            {
-                entity = player;
-            }
-            level.playSound(entity, pos, ModSounds.BLOCK_TRAMPOLINE_BOUNCE.get(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.2F + 0.9F);
+            float bounceForce = 2.0F;
+            float maxBounceHeight = Config.SERVER.trampoline.maxBounceHeight.get().floatValue() * state.getValue(SHAPE).bounceScale * 0.75F;
+            float bounceHeight = Math.min(fallPower * bounceForce, maxBounceHeight - 0.25F);
+            entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.5, 0, 1.5));
+            entity.push(0, Math.sqrt(0.22 * (bounceHeight + 0.25F)), 0);
+            entity.syncPosition = true;
         }
-        else
-        {
-            level.playSound(null, pos, ModSounds.BLOCK_TRAMPOLINE_BOUNCE.get(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.2F + 0.9F);
-        }
-    }
 
-    // TODO 26.2 find how to reimplement bounce
-    /*@Override
-    public void updateEntityMovementAfterFallOn(BlockGetter getter, Entity entity)
-    {
-        Vec3 movement = entity.getDeltaMovement();
-        if(movement.y < 0)
-        {
-            super.updateEntityMovementAfterFallOn(getter, entity);
-        }
-    }*/
+        boolean superBounce = !(entity instanceof ServerPlayer player) || player.getLastClientInput().jump();
+        this.spawnBounceParticleAndPlaySound(entity.level(), entity, pos, superBounce);
+    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
@@ -222,7 +206,7 @@ public class TrampolineBlock extends FurnitureBlock implements BlockTagSupplier
         if(level.isClientSide())
         {
             level.playLocalSound(pos, ModSounds.BLOCK_TRAMPOLINE_SUPER_BOUNCE.get(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.75F, false);
-            this.spawnBounceParticle(level, entity, pos, true);
+            this.spawnBounceParticleAndPlaySound(level, entity, pos, true);
         }
     }
 
@@ -232,26 +216,70 @@ public class TrampolineBlock extends FurnitureBlock implements BlockTagSupplier
      *
      * @param level          the level containing the trampoline
      * @param bouncingEntity the entity who is bouncing
-     * @param pos
-     * @param superBounce    true if should be a super bounce particle
+     * @param pos            the block pos of the trampoline
+     * @param superBounce    true if the type of bounce was a super version (aka the player is holding jump button)
      */
-    private void spawnBounceParticle(Level level, Entity bouncingEntity, BlockPos pos, boolean superBounce)
+    private void spawnBounceParticleAndPlaySound(Level level, Entity bouncingEntity, BlockPos pos, boolean superBounce)
     {
-        if(!level.isClientSide())
+        ParticleOptions bounceParticle = superBounce ? ModParticleTypes.SUPER_BOUNCE.get() : ModParticleTypes.BOUNCE.get();
+        Vec3 bouncePos = new Vec3(bouncingEntity.xo, pos.getY() + 0.82, bouncingEntity.zo);
+
+        // When on the client and the bouncing entity is authoritative over physics, play the bounce particle and sound.
+        if(level.isClientSide())
         {
-            // Special case because animals don't trigger client side
-            if(!(bouncingEntity instanceof Player))
+            // This means only runs for the LocalPlayer, not a RemotePlayer.
+            if(bouncingEntity.isLocalInstanceAuthoritative())
             {
-                ParticleOptions particle = superBounce ? ModParticleTypes.SUPER_BOUNCE.get() : ModParticleTypes.BOUNCE.get();
-                Vec3 particlePos = Vec3.upFromBottomCenterOf(pos, 0.82);
-                ((ServerLevel) level).sendParticles(particle, bouncingEntity.xo, particlePos.y, bouncingEntity.zo, 0, 0, 0, 0, 0);
+                level.addParticle(bounceParticle, bouncePos.x, bouncePos.y, bouncePos.z, 0, 0, 0);
+                level.playLocalSound(bouncePos.x, bouncePos.y, bouncePos.z, ModSounds.BLOCK_TRAMPOLINE_BOUNCE.get(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.2F + 0.9F, false);
             }
             return;
         }
 
-        ParticleOptions particle = superBounce ? ModParticleTypes.SUPER_BOUNCE.get() : ModParticleTypes.BOUNCE.get();
-        Vec3 particlePos = Vec3.upFromBottomCenterOf(pos, 0.82);
-        level.addParticle(particle, bouncingEntity.xo, particlePos.y, bouncingEntity.zo, 0, 0, 0);
+        // Otherwise when on the server, exclude the authoritative entity since the particle/sound have
+        // already been run on the client (we only want it to run once for a bounce).
+        if(level instanceof ServerLevel serverLevel)
+        {
+            Entity exclude = getExcludedEntity(bouncingEntity);
+            for(ServerPlayer player : serverLevel.players())
+            {
+                if(player != exclude)
+                {
+                    ParticleOptions particle = superBounce ? ModParticleTypes.SUPER_BOUNCE.get() : ModParticleTypes.BOUNCE.get();
+                    serverLevel.sendParticles(particle, bouncePos.x, bouncePos.y, bouncePos.z, 0, 0, 0, 0, 0);
+                }
+            }
+            level.playSound(exclude, bouncePos.x, bouncePos.y, bouncePos.z, ModSounds.BLOCK_TRAMPOLINE_BOUNCE.get(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.2F + 0.9F);
+        }
+    }
+
+    /**
+     * Gets the entity to exclude when broadcasting the bounce particles and sound so it doesn't
+     * duplicate on particles and sound.
+     *
+     * @param bouncingEntity the entity that bounced on the trampoline
+     * @return the entity to exclude from the broadcast or {@code null} to send to all players
+     */
+    @Nullable
+    private static Entity getExcludedEntity(Entity bouncingEntity)
+    {
+        // If entity physics are not controlled locally, return null to play particle/sound for every player.
+        if(!bouncingEntity.isClientAuthoritative())
+            return null;
+
+        // If the bounding entity is a player, the sound/particle should run for every player except the bouncing
+        // entity (the player) as they would have already had the effects run locally.
+        if(bouncingEntity instanceof Player player)
+            return player;
+
+        // If the bouncing entity is controlled by a player, for example, a player holding a carrot
+        // on a stick while riding a pig, the player is authoritative and the particle/sound is handled
+        // locally, so do not broadcast a second particle/sound to the player (aka exlucde them).
+        if(bouncingEntity.getControllingPassenger() instanceof Player player)
+            return player;
+
+        // If no cases are matched, play particle/sound for every player
+        return null;
     }
 
     // To reduce the number of block states, an enum is being used to define only valid shapes.
@@ -358,5 +386,12 @@ public class TrampolineBlock extends FurnitureBlock implements BlockTagSupplier
             }
             return value;
         }
+    }
+
+    public interface FallPowerAccess
+    {
+        float refurbished_furniture$fallPower();
+
+        void refurbished_furniture$resetFallPower();
     }
 }
