@@ -6,10 +6,7 @@ import com.mrcrayfish.furniture.refurbished.blockentity.CuttingBoardBlockEntity;
 import com.mrcrayfish.furniture.refurbished.blockentity.KitchenSinkBlockEntity;
 import com.mrcrayfish.furniture.refurbished.blockentity.StorageJarBlockEntity;
 import com.mrcrayfish.furniture.refurbished.blockentity.fluid.FluidContainer;
-import com.mrcrayfish.furniture.refurbished.core.ModBlockEntities;
-import com.mrcrayfish.furniture.refurbished.core.ModDamageTypes;
-import com.mrcrayfish.furniture.refurbished.core.ModItems;
-import com.mrcrayfish.furniture.refurbished.core.ModRecipeTypes;
+import com.mrcrayfish.furniture.refurbished.core.*;
 import com.mrcrayfish.furniture.refurbished.data.*;
 import com.mrcrayfish.furniture.refurbished.network.Network;
 import com.mrcrayfish.furniture.refurbished.network.message.MessageWorkbench;
@@ -215,13 +212,13 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
     public void onInitializeDataGenerator(FabricDataGenerator generator)
     {
         FabricDataGenerator.Pack pack = generator.createPack();
-        pack.addProvider((output, lookup) -> new FabricTagsProvider.BlockTagsProvider(output, lookup) {
+        FabricTagsProvider.BlockTagsProvider blockTagsProvider = pack.addProvider((output, lookup) -> new FabricTagsProvider.BlockTagsProvider(output, lookup) {
             @Override
             protected void addTags(HolderLookup.Provider provider) {
                 CommonBlockTagsProvider.addTags(this::tag);
             }
         });
-        pack.addProvider((output, lookup) -> new FabricTagsProvider.ItemTagsProvider(output, lookup) {
+        pack.addProvider((output, lookup) -> new FabricTagsProvider.ItemTagsProvider(output, lookup, blockTagsProvider) {
             @Override
             protected void addTags(HolderLookup.Provider provider) {
                 CommonItemTagsProvider.addTags(this::tag);
@@ -234,12 +231,14 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
     @Override
     public void buildRegistry(RegistrySetBuilder builder)
     {
-        builder.add(CommonRecipeProvider.create()).add(Registries.DAMAGE_TYPE, ModDamageTypes::bootstrap);
+        builder.add(Registries.DAMAGE_TYPE, ModDamageTypes::bootstrap);
+        builder.add(Registries.BLOCK_SOUND_SET, ModBlockSoundSets::bootstrap);
+        builder.add(Registries.DISPENSE_BEHAVIOR, ModDispenseBehaviours::bootstrap);
     }
 
     @Override
     public void buildReloadableRegistry(RegistrySetBuilder builder)
     {
-        builder.add(Registries.LOOT_TABLE, new CommonLootTableProvider());
+        builder.add(CommonRecipeProvider.create()).add(Registries.LOOT_TABLE, new CommonLootTableProvider());
     }
 }
