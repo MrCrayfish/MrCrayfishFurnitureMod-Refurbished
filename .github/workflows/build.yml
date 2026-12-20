@@ -1,173 +1,266 @@
-name: Build Mod
+name: Build
+
 on:
   push:
     tags:
       - 'v*'
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     environment: Build
     permissions:
       contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GPR_USER: ${{ github.repository_owner }}
+      GPR_KEY: ${{ secrets.GPR_TOKEN }}
+      PACKAGES_REPO: ${{ vars.PACKAGES_REPOSITORY }}
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
-      - name: Set up JDK 25
-        uses: actions/setup-java@v5
-        with:
-          java-version: '25'
-          distribution: 'temurin'
-      - name: Validate Gradle Wrapper
-        uses: gradle/actions/wrapper-validation@v6
-      - name: Read mod data from gradle.properties
-        id: mod_data
-        uses: christian-draeger/read-properties@1.1.1
-        with:
-          path: './gradle.properties'
-          properties: 'mod_id mod_version minecraft_version'
-      - name: Validate tag format
+
+      - name: Read gradle.properties and check the tag
+        id: mod
         run: |
           set -euo pipefail
-          tag="${{ github.ref_name }}"
-          expected_mc_version="${{ steps.mod_data.outputs.minecraft_version }}"
-          expected_mod_version="${{ steps.mod_data.outputs.mod_version }}"
-          mod_version="$(printf '%s\n' "${tag:1}" | cut -d'+' -f1)"
-          mc_version="$(printf '%s\n' "${tag:1}" | cut -d'+' -f2)"
-          if [[ "${tag:0:1}" != "v" ]]; then
-            echo "Tag must start with v"
-            exit 1
-          elif [[ "$mc_version" != "$expected_mc_version" ]]; then
-            echo "The minecraft version in the tag does not match the gradle property"
-            exit 1
-          elif [[ "$mod_version" != "$expected_mod_version" ]]; then
-            echo "The mod version in the tag does not match the gradle property"
+
+          prop() {
+            # Value of a key in gradle.properties, trimmed; empty when missing.
+            sed -n "s/^[[:space:]]*$1[[:space:]]*[=:][[:space:]]*//p" gradle.properties | tail -n 1 | tr -d '\r' | sed 's/[[:space:]]*$//'
+          }
+
+          mod_id="$(prop mod_id)"
+          mod_version="$(prop mod_version)"
+          minecraft_version="$(prop minecraft_version)"
+          java_version="$(prop java_version)"
+
+          for key in mod_id mod_version minecraft_version java_version; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error file=gradle.properties::$key is missing from gradle.properties"
+              exit 1
+            fi
+          done
+
+          expected="v${mod_version}+${minecraft_version}"
+          if [[ "$TAG" != "$expected" ]]; then
+            echo "::error::Tag $TAG doesn't match gradle.properties (expected $expected)"
             exit 1
           fi
-          echo "Tag validation sucessful!"
-      - name: Load Keystore
-        id: load_keystore
+
+          # Versions look like 1.2.3 or 1.2.3-beta.1 (both parts).
+          part='[0-9]+(\.[0-9]+){1,3}(-[0-9A-Za-z.-]+)?'
+          if [[ ! "${mod_version}+${minecraft_version}" =~ ^${part}\+${part}$ ]]; then
+            echo "::error::${mod_version}+${minecraft_version} isn't a valid release version (e.g. 1.2.3+26.1 or 1.2.3-beta.1+26.1)"
+            exit 1
+          fi
+
+          # Mod ids can't contain "-", so the loader is always the text after
+          # "{mod_id}-" in a jar's name.
+          if [[ ! "$mod_id" =~ ^[a-z][a-z0-9_]*$ ]]; then
+            echo "::error::mod_id \"$mod_id\" must be lowercase letters, digits and underscores"
+            exit 1
+          fi
+
+          loaders=()
+          for loader in fabric neoforge forge; do
+            if [[ -f "$loader/build.gradle" ]] && grep -Eq "^[[:space:]]*includeModloader\([\"']${loader}[\"']\)" settings.gradle; then
+              loaders+=("$loader")
+            fi
+          done
+          if [[ ${#loaders[@]} -eq 0 ]]; then
+            echo "::error file=settings.gradle::No loaders found (expected includeModloader(\"fabric\") etc.)"
+            exit 1
+          fi
+
+          # A "-" in the mod version (1.2.3-beta.1) makes a GitHub pre-release.
+          prerelease=false
+          [[ "$mod_version" == *-* ]] && prerelease=true
+
+          {
+            echo "mod_id=$mod_id"
+            echo "version=${mod_version}+${minecraft_version}"
+            echo "java_version=$java_version"
+            echo "loaders=${loaders[*]}"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Building $mod_id ${mod_version}+${minecraft_version} for ${loaders[*]} on Java $java_version"
+
+      - name: Set up JDK ${{ steps.mod.outputs.java_version }}
+        uses: actions/setup-java@v6
+        with:
+          java-version: ${{ steps.mod.outputs.java_version }}
+          distribution: temurin
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+
+      - name: Load keystore
+        id: keystore
         env:
           JKS: ${{ secrets.MRCRAYFISH_JKS }}
         if: ${{ env.JKS != '' }}
         run: |
-          echo "${{ env.JKS }}" > keystore.jks.tmp
-          base64 -d -i keystore.jks.tmp > keystore.jks
-          rm keystore.jks.tmp
-          KEYSTORE_PATH="$(pwd)/keystore.jks"
-          echo "keystore=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
-          echo "Keystore succesfully loaded into ./keystore.jks"
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
-      - name: Data Generation (NeoForge)
+          set -euo pipefail
+          printf '%s' "$JKS" | base64 -d > "$RUNNER_TEMP/keystore.jks"
+          echo "path=$RUNNER_TEMP/keystore.jks" >> "$GITHUB_OUTPUT"
+          echo "Keystore loaded"
+
+      - name: Data generation
         env:
-          GPR_USER: "MrCrayfish"
-          GPR_KEY: ${{ secrets.GPR_TOKEN }}
-          PACKAGES_REPO: ${{ vars.PACKAGES_REPOSITORY }}
-          TARGET_LOADER: "neoforge"
-        run: ./gradlew :neoforge:runData
-      - name: Data Generation (Fabric)
+          LOADERS: ${{ steps.mod.outputs.loaders }}
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ran=false
+          for loader in $LOADERS; do
+            task=""
+            case "$loader" in
+              fabric)
+                grep -qs '"fabric-datagen"' fabric/src/main/resources/fabric.mod.json && task=runDatagen ;;
+              neoforge|forge)
+                grep -rqs 'GatherDataEvent' "$loader/src" && task=runData ;;
+            esac
+            if [[ -n "$task" ]]; then
+              echo "::group::$loader: $task"
+              TARGET_LOADER="$loader" ./gradlew ":$loader:$task"
+              echo "::endgroup::"
+              ran=true
+            fi
+          done
+          [[ "$ran" == true ]] || echo "No data generators found; skipped."
+
+      - name: Build
         env:
-          GPR_USER: "MrCrayfish"
-          GPR_KEY: ${{ secrets.GPR_TOKEN }}
-          PACKAGES_REPO: ${{ vars.PACKAGES_REPOSITORY }}
-          TARGET_LOADER: "fabric"
-        run: ./gradlew :fabric:runDatagen
-      - name: Build (Common)
-        env:
-          GPR_USER: "MrCrayfish"
-          GPR_KEY: ${{ secrets.GPR_TOKEN }}
-          PACKAGES_REPO: ${{ vars.PACKAGES_REPOSITORY }}
-          TARGET_LOADER: "common"
-        run: ./gradlew :common:build
-      - name: Build (NeoForge)
-        env:
-          GPR_USER: "MrCrayfish"
-          GPR_KEY: ${{ secrets.GPR_TOKEN }}
-          PACKAGES_REPO: ${{ vars.PACKAGES_REPOSITORY }}
-          KEYSTORE: ${{ steps.load_keystore.outputs.keystore }}
+          LOADERS: ${{ steps.mod.outputs.loaders }}
+          KEYSTORE: ${{ steps.keystore.outputs.path }}
           KEYSTORE_ALIAS: ${{ secrets.MRCRAYFISH_JKS_ALIAS }}
           KEYSTORE_PASS: ${{ secrets.MRCRAYFISH_JKS_PASSPHRASE }}
-          TARGET_LOADER: "neoforge"
-        run: ./gradlew :neoforge:build
-      - name: Build (Fabric)
+        run: |
+          set -euo pipefail
+          echo "::group::common"
+          TARGET_LOADER=common ./gradlew :common:build
+          echo "::endgroup::"
+          for loader in $LOADERS; do
+            echo "::group::$loader"
+            TARGET_LOADER="$loader" ./gradlew ":$loader:build"
+            echo "::endgroup::"
+          done
+
+      - name: Collect jars
         env:
-          GPR_USER: "MrCrayfish"
-          GPR_KEY: ${{ secrets.GPR_TOKEN }}
-          PACKAGES_REPO: ${{ vars.PACKAGES_REPOSITORY }}
-          KEYSTORE: ${{ steps.load_keystore.outputs.keystore }}
-          KEYSTORE_ALIAS: ${{ secrets.MRCRAYFISH_JKS_ALIAS }}
-          KEYSTORE_PASS: ${{ secrets.MRCRAYFISH_JKS_PASSPHRASE }}
-          TARGET_LOADER: "fabric"
-        run: ./gradlew :fabric:build
-      - name: Construct artifact files
-        id: artifacts
+          LOADERS: ${{ steps.mod.outputs.loaders }}
+          MOD_ID: ${{ steps.mod.outputs.mod_id }}
+          VERSION: ${{ steps.mod.outputs.version }}
+          SIGNED: ${{ steps.keystore.outputs.path != '' }}
         run: |
-          echo "neoforge=neoforge/build/libs/${{ steps.mod_data.outputs.mod_id }}-neoforge-${{ steps.mod_data.outputs.mod_version }}+${{ steps.mod_data.outputs.minecraft_version }}-signed.jar" >> "$GITHUB_OUTPUT"
-          echo "fabric=fabric/build/libs/${{ steps.mod_data.outputs.mod_id }}-fabric-${{ steps.mod_data.outputs.mod_version }}+${{ steps.mod_data.outputs.minecraft_version }}-signed.jar" >> "$GITHUB_OUTPUT"
-      - name: Create Changelog Files
-        run: |
-          echo "" > CHANGELOG.txt
-          echo "### Technical Changelog:" >> RELEASE_BODY.md
-          tag_count=$(git tag --merged | wc -l)
-          if [ "$tag_count" -ge 2 ]; then
-            latest_tag=$(git describe --tags --abbrev=0)
-            previous_tag=$(git describe --tags --abbrev=0 --exclude=$latest_tag)
-            git log "$previous_tag..$latest_tag^" --oneline --pretty="- %s (%H)" >> RELEASE_BODY.md
-            git log "$previous_tag..$latest_tag^" --oneline --pretty="%s" >> CHANGELOG.txt
-          else
-            echo "No changes"
-          fi
-          echo "### Download:" >> RELEASE_BODY.md
-          echo "- Official Website: https://mrcrayfish.com/mods/${{ steps.mod_data.outputs.mod_id }}" >> RELEASE_BODY.md
-          echo "- CurseForge: https://curseforge.com/minecraft/mc-mods/framework" >> RELEASE_BODY.md
-      - name: Import GPG
+          set -euo pipefail
+          mkdir -p dist
+          for loader in $LOADERS; do
+            jar="$loader/build/libs/${MOD_ID}-${loader}-${VERSION}"
+            if [[ "$SIGNED" == true ]]; then
+              jar="${jar}-signed.jar"
+            else
+              jar="${jar}.jar"
+              echo "::warning::No keystore: releasing the unsigned $loader jar"
+            fi
+            if [[ ! -f "$jar" ]]; then
+              echo "::error::Expected $jar but it wasn't built. Found:"
+              ls -l "$loader/build/libs" || true
+              exit 1
+            fi
+            cp "$jar" dist/
+          done
+          ls -l dist
+
+      - name: Import GPG key
+        id: gpg
         env:
           SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
           SIGNING_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         if: ${{ env.SIGNING_KEY != '' && env.SIGNING_PASSPHRASE != '' }}
-        uses: crazy-max/ghaction-import-gpg@v7.0.0
+        uses: crazy-max/ghaction-import-gpg@v7
         with:
           gpg_private_key: ${{ env.SIGNING_KEY }}
           passphrase: ${{ env.SIGNING_PASSPHRASE }}
-      - name: GPG Sign
+
+      - name: Sign jars with GPG
+        if: ${{ steps.gpg.outcome == 'success' }}
         env:
           SIGNING_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        if: ${{ env.SIGNING_PASSPHRASE != '' }}
         run: |
-          gpg --batch --yes --passphrase "${{ env.SIGNING_PASSPHRASE }}" --armor --detach-sign ${{ steps.artifacts.outputs.neoforge }}
-          gpg --batch --yes --passphrase "${{ env.SIGNING_PASSPHRASE }}" --armor --detach-sign ${{ steps.artifacts.outputs.fabric }}
+          set -euo pipefail
+          for jar in dist/*.jar; do
+            printf '%s' "$SIGNING_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign "$jar"
+          done
+          ls -l dist
+
+      - name: Write changelog
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # Commits since the previous v* tag reachable from this one, minus
+          # the "🏷️ Update mod version" bumps.
+          previous="$(git describe --tags --abbrev=0 --match 'v*' "${TAG}^" 2>/dev/null || true)"
+          if [[ -n "$previous" ]]; then
+            git log "${previous}..${TAG}" --no-merges --pretty='- %s' \
+              | grep -v -E 'Update mod version$' > RELEASE_BODY.md || true
+            [[ -s RELEASE_BODY.md ]] || echo "- No changes" > RELEASE_BODY.md
+            printf '\n**Full changelog:** %s/compare/%s...%s\n' "$REPO_URL" "$previous" "$TAG" >> RELEASE_BODY.md
+          else
+            echo "- First release" > RELEASE_BODY.md
+          fi
+          cat RELEASE_BODY.md
+
       - name: Publish to GitHub Packages
         env:
-          GPR_USER: "MrCrayfish"
-          GPR_KEY: ${{ secrets.GPR_TOKEN }}
-          PACKAGES_REPO: ${{ vars.PACKAGES_REPOSITORY }}
           SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
           SIGNING_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: ./gradlew publish
-      - name: Stop Gradle
-        run: ./gradlew --stop
-      - name: Create Release
-        uses: ncipollo/release-action@v1
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
         with:
-          name: '${{ steps.mod_data.outputs.mod_version }}+${{ steps.mod_data.outputs.minecraft_version }}'
-          artifacts: "${{ steps.artifacts.outputs.neoforge }},${{ steps.artifacts.outputs.neoforge }}.asc,${{ steps.artifacts.outputs.fabric }},${{ steps.artifacts.outputs.fabric }}.asc,CHANGELOG.txt"
-          bodyFile: "RELEASE_BODY.md"
-      - name: Prepare Artifacts
+          name: ${{ steps.mod.outputs.mod_id }}-${{ steps.mod.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.mod.outputs.version }}
+          PRERELEASE: ${{ steps.mod.outputs.prerelease }}
         run: |
-          mkdir artifacts
-          mv ${{ steps.artifacts.outputs.neoforge }} artifacts
-          mv ${{ steps.artifacts.outputs.neoforge }}.asc artifacts
-          mv ${{ steps.artifacts.outputs.fabric }} artifacts
-          mv ${{ steps.artifacts.outputs.fabric }}.asc artifacts
-      - name: Upload Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: '${{ steps.mod_data.outputs.mod_id }}-${{ steps.mod_data.outputs.mod_version }}+${{ steps.mod_data.outputs.minecraft_version }}'
-          path: artifacts
-      - name: Delete tag on fail
-        if: failure()
+          set -euo pipefail
+          gh release create "$TAG" dist/* \
+            --verify-tag \
+            --draft \
+            --title "$VERSION" \
+            --notes-file RELEASE_BODY.md \
+            --prerelease="$PRERELEASE"
+          gh release edit "$TAG" --draft=false
+          echo "Released $VERSION: ${{ github.server_url }}/${{ github.repository }}/releases/tag/$TAG"
+
+      - name: Delete tag on failure
+        if: ${{ failure() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo "Cleaning up tag..."
-          git push origin :refs/tags/${{ github.ref_name }}
+          # Leave a release that was already published (e.g. a re-run of a
+          # good build) and its tag alone.
+          draft="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)"
+          if [[ "$draft" == false ]]; then
+            echo "$TAG is already released; keeping the tag."
+            exit 0
+          fi
+          [[ "$draft" == true ]] && gh release delete "$TAG" --yes
+          git push origin ":refs/tags/$TAG"
