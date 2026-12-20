@@ -388,10 +388,20 @@ public class TrampolineBlock extends FurnitureBlock implements BlockTagSupplier
         }
     }
 
+    /**
+     * Interface that is injected into Entity via a mixin. This implements logic required for the
+     * trampolines fall power.
+     */
     public interface FallPowerAccess
     {
+        /**
+         * @return the current fall power of the entity
+         */
         float refurbished_furniture$fallPower();
 
+        /**
+         * Resets the entity's fall power back to zero
+         */
         void refurbished_furniture$resetFallPower();
     }
 }
