@@ -3,10 +3,11 @@ package com.mrcrayfish.furniture.refurbished.client;
 import com.mrcrayfish.framework.api.datagen.FrameworkModelProvider;
 import com.mrcrayfish.furniture.refurbished.Constants;
 import com.mrcrayfish.furniture.refurbished.client.electricity.ElectricityRenderer;
+import com.mrcrayfish.furniture.refurbished.core.ModBlockSoundSets;
+import com.mrcrayfish.furniture.refurbished.core.ModDamageTypes;
+import com.mrcrayfish.furniture.refurbished.core.ModDispenseBehaviours;
 import com.mrcrayfish.furniture.refurbished.data.*;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -15,7 +16,6 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
-import net.neoforged.neoforge.data.event.PackGenerator;
 
 /**
  * Author: MrCrayfish
@@ -36,7 +36,7 @@ public class ClientFurnitureMod
     }
 
     @SubscribeEvent
-    private static void onRegisterGuiOverlays(RegisterGuiLayersEvent event)
+    private static void onRegisterGuiOverlays(RegisterHudLayersEvent event)
     {
         ClientBootstrap.registerHudOverlays((id, overlay) -> {
             event.registerAboveAll(id, overlay::draw);
@@ -46,7 +46,11 @@ public class ClientFurnitureMod
     @SubscribeEvent
     private static void onGatherDataRegistry(GatherDataRegistryEntriesEvent event)
     {
-        event.add(CommonRecipeProvider.create()).add(Registries.LOOT_TABLE, new CommonLootTableProvider());
+        event.add(CommonRecipeProvider.create());
+        event.add(Registries.LOOT_TABLE, new CommonLootTableProvider());
+        event.add(Registries.DAMAGE_TYPE, ModDamageTypes::bootstrap);
+        event.add(Registries.BLOCK_SOUND_SET, ModBlockSoundSets::bootstrap);
+        event.add(Registries.DISPENSE_BEHAVIOR, ModDispenseBehaviours::bootstrap);
     }
 
     @SubscribeEvent
@@ -60,12 +64,9 @@ public class ClientFurnitureMod
     @SubscribeEvent
     private static void onGatherData(GatherDataEvent.Client event)
     {
-        DataGenerator generator = event.getGenerator();
-        PackOutput output = generator.getPackOutput();
-        PackGenerator packGenerator = event.getPackGenerator(output);
-        packGenerator.createWorldRegistryObjects(RegistriesProvider.BUILDER);
-        event.createBlockAndItemTags(NeoForgeBlockTagsProvider::new, NeoForgeItemTagsProvider::new);
-        event.addProvider(new FrameworkModelProvider(output, CommonBlockStatesGenerator::new, CommonItemModelsGenerator::new));
+        event.addProvider(NeoForgeBlockTagsProvider::new);
+        event.addProvider(NeoForgeItemTagsProvider::new);
+        event.addProvider(output -> new FrameworkModelProvider(output, CommonBlockStatesGenerator::new, CommonItemModelsGenerator::new));
     }
 
     @SubscribeEvent
