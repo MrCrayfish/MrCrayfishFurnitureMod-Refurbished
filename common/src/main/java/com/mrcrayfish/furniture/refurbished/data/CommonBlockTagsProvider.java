@@ -51,7 +51,9 @@ public class CommonBlockTagsProvider
             .add(ModBlocks.LATTICE_FENCE_MANGROVE.getBlockKey())
             .add(ModBlocks.LATTICE_FENCE_CHERRY.getBlockKey())
             .add(ModBlocks.LATTICE_FENCE_CRIMSON.getBlockKey())
-            .add(ModBlocks.LATTICE_FENCE_WARPED.getBlockKey());
+            .add(ModBlocks.LATTICE_FENCE_WARPED.getBlockKey())
+            .add(ModBlocks.LATTICE_FENCE_PALE_OAK.getBlockKey())
+            .add(ModBlocks.LATTICE_FENCE_POPLAR.getBlockKey());
 
         tag.apply(BlockTags.FENCE_GATES)
             .add(ModBlocks.LATTICE_FENCE_GATE_OAK.getBlockKey())
@@ -63,7 +65,9 @@ public class CommonBlockTagsProvider
             .add(ModBlocks.LATTICE_FENCE_GATE_MANGROVE.getBlockKey())
             .add(ModBlocks.LATTICE_FENCE_GATE_CHERRY.getBlockKey())
             .add(ModBlocks.LATTICE_FENCE_GATE_CRIMSON.getBlockKey())
-            .add(ModBlocks.LATTICE_FENCE_GATE_WARPED.getBlockKey());
+            .add(ModBlocks.LATTICE_FENCE_GATE_WARPED.getBlockKey())
+            .add(ModBlocks.LATTICE_FENCE_GATE_PALE_OAK.getBlockKey())
+            .add(ModBlocks.LATTICE_FENCE_GATE_POPLAR.getBlockKey());
 
         // Prevent these blocks from being picked up in Carry On mod
         tag.apply(CompatibilityTags.Blocks.CARRY_ON_BLACKLIST)
@@ -81,6 +85,8 @@ public class CommonBlockTagsProvider
             .add(ModBlocks.BATH_CHERRY.getBlockKey())
             .add(ModBlocks.BATH_CRIMSON.getBlockKey())
             .add(ModBlocks.BATH_WARPED.getBlockKey())
+            .add(ModBlocks.BATH_PALE_OAK.getBlockKey())
+            .add(ModBlocks.BATH_POPLAR.getBlockKey())
             .add(ModBlocks.BATH_WHITE.getBlockKey())
             .add(ModBlocks.BATH_ORANGE.getBlockKey())
             .add(ModBlocks.BATH_MAGENTA.getBlockKey())
