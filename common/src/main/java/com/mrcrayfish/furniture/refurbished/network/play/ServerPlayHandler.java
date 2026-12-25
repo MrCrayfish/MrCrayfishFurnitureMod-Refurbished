@@ -26,6 +26,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Intersectiond;
+import org.joml.Vector3d;
 
 /**
  * Class containing all the handling of network messages on the logical server side
@@ -87,7 +89,7 @@ public class ServerPlayHandler
         {
             if(player.isSpectator())
                 return;
-            
+
             Level level = player.level();
             Connection c = Connection.of(message.a(), message.b());
             if(level.isLoaded(c.getPosA()) && level.isLoaded(c.getPosB()))
@@ -95,8 +97,9 @@ public class ServerPlayHandler
                 // Check if the player is near the nodes that are being disconnected
                 Vec3 a = Vec3.atCenterOf(c.getPosA());
                 Vec3 b = Vec3.atCenterOf(c.getPosB());
-                double maxDistance = Math.max(25, a.distanceToSqr(b));
-                if(player.distanceToSqr(a) > maxDistance && player.distanceToSqr(b) > maxDistance)
+                Vec3 eye = player.getEyePosition();
+                double distance = Intersectiond.findClosestPointOnLineSegment(a.x, a.y, a.z, b.x, b.y, b.z, eye.x, eye.y, eye.z, new Vector3d()).distance(eye.x, eye.y, eye.z);
+                if(distance > player.blockInteractionRange() + 1)
                     return;
 
                 IElectricityNode nodeA = c.getNodeA(level);
