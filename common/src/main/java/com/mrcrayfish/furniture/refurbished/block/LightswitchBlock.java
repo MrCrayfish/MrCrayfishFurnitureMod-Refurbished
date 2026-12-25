@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.redstone.Redstone;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -111,7 +112,7 @@ public class LightswitchBlock extends FurnitureAttachedFaceBlock implements Enti
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction)
     {
-        return state.getValue(ENABLED) ? 1 : 0;
+        return state.getValue(ENABLED) ? 1 : Redstone.SIGNAL_NONE;
     }
 
     @Override

@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.redstone.Redstone;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -59,7 +60,7 @@ public class DoorbellBlock extends FurnitureHorizontalEntityBlock implements Blo
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction)
     {
-        return state.getValue(ENABLED) ? 16 : 0;
+        return state.getValue(ENABLED) ? Redstone.SIGNAL_MAX : Redstone.SIGNAL_NONE;
     }
 
     @Override
