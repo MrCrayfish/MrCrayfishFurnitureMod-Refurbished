@@ -212,8 +212,18 @@ public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockE
     @Override
     public void addEnergy(int energy)
     {
-        this.energy += energy;
-        this.setChanged();
+        // Prevent removing energy if generator should provide free power
+        if(energy < 0 && Config.SERVER.electricity.cheats.freeGeneratorPower.get())
+            return;
+
+        // Clamp energy to zero and positive numbers only
+        this.energy = Math.max(0, this.energy + energy);
+
+        // Make sure energy is saved by marking chunk as needing to be saved
+        if(this.level != null)
+        {
+            this.level.blockEntityChanged(this.worldPosition);
+        }
     }
 
     @Override
@@ -313,7 +323,7 @@ public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockE
     {
         super.loadAdditional(input);
         input.read("Enabled", Codec.BOOL).ifPresent(value -> this.enabled = value);
-        input.getInt("Energy").ifPresent(value -> this.energy = value);
+        input.getInt("Energy").ifPresent(value -> this.energy = Math.max(0, value));
         input.getInt("TotalEnergy").ifPresent(value -> this.totalEnergy = value);
     }
 
