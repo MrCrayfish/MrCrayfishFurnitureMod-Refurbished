@@ -58,11 +58,7 @@ public class DoorbellBlockEntity extends ElectricityModuleBlockEntity implements
         // Sync the state to the client
         if(!this.level.isClientSide())
         {
-            BlockEntityHelper.sendCustomUpdate(this, (entity, access) -> {
-                CompoundTag compound = new CompoundTag();
-                compound.putBoolean("Powered", powered);
-                return compound;
-            });
+            this.syncDataToTrackingClients();
         }
     }
 
@@ -105,7 +101,7 @@ public class DoorbellBlockEntity extends ElectricityModuleBlockEntity implements
         super.loadAdditional(input);
         input.read("Owner", UUIDUtil.CODEC).ifPresent(value -> this.owner = value);
         input.read("Powered", Codec.BOOL).ifPresent(value -> this.powered = value);
-        this.customName = input.getStringOr("CustomName", "");
+        input.read("CustomName", Codec.STRING).ifPresent(value -> this.customName = value);
     }
 
     @Override
