@@ -15,6 +15,7 @@ import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -226,6 +227,22 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
         });
         pack.addProvider((FabricDataGenerator.Pack.Factory<@NotNull FrameworkModelProvider>) output ->
             new FrameworkModelProvider(output, CommonBlockStatesGenerator::new, CommonItemModelsGenerator::new));
+
+        pack.addProvider((output, lookup) -> new FabricDynamicRegistryProvider(output, lookup) {
+            @Override
+            protected void configure(HolderLookup.Provider registries, Entries entries) {
+                entries.addAll(registries.lookupOrThrow(Registries.DAMAGE_TYPE));
+                entries.addAll(registries.lookupOrThrow(Registries.BLOCK_SOUND_SET));
+                entries.addAll(registries.lookupOrThrow(Registries.DISPENSE_BEHAVIOR));
+                entries.addAll(registries.lookupOrThrow(Registries.RECIPE));
+                entries.addAll(registries.lookupOrThrow(Registries.ADVANCEMENT));
+                entries.addAll(registries.lookupOrThrow(Registries.LOOT_TABLE));
+            }
+            @Override
+            public String getName() {
+                return "Refurbished Dynamic Registries";
+            }
+        });
     }
 
     @Override
