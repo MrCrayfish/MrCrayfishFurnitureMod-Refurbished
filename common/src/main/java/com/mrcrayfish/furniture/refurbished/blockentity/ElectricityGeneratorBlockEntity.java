@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -357,5 +358,22 @@ public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockE
             return ResolvableInt.getFromItem(fuelStack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, this.getLootContext(serverLevel), 0);
         }
         return 0;
+    }
+
+    @Override
+    public boolean canPlaceItem(int slotIndex, ItemStack stack)
+    {
+        return this.isFuel(stack) && super.canPlaceItem(slotIndex, stack);
+    }
+
+    @Override
+    public boolean canTakeItem(Container container, int slotIndex, ItemStack stack)
+    {
+        return !this.isFuel(stack);
+    }
+
+    private boolean isFuel(ItemStack stack)
+    {
+        return stack.has(DataComponents.COOKING_FUEL);
     }
 }
