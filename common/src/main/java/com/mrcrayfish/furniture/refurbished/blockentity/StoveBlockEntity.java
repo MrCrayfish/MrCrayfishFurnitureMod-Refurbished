@@ -54,7 +54,6 @@ import java.util.stream.IntStream;
 /**
  * Author: MrCrayfish
  */
-@SuppressWarnings("UnstableApiUsage")
 public class StoveBlockEntity extends ElectricityModuleLootBlockEntity implements IProcessingBlock, IHeatingSource, IPowerSwitch, IHomeControlDevice, Nameable, StackedContentsCompatible
 {
     public static final int[] INPUT_SLOTS = new int[]{0, 1, 2};
@@ -599,8 +598,12 @@ public class StoveBlockEntity extends ElectricityModuleLootBlockEntity implement
         @Override
         public void setProcessingTime(int time)
         {
+            boolean changed = this.bakingTime != time;
             this.bakingTime = time;
-            StoveBlockEntity.this.setChanged();
+            if(changed)
+            {
+                StoveBlockEntity.this.setChanged();
+            }
         }
 
         @Override
