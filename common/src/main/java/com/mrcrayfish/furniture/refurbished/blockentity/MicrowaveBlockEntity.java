@@ -53,7 +53,7 @@ public class MicrowaveBlockEntity extends ElectricityModuleProcessingLootBlockEn
     public static final double MAX_AUDIO_DISTANCE = Mth.square(3.5);
 
     protected final Vec3 audioPosition;
-    protected boolean enabled;
+    protected boolean enabled = true;
     protected boolean processing;
 
     protected final ContainerData data = new BuildableContainerData(builder -> {

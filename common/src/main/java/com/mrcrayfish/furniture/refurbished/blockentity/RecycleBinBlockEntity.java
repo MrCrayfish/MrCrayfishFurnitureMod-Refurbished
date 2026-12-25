@@ -50,7 +50,7 @@ public class RecycleBinBlockEntity extends ElectricityModuleLootBlockEntity impl
     protected boolean powered;
     protected boolean processing;
     protected int processingTime;
-    protected boolean enabled;
+    protected boolean enabled = true;
     protected int recycled;
 
     protected final ContainerData data = new BuildableContainerData(builder -> {

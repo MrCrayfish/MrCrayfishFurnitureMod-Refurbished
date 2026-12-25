@@ -47,7 +47,7 @@ public class FreezerBlockEntity extends ElectricityModuleProcessingLootBlockEnti
     public static final int DATA_PROCESS_TIME = 2;
     public static final int DATA_MAX_PROCESS_TIME = 3;
 
-    protected boolean enabled;
+    protected boolean enabled = true;
 
     protected final ContainerData data = new BuildableContainerData(builder -> {
         builder.add(DATA_POWERED, () -> powered ? 1 : 0, value -> {});

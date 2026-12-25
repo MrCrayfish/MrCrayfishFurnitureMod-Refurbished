@@ -50,7 +50,7 @@ public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockE
     protected final Vec3 audioPosition;
     protected int totalEnergy;
     protected int energy;
-    protected boolean enabled;
+    protected boolean enabled = true;
     protected int nodeCount;
 
     protected final ContainerData data = new BuildableContainerData(builder -> {

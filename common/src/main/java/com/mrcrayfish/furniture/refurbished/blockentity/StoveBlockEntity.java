@@ -69,7 +69,7 @@ public class StoveBlockEntity extends ElectricityModuleLootBlockEntity implement
     public static final int DATA_TOTAL_PROGRESS_3 = 7;
 
     protected final ImmutableList<CookingSpace> spaces;
-    protected boolean enabled;
+    protected boolean enabled = true;
     protected boolean processing;
     protected int totalProcessingTime;
     protected int processingTime;
