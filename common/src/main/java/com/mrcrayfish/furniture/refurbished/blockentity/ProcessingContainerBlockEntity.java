@@ -275,6 +275,7 @@ public abstract class ProcessingContainerBlockEntity extends BasicLootBlockEntit
             {
                 Optional<? extends ProcessingRecipe> optional = this.getRecipe(this.processRecipeCache[i], stack);
                 ItemStack result = optional.map(recipe -> recipe.assemble(new SingleRecipeInput(stack))).orElse(ItemStack.EMPTY);
+                ItemStackTemplate remainder = stack.getItem().getCraftingRemainder();
                 stack.shrink(1);
                 if(!result.isEmpty())
                 {
@@ -284,8 +285,7 @@ public abstract class ProcessingContainerBlockEntity extends BasicLootBlockEntit
                         this.pushOutput(copy);
                         this.setChanged();
                     }
-
-                    ItemStackTemplate remainder = stack.getItem().getCraftingRemainder();
+                    
                     if(remainder != null)
                     {
                         if(stack.isEmpty())
