@@ -383,7 +383,7 @@ public interface IElectricityNode
 
                 found.add(other);
 
-                if(cancelAtLimit && found.size() >= searchLimit)
+                if(cancelAtLimit && found.size() > searchLimit)
                     break search;
 
                 if(!searchPredicate.test(other))
