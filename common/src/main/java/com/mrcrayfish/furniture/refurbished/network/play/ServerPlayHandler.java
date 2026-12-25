@@ -85,6 +85,9 @@ public class ServerPlayHandler
     {
         if(player != null && player.getMainHandItem().is(ModItems.WRENCH.get()))
         {
+            if(player.isSpectator())
+                return;
+            
             Level level = player.level();
             Connection c = Connection.of(message.a(), message.b());
             if(level.isLoaded(c.getPosA()) && level.isLoaded(c.getPosB()))
