@@ -435,10 +435,7 @@ public class StoveBlockEntity extends ElectricityModuleLootBlockEntity implement
     @Override
     public void togglePower()
     {
-        this.enabled = !this.enabled;
-        this.level.setBlock(this.worldPosition, this.getBlockState().setValue(StoveBlock.LIT, this.isNodePowered() && this.enabled), Block.UPDATE_ALL);
-        this.setChanged();
-        this.sync();
+        this.setDeviceState(!this.enabled);
     }
 
     @Override
@@ -456,9 +453,7 @@ public class StoveBlockEntity extends ElectricityModuleLootBlockEntity implement
     @Override
     public void toggleDeviceState()
     {
-        this.enabled = !this.enabled;
-        this.setChanged();
-        BlockEntityHelper.sendCustomUpdate(this, BlockEntity::getUpdateTag);
+        this.setDeviceState(!this.enabled);
     }
 
     @Override
@@ -467,7 +462,7 @@ public class StoveBlockEntity extends ElectricityModuleLootBlockEntity implement
         this.enabled = enabled;
         this.level.setBlock(this.worldPosition, this.getBlockState().setValue(StoveBlock.LIT, this.isNodePowered() && enabled), Block.UPDATE_ALL);
         this.setChanged();
-        BlockEntityHelper.sendCustomUpdate(this, BlockEntity::getUpdateTag);
+        this.sync();
     }
 
     @Override
