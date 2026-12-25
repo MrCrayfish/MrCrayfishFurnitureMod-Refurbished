@@ -2,6 +2,7 @@ package com.mrcrayfish.furniture.refurbished.electricity;
 
 import com.google.common.collect.Sets;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
@@ -265,27 +266,31 @@ public class Connection
                 return;
             }
 
-            if(level.isLoaded(this.pos))
-            {
-                LevelChunk chunk = level.getChunkAt(this.pos);
-                // Get BE from chunk BE map since LevelChunk#getBlockEntity runs logic we don't want to execute
-                //noinspection ConstantValue
-                if(chunk != null && chunk.getBlockEntities().get(this.pos) instanceof IElectricityNode found && found.isNodeValid())
-                {
-                    this.ref = new WeakReference<>(found);
-                    this.status = Status.ACTIVE;
-                }
-                else
-                {
-                    this.ref.clear();
-                    this.status = Status.INVALID;
-                }
-            }
-            else
+            // If the position of the node is unloaded, we don't know yet if the node is there yet
+            // so mark the connection status as undetermined
+            int chunkX = SectionPos.blockToSectionCoord(this.pos.getX());
+            int chunkZ = SectionPos.blockToSectionCoord(this.pos.getZ());
+            LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+            if(chunk == null)
             {
                 this.ref.clear();
                 this.status = Status.UNDETERMINED;
+                return;
             }
+
+
+            // If we know the chunk is loaded, try and find an electricity node at the position
+            // and check if it's valid, if so, update connection status to active
+            if(chunk.getBlockEntities().get(this.pos) instanceof IElectricityNode found && found.isNodeValid())
+            {
+                this.ref = new WeakReference<>(found);
+                this.status = Status.ACTIVE;
+                return;
+            }
+
+            // otherwise, clear reference and mark connection as invalid
+            this.ref.clear();
+            this.status = Status.INVALID;
         }
 
         @Override
