@@ -48,6 +48,9 @@ public final class ElectricityTicker
      */
     public void tick()
     {
+        if(!this.level.tickRateManager().runsNormally())
+            return;
+
         this.tickSet(this.modules, this::getModuleNode, (node, level) -> node.clearPowerSources());
         this.tickSet(this.sources, this::getSourceNode, IElectricityNode::earlyNodeTick);
         this.tickSet(this.modules, this::getModuleNode, IModuleNode::moduleTick);
