@@ -103,17 +103,13 @@ public class ServerPlayHandler
                     return;
 
                 IElectricityNode nodeA = c.getNodeA(level);
+                if(nodeA != null)
+                {
+                    nodeA.removeNodeConnection(c);
+                }
+
                 IElectricityNode nodeB = c.getNodeB(level);
-                if(nodeA != null && nodeB != null && nodeA.isConnectedToNode(nodeB))
-                {
-                    nodeA.removeNodeConnection(c);
-                    nodeB.removeNodeConnection(c);
-                }
-                else if(nodeA != null && nodeB == null)
-                {
-                    nodeA.removeNodeConnection(c);
-                }
-                else if(nodeA == null && nodeB != null)
+                if(nodeB != null)
                 {
                     nodeB.removeNodeConnection(c);
                 }
