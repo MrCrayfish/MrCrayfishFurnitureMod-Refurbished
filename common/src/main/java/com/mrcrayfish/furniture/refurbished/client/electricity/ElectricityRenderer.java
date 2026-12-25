@@ -382,12 +382,11 @@ public final class ElectricityRenderer
 
     public void preparePowerableArea(Vec3 camera)
     {
+        this.resetBuffer();
+
         // Reset the vertex buffer when the powerable area is not visible
         if(!this.isPowerableAreaVisible())
-        {
-            this.resetBuffer();
             return;
-        }
 
         // Remove camera translations since the quads are not relative
         PoseStack stack = new PoseStack();
