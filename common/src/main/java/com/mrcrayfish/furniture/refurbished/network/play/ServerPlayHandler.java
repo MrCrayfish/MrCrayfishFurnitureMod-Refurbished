@@ -119,7 +119,7 @@ public class ServerPlayHandler
 
     public static void handleMessageToggleSwitch(MessageTogglePower message, @Nullable Player player)
     {
-        if(player != null && player.containerMenu instanceof IPowerSwitchMenu menu)
+        if(player != null && !player.isSpectator() && player.containerMenu instanceof IPowerSwitchMenu menu)
         {
             menu.toggle();
         }
