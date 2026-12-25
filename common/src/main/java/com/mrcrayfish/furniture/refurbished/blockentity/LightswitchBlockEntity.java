@@ -161,4 +161,16 @@ public class LightswitchBlockEntity extends ElectricityModuleBlockEntity impleme
             builder.set(DataComponents.CUSTOM_NAME, this.name);
         }
     }
+
+    @Override
+    public void setBlockState(BlockState state)
+    {
+        // Lightswitch should invalidate its network when it is turned on or off
+        boolean wasOpen = this.canPowerTraverseNode();
+        super.setBlockState(state);
+        if(wasOpen != this.canPowerTraverseNode())
+        {
+            this.invalidateNetwork();
+        }
+    }
 }

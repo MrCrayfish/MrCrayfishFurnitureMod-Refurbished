@@ -5,15 +5,18 @@ import com.mrcrayfish.furniture.refurbished.Config;
 import com.mrcrayfish.furniture.refurbished.util.BlockEntityHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -177,6 +180,7 @@ public interface IElectricityNode
         links.get().forEach(node -> {
             connections.add(Connection.of(pos, BlockPos.of(node).offset(offset)));
         });
+        this.invalidateNetwork();
     }
 
     /**
@@ -226,8 +230,31 @@ public interface IElectricityNode
     {
         if(this.getNodeConnections().remove(connection))
         {
-            this.syncDataToTrackingClients();
-            this.getNodeOwner().setChanged();
+            this.onNodeConnectionsChanged();
+        }
+    }
+
+    /**
+     * Called after a link was added to or removed from this node. Saves and syncs the node, and
+     * makes sure every source that can reach it searches its network again.
+     */
+    default void onNodeConnectionsChanged()
+    {
+        this.syncDataToTrackingClients();
+        this.getNodeOwner().setChanged();
+        this.invalidateNetwork();
+    }
+
+    /**
+     * Makes nearby sources search their network again. Call this if anything that decides where
+     * power can flow has changed, like the result of {@link #canPowerTraverseNode()}.
+     */
+    default void invalidateNetwork()
+    {
+        Level level = this.getNodeLevel();
+        if(level != null)
+        {
+            ElectricityTicker.get(level).invalidate(this.getNodePosition());
         }
     }
 
@@ -238,16 +265,90 @@ public interface IElectricityNode
      */
     default void removeAllNodeConnections()
     {
-        Set<Connection> connections = this.getNodeConnections();
-        connections.forEach(c -> {
-            IElectricityNode node = c.getOtherNode(this);
-            if(node != null && node.isNodeValid()) {
-                node.removeNodeConnection(c);
-                node.syncDataToTrackingClients();
+        List<Connection> connections = List.copyOf(this.getNodeConnections());
+        this.getNodeConnections().clear();
+        for(Connection connection : connections)
+        {
+            IElectricityNode node = connection.getOtherNode(this);
+            if(node != null)
+            {
+                node.removeNodeConnection(connection); // Syncs the other node
             }
-        });
-        connections.clear();
+        }
         this.getNodeOwner().setChanged();
+        this.invalidateNetwork();
+    }
+
+    /**
+     * Makes both ends of every link agree. A link that only this node knows about is added to the
+     * other node if it has room, otherwise it's removed. A link is also removed if the block at
+     * the other end can't be a node. Links that lead to an unloaded chunk are left alone.
+     */
+    default void repairNodeConnections()
+    {
+        boolean changed = false;
+        Iterator<Connection> it = this.getNodeConnections().iterator();
+        while(it.hasNext())
+        {
+            Connection connection = it.next();
+
+            // If the other side of the connection doesn't exist, remove it
+            IElectricityNode other = connection.getOtherNode(this);
+            if(other == null)
+            {
+                if(this.isNodeGone(connection.getOtherPos(this.getNodePosition())))
+                {
+                    it.remove();
+                    changed = true;
+                }
+                continue;
+            }
+
+            // No need for repair if connection is in both nodes
+            if(other.getNodeConnections().contains(connection))
+                continue;
+
+            // Remove connection if limit is reached or two sources nodes are connected (like generator to generator)
+            if(other.isNodeConnectionLimitReached() || this.isSourceNode() && other.isSourceNode())
+            {
+                it.remove();
+                changed = true;
+                continue;
+            }
+
+            // Perform repairs to connections
+            other.getNodeConnections().add(Connection.of(other.getNodePosition(), this.getNodePosition()));
+            other.onNodeConnectionsChanged();
+        }
+        if(changed)
+        {
+            this.onNodeConnectionsChanged();
+        }
+    }
+
+    /**
+     * @return True if the position is loaded, and the block there can't have an electricity node
+     */
+    private boolean isNodeGone(@Nullable BlockPos pos)
+    {
+        if(pos == null)
+            return true;
+
+        int chunkX = SectionPos.blockToSectionCoord(pos.getX());
+        int chunkZ = SectionPos.blockToSectionCoord(pos.getZ());
+        LevelChunk chunk = this.getNodeLevel().getChunkSource().getChunkNow(chunkX, chunkZ);
+        if(chunk == null)
+            return false; // Chunk is not loaded, so can't determine if node is gone
+
+        // The block entity may not exist yet in a generated structure, so fall back to the block
+        BlockEntity entity = chunk.getBlockEntities().get(pos);
+        if(entity != null)
+        {
+            return !(entity instanceof IElectricityNode);
+        }
+
+        // If the block positon has no BE, it's definitely gone
+        return !chunk.getBlockState(pos).hasBlockEntity();
     }
 
     /**
@@ -296,17 +397,20 @@ public interface IElectricityNode
      */
     default boolean connectToNode(IElectricityNode other)
     {
-        BlockPos pos = this.getNodePosition();
-        Set<Connection> connections = this.getNodeConnections();
-        if(connections.add(Connection.of(pos, other.getNodePosition())))
+        // Both sides are always checked, so a link that only one node knows about gets repaired
+        boolean brandNewConnectionThis = this.getNodeConnections().add(Connection.of(this.getNodePosition(), other.getNodePosition()));
+        boolean brandNewConnectionOther = other.getNodeConnections().add(Connection.of(other.getNodePosition(), this.getNodePosition()));
+        if(brandNewConnectionThis)
         {
-            other.connectToNode(this);
             this.onNodeConnectedTo(other);
-            this.syncDataToTrackingClients();
-            this.getNodeOwner().setChanged();
-            return true;
+            this.onNodeConnectionsChanged();
         }
-        return false;
+        if(brandNewConnectionOther)
+        {
+            other.onNodeConnectedTo(this);
+            other.onNodeConnectionsChanged();
+        }
+        return brandNewConnectionThis || brandNewConnectionOther;
     }
 
     /**

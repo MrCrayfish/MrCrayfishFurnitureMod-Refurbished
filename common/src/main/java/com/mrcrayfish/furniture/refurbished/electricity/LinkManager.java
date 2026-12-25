@@ -5,6 +5,7 @@ import com.mrcrayfish.furniture.refurbished.core.ModSounds;
 import com.mrcrayfish.furniture.refurbished.network.Network;
 import com.mrcrayfish.furniture.refurbished.network.message.MessageSyncLink;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -37,19 +39,8 @@ public class LinkManager
         return Optional.empty();
     }
 
-    private final Map<UUID, BlockPos> lastNodeMap = new HashMap<>();
+    private final Map<UUID, GlobalPos> selectedNodeMap = new HashMap<>();
 
-    /**
-     * Called when a player interacts with an electric node. This handles creating a link between
-     * two different electric nodes. On the first call to this method, it will simply store the
-     * block position of the interacted node. On the second call, this method will attempt to
-     * retrieve the electric node from block position stored on the first call and connect it to the
-     * node just interacted.
-     *
-     * @param level          the level where the interacted happened
-     * @param player         the player interacting with the node
-     * @param node the node that was interacted
-     */
     public void onNodeInteract(Level level, Player player, IElectricityNode node)
     {
         if(!node.isNodeValid())
@@ -59,73 +50,84 @@ public class LinkManager
         if(node.isNodeConnectionLimitReached())
             return;
 
-        if(this.startLinking(node.getNodePosition(), level, player))
+        // Start a new link if there is no usable node selected
+        IElectricityNode selectedNode = this.getSelectedNode(level, player);
+        if(selectedNode == null)
+        {
+            this.startLinking(level, player, node);
+            return;
+        }
+
+        // Sources nodes can't connect to other source nodes
+        if(selectedNode == node || selectedNode.isSourceNode() && node.isSourceNode())
             return;
 
-        // Attempt to connect the two nodes together
-        BlockPos previousPos = this.lastNodeMap.get(player.getUUID());
-        IElectricityNode lastNode = level.getBlockEntity(previousPos) instanceof IElectricityNode n ? n : null;
-        if(lastNode != null && lastNode != node)
+        // Prevent interaction if link length has search max length
+        int linkLength = (int) (Vec3.atCenterOf(selectedNode.getNodePosition()).distanceTo(Vec3.atCenterOf(node.getNodePosition())) + 0.5);
+        if(linkLength > MAX_LINK_LENGTH)
+            return;
+
+        // Already linked, skip
+        if(!selectedNode.connectToNode(node))
+            return;
+
+        // Allows the player to chain links more quickly. Sneaking will continue linking
+        if(player.isCrouching() && !node.isNodeConnectionLimitReached())
         {
-            // Sources nodes can't connect to other source nodes
-            if(lastNode.isSourceNode() && node.isSourceNode())
-                return;
-
-            int linkLength = (int) (Vec3.atCenterOf(lastNode.getNodePosition()).distanceTo(Vec3.atCenterOf(node.getNodePosition())) + 0.5);
-            if(linkLength <= MAX_LINK_LENGTH)
-            {
-                this.lastNodeMap.remove(player.getUUID());
-                lastNode.connectToNode(node);
-
-                // Allows the player to chain links more quickly. Sneaking will continue linking
-                if(player.isCrouching() && this.startLinking(node.getNodePosition(), level, player))
-                {
-                    Network.getPlay().sendToPlayer(() -> (ServerPlayer) player, new MessageSyncLink(node.getNodePosition()));
-                    return;
-                }
-                level.playSound(null, node.getNodePosition(), ModSounds.ITEM_WRENCH_CONNECTED_LINK.get(), SoundSource.BLOCKS);
-                Network.getPlay().sendToPlayer(() -> (ServerPlayer) player, new MessageSyncLink(null));
-            }
+            this.startLinking(level, player, node);
+            return;
         }
-    }
 
-    private boolean startLinking(BlockPos pos, Level level, Player player)
-    {
-        if(!this.lastNodeMap.containsKey(player.getUUID()))
-        {
-            this.lastNodeMap.put(player.getUUID(), pos);
-            level.playSound(null, pos, ModSounds.ITEM_WRENCH_SELECTED_NODE.get(), SoundSource.BLOCKS);
-            Network.getPlay().sendToPlayer(() -> (ServerPlayer) player, new MessageSyncLink(pos));
-            return true;
-        }
-        return false;
+        this.stopLinking(player);
+        level.playSound(null, node.getNodePosition(), ModSounds.ITEM_WRENCH_CONNECTED_LINK.get(), SoundSource.BLOCKS);
     }
 
     /**
-     * Called at the end of a player tick. This method ensures that half completed links are reset
-     * if the player is no longer holding the wrench in their main hand.
-     *
-     * @param player the ticking player
+     * Gets the node the player selected, or null if the player can't link from it any more. This
+     * happens if the node was broken, unloaded, reached its link limit, or is in another dimension.
      */
+    @Nullable
+    private IElectricityNode getSelectedNode(Level level, Player player)
+    {
+        GlobalPos last = this.selectedNodeMap.get(player.getUUID());
+        if(last == null || !last.dimension().equals(level.dimension()) || !level.isLoaded(last.pos()))
+            return null;
+
+        if(level.getBlockEntity(last.pos()) instanceof IElectricityNode node && !node.isNodeConnectionLimitReached())
+            return node;
+
+        return null;
+    }
+
+    private void startLinking(Level level, Player player, IElectricityNode node)
+    {
+        BlockPos pos = node.getNodePosition();
+        this.selectedNodeMap.put(player.getUUID(), GlobalPos.of(level.dimension(), pos));
+        level.playSound(null, pos, ModSounds.ITEM_WRENCH_SELECTED_NODE.get(), SoundSource.BLOCKS);
+        Network.getPlay().sendToPlayer(() -> (ServerPlayer) player, new MessageSyncLink(pos));
+    }
+
+    private void stopLinking(Player player)
+    {
+        this.selectedNodeMap.remove(player.getUUID());
+        Network.getPlay().sendToPlayer(() -> (ServerPlayer) player, new MessageSyncLink(null));
+    }
+
     public void onPlayerTick(Player player)
     {
-        UUID id = player.getUUID();
-        if(this.lastNodeMap.containsKey(id) && !player.getMainHandItem().is(ModItems.WRENCH.get()))
+        GlobalPos last = this.selectedNodeMap.get(player.getUUID());
+        if(last == null)
+            return;
+
+        if(!player.getMainHandItem().is(ModItems.WRENCH.get()) || !last.dimension().equals(player.level().dimension()))
         {
-            this.lastNodeMap.remove(id);
-            Network.getPlay().sendToPlayer(() -> (ServerPlayer) player, new MessageSyncLink(null));
+            this.stopLinking(player);
         }
     }
 
-    /**
-     * Called when a player logged out of the server. This handler ensure that half completed links
-     * are reset if the player is no longer in the server.
-     *
-     * @param player the player that logged out
-     */
     public void onPlayerLoggedOut(Player player)
     {
-        this.lastNodeMap.remove(player.getUUID());
+        this.selectedNodeMap.remove(player.getUUID());
     }
 
     public interface Access

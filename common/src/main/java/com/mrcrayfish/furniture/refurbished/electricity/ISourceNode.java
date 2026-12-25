@@ -1,5 +1,6 @@
 package com.mrcrayfish.furniture.refurbished.electricity;
 
+import com.mojang.serialization.Codec;
 import com.mrcrayfish.furniture.refurbished.Config;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -89,7 +90,7 @@ public interface ISourceNode extends IElectricityNode
     default void readNodeNbt(ValueInput input)
     {
         IElectricityNode.super.readNodeNbt(input);
-        this.setNodeOverloaded(input.getBooleanOr("Overloaded", false));
+        input.read("Overloaded", Codec.BOOL).ifPresent(this::setNodeOverloaded);
     }
 
     @Override
@@ -105,29 +106,17 @@ public interface ISourceNode extends IElectricityNode
     @Override
     default void earlyNodeTick(Level level)
     {
-        if(!level.isClientSide())
+        if(level.isClientSide() || !this.isNodePowered() || this.isNodeOverloaded())
+            return;
+
+        NodeSearchResult result = ElectricityTicker.get(level).searchNodes(this);
+        if(result.overloaded())
         {
-            if(this.isNodePowered() && !this.isNodeOverloaded())
-            {
-                //long time = Util.getNanos();
-                // TODO figure out way to cache this instead of searching again every tick
-                NodeSearchResult result = this.searchNodeNetwork(false);
-                if(result.overloaded())
-                {
-                    this.setNodeOverloaded(true);
-                    this.onNodeOverloaded();
-                    return;
-                }
-                result.nodes().forEach(node -> node.setNodeReceivingPower(true));
-                //long searchTime = Util.getNanos() - time;
-                //System.out.println("Search time: " + searchTime);
-            }
+            this.setNodeOverloaded(true);
+            this.onNodeOverloaded();
+            return;
         }
-        else
-        {
-            NodeSearchResult result = this.searchNodeNetwork(true);
-            result.nodes().forEach(node -> node.getPowerSources().add(this.getNodePosition()));
-        }
+        result.nodes().forEach(node -> node.setNodeReceivingPower(true));
     }
 
     /**
