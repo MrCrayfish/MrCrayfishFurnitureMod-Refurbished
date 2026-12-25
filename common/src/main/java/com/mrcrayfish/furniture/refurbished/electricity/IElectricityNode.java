@@ -18,6 +18,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.LongStream;
 
 /**
  * Author: MrCrayfish
@@ -159,26 +160,23 @@ public interface IElectricityNode
      */
     default void readNodeNbt(ValueInput input)
     {
-        // Hack to offset connections when using clone command. Does not support rotation
-        BlockPos offset = BlockPos.ZERO;
-        Optional<Long> nodePos = input.getLong("NodePos");
-        if(nodePos.isPresent())
-        {
-            BlockPos current = this.getNodePosition();
-            BlockPos previous = BlockPos.of(nodePos.get());
-            if(!current.equals(previous))
-            {
-                offset = current.subtract(previous);
-            }
-        }
+        // Can read arrays or lists
+        Optional<LongStream> links = input.read("Connections", Codec.LONG_STREAM);
+        if(links.isEmpty())
+            return;
 
+        // Hack to offset connections when using clone command. Does not support rotation
         BlockPos pos = this.getNodePosition();
+        BlockPos offset = input.getLong("NodePos")
+            .map(previous -> pos.subtract(BlockPos.of(previous)))
+            .orElse(BlockPos.ZERO);
+
+        // Update the connections based on the long stream that holds block positions
         Set<Connection> connections = this.getNodeConnections();
         connections.clear();
-        for(long node : input.listOrEmpty("Connections", Codec.LONG))
-        {
+        links.get().forEach(node -> {
             connections.add(Connection.of(pos, BlockPos.of(node).offset(offset)));
-        }
+        });
     }
 
     /**
