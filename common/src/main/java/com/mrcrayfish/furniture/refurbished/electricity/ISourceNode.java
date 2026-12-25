@@ -160,7 +160,7 @@ public interface ISourceNode extends IElectricityNode
         double maxY = pos.getY() + radius + 1;
         double maxZ = pos.getZ() + radius + 1;
         minY = Math.max(minY, level.getMinY());
-        maxY = Math.min(maxY, level.getMaxY());
+        maxY = Math.min(maxY, level.getMaxY() + 1);
         return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 }
