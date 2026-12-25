@@ -166,18 +166,8 @@ public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockE
         this.enabled = !this.enabled;
         if(this.enabled)
         {
-            NodeSearchResult result = this.searchNodeNetwork(false);
-            if(!result.overloaded())
-            {
-                if(this.overloaded)
-                {
-                    this.overloaded = false;
-                }
-            }
-            else
-            {
-                this.enabled = false;
-            }
+            this.overloaded = this.searchNodeNetwork(false).overloaded();
+            this.enabled = !this.overloaded;
         }
         this.setChanged();
     }
