@@ -211,13 +211,6 @@ public class ToasterBlockEntity extends ElectricityModuleProcessingLootBlockEnti
         return !this.isHeating() && super.canTakeItem(container, slotIndex, stack);
     }
 
-    @Override
-    public void setChanged()
-    {
-        super.setChanged();
-        this.sync();
-    }
-
     /**
      * Marks the toaster as needing to sync data to tracking clients
      */
