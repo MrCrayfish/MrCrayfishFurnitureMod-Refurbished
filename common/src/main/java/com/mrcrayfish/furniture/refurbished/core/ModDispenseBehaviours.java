@@ -1,5 +1,7 @@
 package com.mrcrayfish.furniture.refurbished.core;
 
+import com.mrcrayfish.furniture.refurbished.dispenser.KnifeDispenseBehaviour;
+import com.mrcrayfish.furniture.refurbished.dispenser.PackageDispenseBehaviour;
 import com.mrcrayfish.furniture.refurbished.dispenser.SpatulaDispenseBehaviour;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.core.dispenser.DispenseBehavior;
@@ -23,7 +25,7 @@ public class ModDispenseBehaviours
     public static void bootstrap(BootstrapContext<List<DispenseBehavior>> context)
     {
         context.register(SPATULA, List.of(SpatulaDispenseBehaviour.INSTANCE));
-        context.register(KNIFE, List.of(SpatulaDispenseBehaviour.INSTANCE));
-        context.register(PACKAGE, List.of(SpatulaDispenseBehaviour.INSTANCE));
+        context.register(KNIFE, List.of(KnifeDispenseBehaviour.INSTANCE));
+        context.register(PACKAGE, List.of(PackageDispenseBehaviour.INSTANCE));
     }
 }
