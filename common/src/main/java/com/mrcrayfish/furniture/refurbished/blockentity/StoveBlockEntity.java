@@ -465,6 +465,7 @@ public class StoveBlockEntity extends ElectricityModuleLootBlockEntity implement
     public void setDeviceState(boolean enabled)
     {
         this.enabled = enabled;
+        this.level.setBlock(this.worldPosition, this.getBlockState().setValue(StoveBlock.LIT, this.isNodePowered() && enabled), Block.UPDATE_ALL);
         this.setChanged();
         BlockEntityHelper.sendCustomUpdate(this, BlockEntity::getUpdateTag);
     }
