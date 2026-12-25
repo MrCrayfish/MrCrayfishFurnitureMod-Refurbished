@@ -37,12 +37,14 @@ import net.minecraft.world.phys.Vec3;
  */
 public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockEntity implements IProcessingBlock, IPowerSwitch, ILevelAudio
 {
-    public static final int DATA_ENERGY = 0;
-    public static final int DATA_TOTAL_ENERGY = 1;
-    public static final int DATA_ENABLED = 2;
-    public static final int DATA_OVERLOADED = 3;
-    public static final int DATA_POWERED = 4;
-    public static final int DATA_NODE_COUNT = 5;
+    public static final int DATA_ENERGY_LOW = 0;
+    public static final int DATA_ENERGY_HIGH = 1;
+    public static final int DATA_TOTAL_ENERGY_LOW = 2;
+    public static final int DATA_TOTAL_ENERGY_HIGH = 3;
+    public static final int DATA_ENABLED = 4;
+    public static final int DATA_OVERLOADED = 5;
+    public static final int DATA_POWERED = 6;
+    public static final int DATA_NODE_COUNT = 7;
 
     protected final Vec3 audioPosition;
     protected int totalEnergy;
@@ -51,8 +53,10 @@ public class ElectricityGeneratorBlockEntity extends ElectricitySourceLootBlockE
     protected int nodeCount;
 
     protected final ContainerData data = new BuildableContainerData(builder -> {
-        builder.add(DATA_ENERGY, () -> energy, value -> {});
-        builder.add(DATA_TOTAL_ENERGY, () -> totalEnergy, value -> {});
+        builder.add(DATA_ENERGY_LOW, () -> energy & 0xFFFF, value -> {});
+        builder.add(DATA_ENERGY_HIGH, () -> energy >>> 16, value -> {});
+        builder.add(DATA_TOTAL_ENERGY_LOW, () -> totalEnergy & 0xFFFF, value -> {});
+        builder.add(DATA_TOTAL_ENERGY_HIGH, () -> totalEnergy >>> 16, value -> {});
         builder.add(DATA_ENABLED, () -> enabled ? 1 : 0, value -> {});
         builder.add(DATA_OVERLOADED, () -> overloaded ? 1 : 0, value -> {});
         builder.add(DATA_POWERED, () -> this.isNodePowered() ? 1 : 0, value -> {});

@@ -25,7 +25,7 @@ public class ElectricityGeneratorMenu extends SimpleContainerMenu implements IPo
 
     public ElectricityGeneratorMenu(int windowId, Inventory playerInventory)
     {
-        this(windowId, playerInventory, new SimpleContainer(1), new SimpleContainerData(6));
+        this(windowId, playerInventory, new SimpleContainer(1), new SimpleContainerData(8));
     }
 
     public ElectricityGeneratorMenu(int windowId, Inventory playerInventory, Container container, ContainerData data)
@@ -95,12 +95,16 @@ public class ElectricityGeneratorMenu extends SimpleContainerMenu implements IPo
 
     public int getEnergy()
     {
-        return this.data.get(ElectricityGeneratorBlockEntity.DATA_ENERGY);
+        var high = this.data.get(ElectricityGeneratorBlockEntity.DATA_ENERGY_HIGH);
+        var low = this.data.get(ElectricityGeneratorBlockEntity.DATA_ENERGY_LOW);
+        return (this.data.get(high) & 0xFFFF) << 16 | (this.data.get(low) & 0xFFFF);
     }
 
     public int getTotalEnergy()
     {
-        return this.data.get(ElectricityGeneratorBlockEntity.DATA_TOTAL_ENERGY);
+        var high = this.data.get(ElectricityGeneratorBlockEntity.DATA_TOTAL_ENERGY_HIGH);
+        var low = this.data.get(ElectricityGeneratorBlockEntity.DATA_TOTAL_ENERGY_LOW);
+        return (this.data.get(high) & 0xFFFF) << 16 | (this.data.get(low) & 0xFFFF);
     }
 
     public boolean isEnabled()
