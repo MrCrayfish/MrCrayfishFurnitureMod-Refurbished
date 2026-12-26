@@ -226,13 +226,4 @@ public class ServerPlayHandler
             }
         }
     }
-
-    public static void handleMessageWorkbenchSyncRecipes(MessageWorkbench.SyncRecipes message, Player player)
-    {
-        if(player instanceof LocalPlayer localPlayer)
-        {
-            var castedRecipes = message.recipes().stream().map(holder -> (RecipeHolder<WorkbenchContructingRecipe>) holder).toList();
-            ((ClientRecipes.Access) localPlayer.connection).refurbished_furniture$clientRecipes().accept(castedRecipes);
-        }
-    }
 }

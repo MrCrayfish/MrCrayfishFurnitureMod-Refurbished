@@ -3,12 +3,11 @@ package com.mrcrayfish.furniture.refurbished;
 import com.mrcrayfish.furniture.refurbished.blockentity.fluid.FluidContainer;
 import com.mrcrayfish.furniture.refurbished.blockentity.fluid.IFluidContainerBlock;
 import com.mrcrayfish.furniture.refurbished.core.ModBlockEntities;
-import com.mrcrayfish.furniture.refurbished.core.ModRecipeTypes;
 import com.mrcrayfish.furniture.refurbished.network.Network;
+import com.mrcrayfish.furniture.refurbished.network.message.MessageSyncCuttingBoardRecipes;
 import com.mrcrayfish.furniture.refurbished.network.message.MessageWorkbench;
 import com.mrcrayfish.furniture.refurbished.platform.NeoForgeFluidHelper;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -22,8 +21,6 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
-
-import java.util.List;
 
 @Mod(Constants.MOD_ID)
 public class FurnitureMod
@@ -71,10 +68,12 @@ public class FurnitureMod
 
     private void onDatapackSync(OnDatapackSyncEvent event)
     {
-        RecipeManager manager = event.getPlayerList().getServer().getRecipeManager();
-        List<RecipeHolder<?>> recipes = List.copyOf(manager.recipeMap().byType(ModRecipeTypes.WORKBENCH_CONSTRUCTING.get()));
+        var recipeMap = event.getPlayerList().getServer().getRecipeManager().recipeMap();
+        MessageWorkbench.SyncRecipes workbenchRecipes = MessageWorkbench.SyncRecipes.create(recipeMap);
+        MessageSyncCuttingBoardRecipes cuttingBoardRecipes = MessageSyncCuttingBoardRecipes.create(recipeMap);
         event.getRelevantPlayers().forEach(player -> {
-            Network.getPlay().sendToPlayer(() -> player, new MessageWorkbench.SyncRecipes(recipes));
+            Network.getPlay().sendToPlayer(() -> player, workbenchRecipes);
+            Network.getPlay().sendToPlayer(() -> player, cuttingBoardRecipes);
         });
     }
 }

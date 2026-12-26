@@ -8,23 +8,28 @@ import com.mrcrayfish.furniture.refurbished.blockentity.TelevisionBlockEntity;
 import com.mrcrayfish.furniture.refurbished.blockentity.fluid.FluidContainer;
 import com.mrcrayfish.furniture.refurbished.blockentity.fluid.IFluidContainerBlock;
 import com.mrcrayfish.furniture.refurbished.client.ClientComputer;
+import com.mrcrayfish.furniture.refurbished.client.ClientRecipes;
 import com.mrcrayfish.furniture.refurbished.client.FurnitureScreens;
 import com.mrcrayfish.furniture.refurbished.client.ToolAnimationRenderer;
 import com.mrcrayfish.furniture.refurbished.client.electricity.WrenchHandler;
 import com.mrcrayfish.furniture.refurbished.client.gui.screen.PostBoxScreen;
 import com.mrcrayfish.furniture.refurbished.client.gui.toast.ItemToast;
 import com.mrcrayfish.furniture.refurbished.computer.client.graphics.PaddleBallGraphics;
+import com.mrcrayfish.furniture.refurbished.crafting.WorkbenchContructingRecipe;
 import com.mrcrayfish.furniture.refurbished.inventory.ComputerMenu;
 import com.mrcrayfish.furniture.refurbished.inventory.WorkbenchMenu;
 import com.mrcrayfish.furniture.refurbished.mail.Mailbox;
 import com.mrcrayfish.furniture.refurbished.network.message.*;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -213,6 +218,20 @@ public class ClientPlayHandler
         if(mc.gui.screen() instanceof PostBoxScreen postBox)
         {
             postBox.showResponse(message.result());
+        }
+    }
+
+    public static void handleMessageSyncCuttingBoardRecipes(MessageSyncCuttingBoardRecipes message)
+    {
+        ClientRecipes.get().ifPresent(recipes -> recipes.acceptCuttingBoardRecipes(message.recipes()));
+    }
+
+    public static void handleMessageWorkbenchSyncRecipes(MessageWorkbench.SyncRecipes message, Player player)
+    {
+        if(player instanceof LocalPlayer localPlayer)
+        {
+            var castedRecipes = message.recipes().stream().map(holder -> (RecipeHolder<WorkbenchContructingRecipe>) holder).toList();
+            ((ClientRecipes.Access) localPlayer.connection).refurbished_furniture$clientRecipes().acceptWorkbenchRecipes(castedRecipes);
         }
     }
 }

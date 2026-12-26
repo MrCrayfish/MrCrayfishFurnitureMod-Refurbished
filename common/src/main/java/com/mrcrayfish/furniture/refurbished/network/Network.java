@@ -44,6 +44,7 @@ public final class Network
             .registerPlayMessage("name_mailbox", MessageNameMailbox.class, MessageNameMailbox.STREAM_CODEC, MessageNameMailbox::handle, PacketFlow.CLIENTBOUND)
             .registerPlayMessage("withdraw_experience", MessageWithdrawExperience.class, MessageWithdrawExperience.STREAM_CODEC, MessageWithdrawExperience::handle, PacketFlow.SERVERBOUND)
             .registerPlayMessage("show_delivery_result", MessageShowDeliveryResult.class, MessageShowDeliveryResult.STREAM_CODEC, MessageShowDeliveryResult::handle, PacketFlow.CLIENTBOUND)
+            .registerPlayMessage("sync_cutting_board_recipes", MessageSyncCuttingBoardRecipes.class, MessageSyncCuttingBoardRecipes.STREAM_CODEC, MessageSyncCuttingBoardRecipes::handle, PacketFlow.CLIENTBOUND)
             .build();
 
     public static FrameworkNetwork getPlay()

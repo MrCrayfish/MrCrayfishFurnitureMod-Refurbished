@@ -2,6 +2,7 @@ package com.mrcrayfish.furniture.refurbished.network.message;
 
 import com.mrcrayfish.framework.api.network.MessageContext;
 import com.mrcrayfish.framework.api.network.PlayMessageContext;
+import com.mrcrayfish.furniture.refurbished.core.ModRecipeTypes;
 import com.mrcrayfish.furniture.refurbished.network.play.ClientPlayHandler;
 import com.mrcrayfish.furniture.refurbished.network.play.ServerPlayHandler;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
@@ -9,6 +10,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeMap;
 
 import java.util.List;
 import java.util.Map;
@@ -83,8 +85,13 @@ public final class MessageWorkbench
 
         public static void handle(SyncRecipes message, PlayMessageContext context)
         {
-            context.execute(() -> ServerPlayHandler.handleMessageWorkbenchSyncRecipes(message, context.getPlayer().orElse(null)));
+            context.execute(() -> ClientPlayHandler.handleMessageWorkbenchSyncRecipes(message, context.getPlayer().orElse(null)));
             context.setHandled(true);
+        }
+
+        public static SyncRecipes create(RecipeMap recipeMap)
+        {
+            return new SyncRecipes(List.copyOf(recipeMap.byType(ModRecipeTypes.WORKBENCH_CONSTRUCTING.get())));
         }
     }
 }

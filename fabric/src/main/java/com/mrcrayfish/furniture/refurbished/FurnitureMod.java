@@ -9,6 +9,7 @@ import com.mrcrayfish.furniture.refurbished.blockentity.fluid.FluidContainer;
 import com.mrcrayfish.furniture.refurbished.core.*;
 import com.mrcrayfish.furniture.refurbished.data.*;
 import com.mrcrayfish.furniture.refurbished.network.Network;
+import com.mrcrayfish.furniture.refurbished.network.message.MessageSyncCuttingBoardRecipes;
 import com.mrcrayfish.furniture.refurbished.network.message.MessageWorkbench;
 import com.mrcrayfish.furniture.refurbished.platform.FabricFluidHelper;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
@@ -203,8 +204,9 @@ public class FurnitureMod implements ModInitializer, DataGeneratorEntrypoint
         });
 
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> {
-            List<RecipeHolder<?>> recipes = List.copyOf(player.level().getServer().getRecipeManager().recipes.byType(ModRecipeTypes.WORKBENCH_CONSTRUCTING.get()));
-            Network.getPlay().sendToPlayer(() -> player, new MessageWorkbench.SyncRecipes(recipes));
+            var recipeMap = player.level().getServer().getRecipeManager().recipes;
+            Network.getPlay().sendToPlayer(() -> player, MessageWorkbench.SyncRecipes.create(recipeMap));
+            Network.getPlay().sendToPlayer(() -> player, MessageSyncCuttingBoardRecipes.create(recipeMap));
         });
     }
 
