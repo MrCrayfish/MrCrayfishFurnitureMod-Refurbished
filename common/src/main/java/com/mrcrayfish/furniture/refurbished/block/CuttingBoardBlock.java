@@ -62,25 +62,26 @@ public class CuttingBoardBlock extends FurnitureHorizontalEntityBlock implements
     {
         if(level.getBlockEntity(pos) instanceof CuttingBoardBlockEntity cuttingBoard)
         {
-            ItemStack heldItem = player.getItemInHand(hand);
-            if(heldItem.is(ConventionalTags.Items.TOOLS_KNIVES))
+            if(!level.isClientSide())
             {
-                boolean dropAsEntity = !Services.ENTITY.isFakePlayer(player);
-                if(cuttingBoard.sliceItem(level, dropAsEntity))
+                ItemStack heldItem = player.getItemInHand(hand);
+                if(heldItem.is(ConventionalTags.Items.TOOLS_KNIVES))
                 {
-                    if(!level.isClientSide())
+                    boolean dropAsEntity = !Services.ENTITY.isFakePlayer(player);
+                    if(cuttingBoard.sliceItem(level, dropAsEntity))
                     {
-                        heldItem.hurtAndBreak(1, player, hand.asEquipmentSlot());
+                        if(!level.isClientSide())
+                        {
+                            heldItem.hurtAndBreak(1, player, hand.asEquipmentSlot());
+                        }
                     }
+                    return InteractionResult.SUCCESS;
                 }
-                return InteractionResult.SUCCESS;
+                cuttingBoard.placeItem(heldItem);
             }
-            else if(cuttingBoard.placeItem(heldItem)) // Modify to only be server side
-            {
-                return InteractionResult.SUCCESS;
-            }
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResult.TRY_WITH_EMPTY_HAND;
+        return super.useItemOn(stack, state, level, pos, player, hand, result);
     }
 
     @Nullable
