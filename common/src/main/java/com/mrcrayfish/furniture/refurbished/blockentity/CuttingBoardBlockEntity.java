@@ -492,4 +492,15 @@ public class CuttingBoardBlockEntity extends BasicLootBlockEntity
         input.read("CanExtract", Codec.BOOL).ifPresent(value -> this.canExtract = value);
         input.read("PlacedByPlayer", Codec.BOOL).ifPresent(value -> this.placedByPlayer = value);
     }
+
+    /**
+     * Retrieves all item stacks that are currently placed on the cutting board.
+     *
+     * @return a list of {@link ItemStack} objects representing the items currently placed on the
+     * cutting board; the list is empty if no items are present
+     */
+    public List<ItemStack> getPlaced()
+    {
+        return IntStream.range(0, this.getPlaceIndex()).mapToObj(this::getItem).toList();
+    }
 }

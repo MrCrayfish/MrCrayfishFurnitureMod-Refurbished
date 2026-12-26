@@ -604,6 +604,8 @@
     "gui.refurbished_furniture.booting": "Booting...",
     "gui.refurbished_furniture.sliceable": "Sliceable",
     "gui.refurbished_furniture.placeable": "Placeable",
+    "gui.refurbished_furniture.more_recipes": "+%s more",
+    "gui.refurbished_furniture.start_with": "Start with",
     "gui.refurbished_furniture.workbench.search_neighbours.off": "Ignore Neighbor Containers",
     "gui.refurbished_furniture.workbench.search_neighbours.on": "Include Neighbor Containers",
     "gui.refurbished_furniture.experience_level": "%s/%s Lvls",

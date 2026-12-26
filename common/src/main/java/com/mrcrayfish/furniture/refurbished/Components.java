@@ -35,6 +35,7 @@ public class Components
     public static final Component GUI_BOOTING = Utils.translation("gui", "booting");
     public static final Component GUI_SLICEABLE = Utils.translation("gui", "sliceable");
     public static final Component GUI_PLACEABLE = Utils.translation("gui", "placeable");
+    public static final Component GUI_START_WITH = Utils.translation("gui", "start_with");
     public static final Component GUI_WITHDRAW_EXPERIENCE = Utils.translation("gui", "withdraw_experience");
 
     public static final FontDescription ICON_FONT = new FontDescription.Resource(Utils.id("icons"));
