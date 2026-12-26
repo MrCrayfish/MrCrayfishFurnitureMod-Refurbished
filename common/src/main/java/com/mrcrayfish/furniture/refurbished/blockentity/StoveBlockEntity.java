@@ -614,6 +614,7 @@ public class StoveBlockEntity extends ElectricityModuleLootBlockEntity implement
             {
                 Optional<? extends ProcessingRecipe> optional = this.getRecipe();
                 ItemStack result = optional.map(recipe -> recipe.assemble(new SingleRecipeInput(stack))).orElse(ItemStack.EMPTY);
+                ItemStackTemplate remainder = stack.getMaxStackSize() == 1 ? stack.getItem().getCraftingRemainder() : null;
                 stack.shrink(1);
                 if(!result.isEmpty())
                 {
@@ -628,7 +629,6 @@ public class StoveBlockEntity extends ElectricityModuleLootBlockEntity implement
                         outputStack.grow(copy.getCount());
                         StoveBlockEntity.this.setChanged();
                     }
-                    ItemStackTemplate remainder = stack.getMaxStackSize() == 1 ? stack.getItem().getCraftingRemainder() : null;
                     if(remainder != null)
                     {
                         if(stack.isEmpty())
