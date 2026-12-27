@@ -198,6 +198,13 @@ public class ToasterBlockEntity extends ElectricityModuleProcessingLootBlockEnti
     }
 
     @Override
+    public void setItem(int slot, ItemStack stack)
+    {
+        super.setItem(slot, stack);
+        this.sync();
+    }
+
+    @Override
     public boolean canPlaceItem(int slotIndex, ItemStack stack)
     {
         // Prevents placing items when heating
