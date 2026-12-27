@@ -74,18 +74,6 @@ public class Connection
     }
 
     /**
-     * Determines if this connection is connected. A connection is considered connected when
-     * the nodes in this connection are both valid.
-     *
-     * @param level the level which the connection exists
-     * @return True if connected
-     */
-    public boolean isConnected(Level level)
-    {
-        return this.a.isValid(level) && this.b.isValid(level);
-    }
-
-    /**
      * Determines if this connection is powered. A connection is considered powered if the
      * nodes this connection is linking together are both powered.
      *
