@@ -129,13 +129,6 @@ public abstract class ElectricityModuleProcessingLootBlockEntity extends Process
         output.store("Powered", Codec.BOOL, this.powered);
     }
 
-    @Override
-    public void syncDataToTrackingClients()
-    {
-        this.updateNodeConnections();
-        BlockEntityHelper.sendCustomUpdate(this, BlockEntity::getUpdateTag);
-    }
-
     @Nullable
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket()

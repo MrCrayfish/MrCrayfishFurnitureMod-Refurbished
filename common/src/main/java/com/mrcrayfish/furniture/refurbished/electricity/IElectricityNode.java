@@ -139,15 +139,6 @@ public interface IElectricityNode
     }
 
     /**
-     * @return Updates and returns a set containing all the connections of this node
-     */
-    default Set<Connection> updateAndGetNodeConnections()
-    {
-        this.updateNodeConnections();
-        return this.getNodeConnections();
-    }
-
-    /**
      * Syncs the data of this node to tracking clients
      */
     default void syncDataToTrackingClients()
@@ -349,25 +340,6 @@ public interface IElectricityNode
 
         // If the block positon has no BE, it's definitely gone
         return !chunk.getBlockState(pos).hasBlockEntity();
-    }
-
-    /**
-     * Updates the connections of this node and removes connections that are not valid. This method
-     * does not sync connections to tracking clients.
-     */
-    default void updateNodeConnections()
-    {
-        Level level = this.getNodeLevel();
-        this.getNodeConnections().removeIf(c -> {
-            if(!c.isConnected(level)) {
-                IElectricityNode node = c.getOtherNode(this);
-                if(node != null) {
-                    node.removeNodeConnection(c);
-                }
-                return true;
-            }
-            return false;
-        });
     }
 
     /**
