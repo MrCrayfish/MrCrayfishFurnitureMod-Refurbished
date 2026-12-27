@@ -21,7 +21,6 @@ import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.stream.IntStream;
 
 /**
  * Shows a small list of recipes when looking at a cutting board. Each row is a recipe, with the
@@ -41,7 +40,8 @@ public class CuttingBoardHelperOverlay implements IHudOverlay
     private static final int FOOTER_HEIGHT = 11;
     private static final int TITLE_HEIGHT = 11;
     private static final int DIVIDER_HEIGHT = 5;
-    private static final int STARTERS_PER_PAGE = 6;
+    private static final int STARTER_COLUMNS_PER_PAGE = 6;
+    private static final int STARTER_ROWS_PER_PAGE = 2;
     private static final int SECONDS_PER_PAGE = 2;
     private static final int UPDATE_INTERVAL = 250;
 
@@ -114,8 +114,8 @@ public class CuttingBoardHelperOverlay implements IHudOverlay
         int hidden = this.suggestions.hidden();
         int inputsWidth = rows.stream().mapToInt(row -> row.inputs().size()).max().orElse(0) * SLOT_SIZE;
         boolean hasStarters = !this.suggestions.starters().isEmpty();
-        int startersWidth = hasStarters ? STARTERS_PER_PAGE * SLOT_SIZE : 0;
-        int startersHeight = hasStarters ? TITLE_HEIGHT + SLOT_SIZE : 0;
+        int startersWidth = hasStarters ? STARTER_COLUMNS_PER_PAGE * SLOT_SIZE : 0;
+        int startersHeight = hasStarters ? TITLE_HEIGHT + SLOT_SIZE + (ROW_SPACING + SLOT_SIZE) * (STARTER_ROWS_PER_PAGE - 1) : 0;
         int rowsWidth = rows.isEmpty() ? 0 : inputsWidth + ARROW_WIDTH + SLOT_SIZE;
         int rowsHeight = rows.isEmpty() ? 0 : rows.size() * (SLOT_SIZE + ROW_SPACING) - ROW_SPACING + (hidden > 0 ? FOOTER_HEIGHT : 0);
         int dividerHeight = hasStarters && !rows.isEmpty() ? DIVIDER_HEIGHT : 0;
@@ -177,7 +177,8 @@ public class CuttingBoardHelperOverlay implements IHudOverlay
         List<CuttingBoardSuggestions.Starter> starters = this.suggestions.starters();
         extractor.text(mc.font, Components.GUI_START_WITH, x + 1, y, 0xFFFFFFFF);
 
-        int pages = Mth.positiveCeilDiv(starters.size(), STARTERS_PER_PAGE);
+        int itemPerPage = STARTER_COLUMNS_PER_PAGE * STARTER_ROWS_PER_PAGE;
+        int pages = Mth.positiveCeilDiv(starters.size(), itemPerPage);
         int page = (int) (seconds / SECONDS_PER_PAGE % pages);
         if(pages > 1)
         {
@@ -185,16 +186,18 @@ public class CuttingBoardHelperOverlay implements IHudOverlay
             extractor.text(mc.font, label, x + width - mc.font.width(label), y, FOOTER_COLOUR);
         }
 
-        int start = page * STARTERS_PER_PAGE;
-        int end = Math.min(start + STARTERS_PER_PAGE, starters.size());
+        int start = page * itemPerPage;
+        int end = Math.min(start + itemPerPage, starters.size());
         for(int i = start; i < end; i++)
         {
-            int slotLeft = x + (i - start) * SLOT_SIZE;
+            int index = i - start;
+            int slotLeft = x + index % STARTER_COLUMNS_PER_PAGE * SLOT_SIZE;
+            int slotTop = y + index / STARTER_COLUMNS_PER_PAGE * (SLOT_SIZE + ROW_SPACING);
             CuttingBoardSuggestions.Starter starter = starters.get(i);
-            extractor.fakeItem(starter.stack(), slotLeft + 1, y + TITLE_HEIGHT + 1);
+            extractor.fakeItem(starter.stack(), slotLeft + 1, slotTop + TITLE_HEIGHT + 1);
             if(starter.owned())
             {
-                this.drawMarker(extractor, slotLeft + 1, y + TITLE_HEIGHT + 1, true);
+                this.drawMarker(extractor, slotLeft + 1, slotTop + TITLE_HEIGHT + 1, true);
             }
         }
     }
