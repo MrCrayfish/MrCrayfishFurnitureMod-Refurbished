@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -81,5 +82,13 @@ public class PostBoxBlock extends FurnitureHorizontalEntityBlock implements Bloc
     public List<TagKey<Block>> getTags()
     {
         return List.of(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL);
+    }
+
+    @Override
+    @Nullable
+    protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos)
+    {
+        // Basically disables spectator from opening the postbox
+        return null;
     }
 }
