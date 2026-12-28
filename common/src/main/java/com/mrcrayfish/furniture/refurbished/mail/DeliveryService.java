@@ -6,6 +6,7 @@ import com.mrcrayfish.furniture.refurbished.Config;
 import com.mrcrayfish.furniture.refurbished.blockentity.MailboxBlockEntity;
 import com.mrcrayfish.furniture.refurbished.util.Utils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -311,7 +312,7 @@ public class DeliveryService extends SavedData
         }
 
         // Check if the item is not on the banned item list
-        String name = stack.getItem().getDescriptionId();
+        String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         return Config.SERVER.mailing.bannedItems.get().contains(name);
     }
 
