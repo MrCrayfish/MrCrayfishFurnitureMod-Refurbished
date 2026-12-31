@@ -80,7 +80,7 @@ public class PlateBlockEntity extends BasicLootBlockEntity
      */
     public boolean placeItem(Player player, ItemStack stack)
     {
-        if(this.canPlaceItem(0, stack))
+        if(!stack.isEmpty() && this.canPlaceItem(0, stack))
         {
             this.rotation = player.getDirection().get2DDataValue();
             ItemStack copy = stack.copy();
