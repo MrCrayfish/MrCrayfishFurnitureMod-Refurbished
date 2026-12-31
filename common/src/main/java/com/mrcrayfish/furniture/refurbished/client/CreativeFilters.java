@@ -55,9 +55,9 @@ public class CreativeFilters
     }
 
     private final List<FilterCategory> categories;
-    private AbstractWidget scrollUpButton;
-    private AbstractWidget scrollDownButton;
-    private CreativeModeTab lastTab;
+    private @Nullable AbstractWidget scrollUpButton;
+    private @Nullable AbstractWidget scrollDownButton;
+    private @Nullable CreativeModeTab lastTab;
     private int guiLeft;
     private int guiTop;
     private int scroll;
@@ -89,11 +89,9 @@ public class CreativeFilters
         /* Handles removing widget from memory when screen is closed */
         FrameworkScreenEvents.CLOSED.register(screen -> {
             if(screen instanceof CreativeModeInventoryScreen) {
-                this.categories.forEach(category -> {
-                    this.scrollUpButton = null;
-                    this.scrollDownButton = null;
-                    category.setFilterTab(null);
-                });
+                this.scrollUpButton = null;
+                this.scrollDownButton = null;
+                this.categories.forEach(category -> category.setFilterTab(null));
             }
         });
 
@@ -191,8 +189,14 @@ public class CreativeFilters
             category.setY(this.guiTop + 29 * (i - this.scroll) + 11);
             category.setVisible(true);
         }
-        this.scrollUpButton.active = this.scroll > 0;
-        this.scrollDownButton.active = this.scroll <= this.categories.size() - 4 - 1;
+        if(this.scrollUpButton != null)
+        {
+            this.scrollUpButton.active = this.scroll > 0;
+        }
+        if(this.scrollDownButton != null)
+        {
+            this.scrollDownButton.active = this.scroll <= this.categories.size() - 4 - 1;
+        }
     }
 
     /**
@@ -204,8 +208,14 @@ public class CreativeFilters
     private void onSwitchCreativeTab(CreativeModeTab tab, CreativeModeInventoryScreen screen)
     {
         boolean isFurnitureTab = tab == ModCreativeTabs.MAIN.get();
-        this.scrollUpButton.setVisible(isFurnitureTab);
-        this.scrollDownButton.setVisible(isFurnitureTab);
+        if(this.scrollUpButton != null)
+        {
+            this.scrollUpButton.setVisible(isFurnitureTab);
+        }
+        if(this.scrollDownButton != null)
+        {
+            this.scrollDownButton.setVisible(isFurnitureTab);
+        }
         if(isFurnitureTab)
         {
             this.updateWidgets();
@@ -225,6 +235,9 @@ public class CreativeFilters
      */
     public boolean onMouseScroll(double mouseX, double mouseY, double scroll)
     {
+        if(this.scrollUpButton == null || this.scrollDownButton == null)
+            return false;
+
         CreativeModeTab selectedTab = ClientServices.PLATFORM.getSelectedCreativeModeTab();
         if(selectedTab != ModCreativeTabs.MAIN.get())
             return false;
